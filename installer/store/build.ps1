@@ -18,7 +18,8 @@ function Invoke-Tool {
     if ($LASTEXITCODE) { throw "$tool failed with exit code $LASTEXITCODE" }
 }
 
-if (Test-Path $layout) { Remove-Item $layout -Recurse }
+# Trying out the package leaves hidden files here, which only -Force removes.
+if (Test-Path $layout) { Remove-Item $layout -Recurse -Force }
 New-Item -ItemType Directory "$layout\Images", (Split-Path $package) -Force | Out-Null
 
 Push-Location $root
