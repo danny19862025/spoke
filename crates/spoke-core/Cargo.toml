@@ -4,6 +4,10 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
+[features]
+# For the Microsoft Store, which updates Spoke itself.
+store = []
+
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true

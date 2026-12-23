@@ -1,12 +1,9 @@
+use crate::platform::startup;
 use chrono::Local;
 use spoke_core::platform::{SystemAction, SystemBackend};
-use spoke_core::update::{check, UpdateStatus};
 use std::ffi::OsStr;
 use std::os::windows::ffi::OsStrExt;
-use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
-use std::process::Command;
-use std::sync::mpsc::{channel, Receiver};
 use windows::core::PCWSTR;
 use windows::Win32::Foundation::{GlobalFree, HGLOBAL, POINT};
 use windows::Win32::Graphics::Gdi::{
@@ -22,12 +19,7 @@ use windows::Win32::System::Memory::{GlobalAlloc, GlobalLock, GlobalUnlock, GMEM
 use windows::Win32::System::Power::{
     SetThreadExecutionState, ES_CONTINUOUS, ES_DISPLAY_REQUIRED, ES_SYSTEM_REQUIRED,
 };
-use windows::Win32::System::Registry::{
-    RegCloseKey, RegDeleteValueW, RegOpenKeyExW, RegSetValueExW, HKEY_CURRENT_USER, KEY_SET_VALUE,
-    REG_SZ,
-};
 use windows::Win32::System::Shutdown::LockWorkStation;
-use windows::Win32::System::Threading::CREATE_NO_WINDOW;
 use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::{
     GetCursorPos, GetSystemMetrics, SM_CXSCREEN, SM_CYSCREEN, SW_SHOW,
@@ -55,20 +47,6 @@ impl WinSystemBackend {
                 SW_SHOW,
             );
         }
-    }
-
-    /// Checks on its own thread, because GitHub can take seconds to answer.
-    pub fn check_for_update() -> Receiver<UpdateStatus> {
-        let (answer, result) = channel();
-        std::thread::spawn(move || {
-            // The full path, so that no other curl on this PC is started instead.
-            let windows = std::env::var_os("SystemRoot").map_or_else(|| PathBuf::from(r"C:\Windows"), PathBuf::from);
-            let mut curl = Command::new(windows.join(r"System32\curl.exe"));
-            curl.creation_flags(CREATE_NO_WINDOW.0);
-            // Only fails when Spoke is already quitting.
-            let _ = answer.send(check(curl));
-        });
-        result
     }
 
     pub fn open_uri(uri: &str) {
@@ -186,38 +164,7 @@ impl SystemBackend for WinSystemBackend {
     }
 
     fn set_launch_on_startup(&self, enabled: bool) {
-        let subkey: Vec<u16> = "Software\\Microsoft\\Windows\\CurrentVersion\\Run\0"
-            .encode_utf16()
-            .collect();
-        let name: Vec<u16> = "Spoke\0".encode_utf16().collect();
-        unsafe {
-            let mut hkey = Default::default();
-            if RegOpenKeyExW(
-                HKEY_CURRENT_USER,
-                PCWSTR(subkey.as_ptr()),
-                Some(0),
-                KEY_SET_VALUE,
-                &mut hkey,
-            )
-            .is_ok()
-            {
-                if enabled {
-                    if let Ok(exe) = std::env::current_exe() {
-                        let val: Vec<u16> = format!("\"{}\"\0", exe.display())
-                            .encode_utf16()
-                            .collect();
-                        let bytes = std::slice::from_raw_parts(
-                            val.as_ptr().cast::<u8>(),
-                            val.len() * 2,
-                        );
-                        let _ = RegSetValueExW(hkey, PCWSTR(name.as_ptr()), Some(0), REG_SZ, Some(bytes));
-                    }
-                } else {
-                    let _ = RegDeleteValueW(hkey, PCWSTR(name.as_ptr()));
-                }
-                let _ = RegCloseKey(hkey);
-            }
-        }
+        startup::set(enabled);
     }
 
     fn play_chime(&self) {

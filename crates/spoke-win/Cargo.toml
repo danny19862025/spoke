@@ -8,6 +8,10 @@ license.workspace = true
 name = "spoke"
 path = "src/main.rs"
 
+[features]
+# The Microsoft Store version: no update check, and the Store's own way to start with Windows.
+store = ["spoke-core/store", "windows/ApplicationModel"]
+
 [dependencies]
 spoke-core = { path = "../spoke-core" }
 tiny-skia.workspace = true

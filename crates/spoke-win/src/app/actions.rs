@@ -1,10 +1,13 @@
 use crate::app::SpokeApp;
 use crate::platform::hooks::GlobalHooks;
 use crate::platform::system::WinSystemBackend;
+#[cfg(not(feature = "store"))]
+use crate::platform::update_check;
 use spoke_core::config::ModifierChord;
 use spoke_core::dock::DockCardKind;
 use spoke_core::platform::{QuickToolId, SystemBackend, WindowManager};
 use spoke_core::render::panels_paint::UiAction;
+#[cfg(not(feature = "store"))]
 use spoke_core::update::UpdateStatus;
 use windows::Win32::Foundation::HWND;
 
@@ -105,9 +108,13 @@ impl SpokeApp {
                 self.start_transparency_drag(hwnd);
                 self.preview_transparency(percent);
             }
+            // The Microsoft Store version does not draw the button.
+            #[cfg(feature = "store")]
+            UiAction::CheckForUpdate => {}
+            #[cfg(not(feature = "store"))]
             UiAction::CheckForUpdate => {
                 self.update = UpdateStatus::Checking;
-                self.update_check = Some(WinSystemBackend::check_for_update());
+                self.update_check = Some(update_check::start());
                 self.redraw_settings();
             }
             UiAction::OpenLink(link) => WinSystemBackend::open_uri(link.url()),

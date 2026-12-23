@@ -388,6 +388,21 @@ mod tests {
         }
     }
 
+    #[cfg(feature = "store")]
+    #[test]
+    fn the_store_version_has_no_update_check() {
+        let config = Config::default();
+        let mut fonts = FontEngine::load_system();
+        for status in [UpdateStatus::Unchecked, UpdateStatus::Available("9.0.0".into())] {
+            let mut pixmap = Pixmap::new(680, 480).expect("pixmap");
+            let hits = render_settings(&mut Canvas::new(&mut pixmap, 1.0), &mut fonts, &config, SettingsTab::About, &DesktopSetup::default(), &status, &config.active_theme());
+            let offers = |action: UiAction| hits.iter().any(|(_, offered)| *offered == action);
+            assert!(!offers(UiAction::CheckForUpdate) && !offers(UiAction::OpenLink(Link::Download)));
+            assert!(offers(UiAction::OpenLink(Link::Coffee)));
+        }
+    }
+
+    #[cfg(not(feature = "store"))]
     #[test]
     fn the_about_page_offers_the_download_once_there_is_an_update() {
         let config = Config::default();
