@@ -354,8 +354,8 @@
 
   /* ---------- Wayland Shortcut Code Tabs ---------- */
   const SHORTCUT_CONFIGS = {
-    hypr: `exec-once = spoke\nbind = SUPER, TAB, exec, spoke wheel\n\n# Optional mouse back button (click slice to pick)\nbind = , mouse:275, exec, spoke wheel`,
-    lua: `hl.exec_once("spoke")\nhl.bind("SUPER + TAB", hl.dsp.exec_cmd("spoke wheel"))`,
+    hypr: `# The installer adds a shortcut. To change it:\nspoke shortcut "ALT + grave"\n\n# Or use the mouse back button (click a slice to pick)\nspoke shortcut "mouse:275"`,
+    lua: `-- Only if you want to write it yourself\nhl.bind("SUPER + TAB", hl.dsp.exec_cmd("spoke wheel"))\nhl.on("hyprland.start", function() hl.exec_cmd("spoke") end)`,
     sway: `exec spoke\nbindsym Mod4+Tab exec spoke wheel`
   };
   const shortcutCodeEl = document.getElementById('shortcutCode');

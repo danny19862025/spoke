@@ -1957,3 +1957,9 @@ input[type="range"]::-moz-range-thumb {
   .sf-item[data-state="out"],
   .sf-item[data-state="off"] { opacity: 0; }
 }
+
+.pane-meta a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

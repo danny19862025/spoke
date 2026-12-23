@@ -58,7 +58,7 @@
         <div class="hero-copy">
           <p class="hero-meta reveal">
             <span class="meta-dot" aria-hidden="true"></span>
-            <span>v0.1.0 · Rust · Windows 10/11 &amp; Wayland</span>
+            <span>v0.2.0 · Rust · Windows 10/11 &amp; Wayland</span>
           </p>
 
           <h1 class="hero-title reveal" style="--d:.06s">
@@ -324,7 +324,7 @@
                 <p>Apps with multiple open windows fan out into outer subnodes so you pick the exact document or open a new window in one motion. Click the quiet right-edge lip to park windows, quick notes, and screenshots.</p>
                 <ul class="detail-list">
                   <li>Hold <code>Ctrl + Alt</code> or mouse back button on Windows</li>
-                  <li>Bind <code>spoke wheel</code> in Hyprland or Sway</li>
+                  <li>On Hyprland, the installer picks a free shortcut for you</li>
                   <li>Scroll wheel to change volume, drag ring to seek</li>
                 </ul>
               </div>
@@ -381,19 +381,19 @@
 
               <div class="code-stack ws-slide-media">
                 <div class="code-tabs" role="tablist" aria-label="Wayland shortcut configs">
-                  <button type="button" class="code-tab active" role="tab" aria-selected="true" data-cfg="hypr">hyprland.conf</button>
+                  <button type="button" class="code-tab active" role="tab" aria-selected="true" data-cfg="hypr">Hyprland</button>
                   <button type="button" class="code-tab" role="tab" aria-selected="false" data-cfg="lua">hyprland.lua</button>
                   <button type="button" class="code-tab" role="tab" aria-selected="false" data-cfg="sway">sway/config</button>
                 </div>
                 <div class="code-panel">
                   <button type="button" class="copy-btn" data-copy-target="shortcutCode">Copy</button>
-                  <pre class="code-block" id="shortcutCode"><code>exec-once = spoke
-bind = SUPER, TAB, exec, spoke wheel
+                  <pre class="code-block" id="shortcutCode"><code># The installer adds a shortcut. To change it:
+spoke shortcut "ALT + grave"
 
-# Optional mouse back button (click slice to pick)
-bind = , mouse:275, exec, spoke wheel</code></pre>
+# Or use the mouse back button (click a slice to pick)
+spoke shortcut "mouse:275"</code></pre>
                 </div>
-                <p class="code-note"><code>spoke wheel</code> starts Spoke if it is not yet running. Keeping <code>exec-once = spoke</code> ensures clipboard history records from login.</p>
+                <p class="code-note">On Hyprland you can also press the new keys in <strong>Settings → Controls</strong>. Spoke tells you if something else already uses them.</p>
               </div>
             </article>
           </div>
@@ -528,7 +528,7 @@ tar xf spoke-linux-x86_64.tar.gz
 # Optional helper tools (Arch example)
 sudo pacman -S --needed wl-clipboard grim slurp wireplumber curl</code></pre>
               </div>
-              <p class="pane-meta">Settings live in <code>~/.config/spoke</code>. After installing, bind <code>spoke wheel</code> in your Hyprland or Sway config.</p>
+              <p class="pane-meta">Settings live in <code>~/.config/spoke</code>. On Hyprland, the installer adds a shortcut and starts Spoke at login. On Sway, <a href="https://github.com/danny19862025/spoke#sway">add the shortcut yourself</a>.</p>
             </div>
 
             <div class="install-pane" data-pane="nixos" hidden>
@@ -551,7 +551,7 @@ spoke = {
 };
 # environment.systemPackages = [ spoke.packages.x86_64-linux.default ];</code></pre>
               </div>
-              <p class="pane-meta">The Nix package bundles <code>wl-clipboard</code>, <code>grim</code>, <code>slurp</code>, <code>wireplumber</code>, and <code>curl</code> automatically.</p>
+              <p class="pane-meta">The Nix package bundles <code>wl-clipboard</code>, <code>grim</code>, <code>slurp</code>, <code>wireplumber</code>, and <code>curl</code> automatically. After the rebuild, run <code>spoke setup</code> to add the shortcut and start Spoke at login on Hyprland.</p>
             </div>
 
             <div class="install-pane" data-pane="source" hidden>
@@ -581,7 +581,7 @@ cargo build --release</code></pre>
                   <span>The wheel does not open on Windows or Linux.</span>
                   <span class="plus" aria-hidden="true"></span>
                 </button>
-                <div class="a"><div><p>On Windows, verify the Spoke icon is in the system tray (including hidden icons) and check <strong>Settings → Controls</strong> if another app owns <code>Ctrl + Alt</code>. On Linux, run <code>spoke wheel</code> in a terminal to see the exact diagnostic output.</p></div></div>
+                <div class="a"><div><p>On Windows, verify the Spoke icon is in the system tray (including hidden icons) and check <strong>Settings → Controls</strong> if another app owns <code>Ctrl + Alt</code>. On Linux, run <code>spoke wheel</code> in a terminal to see the exact diagnostic output. On Hyprland, <code>spoke shortcut</code> shows the keys Spoke uses.</p></div></div>
               </div>
               <div class="q">
                 <button type="button" aria-expanded="false">
