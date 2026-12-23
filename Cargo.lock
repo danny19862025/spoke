@@ -1327,7 +1327,7 @@ dependencies = [
 
 [[package]]
 name = "spoke-core"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "chrono",
  "dirs",
@@ -1339,7 +1339,7 @@ dependencies = [
 
 [[package]]
 name = "spoke-linux"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "calloop",
  "chrono",
@@ -1359,7 +1359,7 @@ dependencies = [
 
 [[package]]
 name = "spoke-win"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "chrono",
  "dirs",
