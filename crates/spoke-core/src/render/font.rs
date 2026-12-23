@@ -28,6 +28,8 @@ pub struct FontEngine {
 }
 
 impl FontEngine {
+    /// Loads the first font found in the usual places. Linux finds its fonts through fontconfig and
+    /// calls `from_faces` instead.
     pub fn load_system() -> Self {
         let regular_bytes = load_first_existing(&[
             r"C:\Windows\Fonts\segoeui.ttf",
@@ -48,10 +50,18 @@ impl FontEngine {
         ])
         .unwrap_or_else(|| regular_bytes.clone());
 
-        let (regular_offset, regular_key) = FontRef::from_index(&regular_bytes, 0)
+        Self::from_faces((regular_bytes, 0), (semibold_bytes, 0))
+    }
+
+    /// Each face is a font file and the index of the face inside it.
+    pub fn from_faces(
+        (regular_bytes, regular_index): (Vec<u8>, usize),
+        (semibold_bytes, semibold_index): (Vec<u8>, usize),
+    ) -> Self {
+        let (regular_offset, regular_key) = FontRef::from_index(&regular_bytes, regular_index)
             .map(|f| (f.offset, f.key))
             .unwrap_or((0, CacheKey::new()));
-        let (semibold_offset, semibold_key) = FontRef::from_index(&semibold_bytes, 0)
+        let (semibold_offset, semibold_key) = FontRef::from_index(&semibold_bytes, semibold_index)
             .map(|f| (f.offset, f.key))
             .unwrap_or((regular_offset, regular_key));
 

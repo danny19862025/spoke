@@ -12,8 +12,55 @@ Hold a modifier chord (`Ctrl+Alt` by default, or any combination of `Ctrl`, `Alt
 - **Controls & themes**: Direct `1–9` slice selection and 8 built-in themes.
 
 ## Architecture
-- `crates/spoke-core` — Cross-platform pure-Rust core (geometry, themes, `tiny-skia` + `swash` renderer, tools, dock model, platform traits) ready for Linux and macOS backends.
+- `crates/spoke-core` — Cross-platform pure-Rust core (geometry, themes, `tiny-skia` + `swash` renderer, tools, dock model, platform traits) shared by both.
+- `crates/spoke-linux` — Wayland backend for Hyprland, Sway and similar compositors (`wlr-layer-shell`, `wlr-foreign-toplevel-management`, MPRIS).
 - `crates/spoke-win` — Native Windows backend (`windows` crate: Win32 hooks, `EnumWindows`, SMTC, Core Audio, per-pixel-alpha layered windows that release backing buffers when hidden).
+
+## Linux
+Works on Hyprland, Sway and other compositors with `wlr-layer-shell`. GNOME does not have it, so Spoke cannot run there. The side dock and tray icon are Windows only for now.
+
+### Install on NixOS
+Add Spoke to the inputs in your `flake.nix`:
+```nix
+spoke = {
+  url = "github:danny19862025/spoke";
+  inputs.nixpkgs.follows = "nixpkgs";
+};
+```
+Then add `spoke` to the arguments of `outputs`, and this to `environment.systemPackages`:
+```nix
+spoke.packages.x86_64-linux.default
+```
+To try it without installing: `nix run github:danny19862025/spoke`.
+
+### Install on other distributions
+Build with `cargo build --release -p spoke-linux`, then copy `target/release/spoke-linux` to a folder in your `PATH` as `spoke`. No C libraries are needed.
+
+These programs add features when installed: `wl-clipboard` (clipboard), `grim` and `slurp` (screenshots and the color picker), `wireplumber` (volume), `curl` (album art from streaming players). Media keys, notifications and Caffeine use systemd.
+
+### Set a shortcut
+In `hyprland.conf`:
+```ini
+exec-once = spoke
+bind = SUPER, TAB, exec, spoke wheel
+```
+In `hyprland.lua` (Hyprland 0.55 and later):
+```lua
+hl.bind("SUPER + TAB", hl.dsp.exec_cmd("spoke wheel"))
+```
+In Sway:
+```
+exec spoke
+bindsym Mod4+Tab exec spoke wheel
+```
+Hold the shortcut, move to a slice, and let go. `spoke wheel` also starts Spoke if it is not running, but the clipboard history only covers what you copy while it runs.
+
+For a mouse button, bind its press to `spoke wheel` and its release to `spoke commit`:
+```ini
+bind = , mouse:275, exec, spoke wheel
+bindr = , mouse:275, exec, spoke commit
+```
+Run `spoke --help` for the other commands.
 
 ## Build (Windows)
 ```powershell

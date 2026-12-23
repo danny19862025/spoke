@@ -61,6 +61,7 @@ pub enum UiAction {
     ToggleSystemSlice,
     SelectTheme(ThemeId),
     SetTransparency(u8),
+    CopyWheelBinding,
     TimerPreset(u64),
     TimerToggle,
     TimerReset,
@@ -80,6 +81,10 @@ pub enum UiAction {
     DockRemoveCard(u64),
     DockParkForeground,
 }
+
+/// Linux has no side dock or tray icon yet, and its shortcuts are set in the compositor.
+const IS_LINUX: bool = cfg!(target_os = "linux");
+pub const HYPRLAND_BINDING: &str = "bind = SUPER, TAB, exec, spoke wheel";
 
 pub type HitList = Vec<(Rect, UiAction)>;
 
@@ -206,6 +211,12 @@ pub fn render_settings(
     fonts.draw_text(pixmap, active_tab.label(), cx, 84.0, 22.0, theme.text_primary, true);
 
     match active_tab {
+        SettingsTab::General if IS_LINUX => {
+            let rows = [
+                ("Tell me when a timer ends", "Shows a desktop notification", config.play_sound_effects, UiAction::ToggleSoundEffects),
+            ];
+            draw_toggle_card(pixmap, fonts, &mut hits, cx, 102.0, cw, &rows, theme);
+        }
         SettingsTab::General => {
             let rows = [
                 ("Launch on startup", "Start Spoke when Windows starts", config.launch_on_startup, UiAction::ToggleLaunchOnStartup),
@@ -216,6 +227,24 @@ pub fn render_settings(
                 ("Focus the note when it opens", "Start typing immediately when Quick note pops open", config.focus_note_on_open, UiAction::ToggleFocusNoteOnOpen),
             ];
             draw_toggle_card(pixmap, fonts, &mut hits, cx, 102.0, cw, &rows, theme);
+        }
+        SettingsTab::Controls if IS_LINUX => {
+            fonts.draw_text(pixmap, "Open the wheel with a shortcut", cx, 122.0, 13.5, theme.text_primary, true);
+            fonts.draw_text(pixmap, "Add this line to hyprland.conf:", cx, 144.0, 11.5, theme.text_secondary, false);
+            let code = Rect::new(cx, 158.0, cw - 96.0, 34.0);
+            fill_rounded_rect(pixmap, code, 8.0, theme.panel_bg);
+            stroke_rounded_rect(pixmap, code, 8.0, 1.0, theme.border_subtle);
+            fonts.draw_text(pixmap, HYPRLAND_BINDING, code.x + 12.0, code.y + 22.0, 12.5, theme.text_primary, false);
+            let copy = Rect::new(cx + cw - 86.0, 158.0, 86.0, 34.0);
+            fill_rounded_rect(pixmap, copy, 8.0, theme.accent);
+            fonts.draw_text_centered(pixmap, "Copy", copy.x + copy.w * 0.5, copy.y + 22.0, 13.0, accent_fg(theme), true);
+            hits.push((copy, UiAction::CopyWheelBinding));
+            let tips = [
+                "Hold the shortcut, move to a slice, and let go to choose it.",
+                "Press 1 to 9 to pick a slice, or Escape to close the wheel.",
+                "Space plays or pauses. The arrow keys skip tracks and change the volume.",
+            ];
+            draw_tips(pixmap, fonts, cx, 222.0, &tips, theme);
         }
         SettingsTab::Controls => {
             fonts.draw_text(pixmap, &format!("Hold chord: {}", config.chord.label()), cx, 118.0, 13.5, theme.text_primary, true);
@@ -288,7 +317,7 @@ pub fn render_settings(
             ];
             draw_toggle_card(pixmap, fonts, &mut hits, cx, 102.0, cw, &rows, theme);
             let tips = [
-                "Works with Spotify, browsers and most Windows players.",
+                if IS_LINUX { "Works with Spotify, browsers and other MPRIS players." } else { "Works with Spotify, browsers and most Windows players." },
                 "Scroll, or drag the ring around the middle, to change the volume.",
                 "While the wheel is open, Space plays or pauses. Left and Right skip tracks.",
             ];

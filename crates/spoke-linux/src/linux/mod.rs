@@ -1,0 +1,13 @@
+mod app;
+mod apps;
+pub mod cli;
+mod commands;
+mod fonts;
+mod ipc;
+mod keyboard;
+mod media;
+mod panels;
+mod system;
+mod toplevels;
+mod wayland;
+mod wheel;

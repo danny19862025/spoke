@@ -5,13 +5,13 @@ mod wheel;
 
 use crate::platform::hooks::GlobalHooks;
 use crate::platform::media::WinMediaAudio;
-use crate::platform::media_thread::MediaThread;
 use crate::platform::system::WinSystemBackend;
 use crate::platform::windows_mgr::WinWindowManager;
 use crate::ui::layered::LayeredWindow;
 use crate::ui::tray::TrayIcon;
 use spoke_core::config::Config;
 use spoke_core::dock::SideDockState;
+use spoke_core::media_thread::MediaThread;
 use spoke_core::platform::{MediaAudioBackend, MediaState, QuickToolId, SystemBackend};
 use spoke_core::render::font::FontEngine;
 use spoke_core::render::panels_paint::{
@@ -89,7 +89,7 @@ impl SpokeApp {
             config,
             fonts: FontEngine::load_system(),
             win_mgr: WinWindowManager::new(),
-            media_backend: MediaThread::new(WinMediaAudio::new),
+            media_backend: MediaThread::new(WinMediaAudio::on_media_thread),
             sys_backend: WinSystemBackend,
             media_state: MediaState::default(),
             wheel_state: WheelState::new(),

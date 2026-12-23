@@ -8,7 +8,7 @@ use windows::Win32::Media::Audio::Endpoints::IAudioEndpointVolume;
 use windows::Win32::Media::Audio::{
     eMultimedia, eRender, IMMDeviceEnumerator, MMDeviceEnumerator,
 };
-use windows::Win32::System::Com::{CoCreateInstance, CLSCTX_ALL};
+use windows::Win32::System::Com::{CoCreateInstance, CoInitializeEx, CLSCTX_ALL, COINIT_MULTITHREADED};
 
 pub struct WinMediaAudio {
     cached_art_key: String,
@@ -21,6 +21,14 @@ impl WinMediaAudio {
             cached_art_key: String::new(),
             cached_art: None,
         }
+    }
+
+    /// Prepares the calling thread for COM, which every media and volume call needs.
+    pub fn on_media_thread() -> Self {
+        unsafe {
+            let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+        }
+        Self::new()
     }
 
     fn current_session() -> Option<GlobalSystemMediaTransportControlsSession> {
