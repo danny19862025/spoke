@@ -1,0 +1,29 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/gola-core",
+    "crates/gola-win",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+authors = ["Gola Contributors"]
+
+[workspace.dependencies]
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tiny-skia = "0.12.0"
+swash = "0.2.10"
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "webp"] }
+chrono = { version = "0.4.46", default-features = false, features = ["clock", "std", "serde"] }
+dirs = "7.0.0"
+parking_lot = "0.13.0"
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"
