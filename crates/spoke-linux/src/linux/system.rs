@@ -61,8 +61,9 @@ pub fn launch(shell_command: &str) {
     commands::start(Command::new("sh").args(["-c", shell_command]).process_group(0));
 }
 
-pub fn open_file(path: &std::path::Path) {
-    commands::start(Command::new("xdg-open").arg(path));
+/// Opens a file or a web address in the app the user chose for it.
+pub fn open(target: impl AsRef<std::ffi::OsStr>) {
+    commands::start(Command::new("xdg-open").arg(target));
 }
 
 pub fn copy_text(text: &str) {

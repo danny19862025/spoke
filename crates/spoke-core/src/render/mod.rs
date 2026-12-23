@@ -1,6 +1,7 @@
 pub mod app_icon;
 pub mod font;
 pub mod icons;
+pub mod link_icons;
 pub mod panels_paint;
 pub mod wheel_paint;
 

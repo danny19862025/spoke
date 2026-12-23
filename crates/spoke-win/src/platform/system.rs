@@ -1,8 +1,12 @@
 use chrono::Local;
 use spoke_core::platform::{SystemAction, SystemBackend};
+use spoke_core::update::{check, UpdateStatus};
 use std::ffi::OsStr;
 use std::os::windows::ffi::OsStrExt;
+use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::sync::mpsc::{channel, Receiver};
 use windows::core::PCWSTR;
 use windows::Win32::Foundation::{GlobalFree, HGLOBAL, POINT};
 use windows::Win32::Graphics::Gdi::{
@@ -23,6 +27,7 @@ use windows::Win32::System::Registry::{
     REG_SZ,
 };
 use windows::Win32::System::Shutdown::LockWorkStation;
+use windows::Win32::System::Threading::CREATE_NO_WINDOW;
 use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::{
     GetCursorPos, GetSystemMetrics, SM_CXSCREEN, SM_CYSCREEN, SW_SHOW,
@@ -50,6 +55,20 @@ impl WinSystemBackend {
                 SW_SHOW,
             );
         }
+    }
+
+    /// Checks on its own thread, because GitHub can take seconds to answer.
+    pub fn check_for_update() -> Receiver<UpdateStatus> {
+        let (answer, result) = channel();
+        std::thread::spawn(move || {
+            // The full path, so that no other curl on this PC is started instead.
+            let windows = std::env::var_os("SystemRoot").map_or_else(|| PathBuf::from(r"C:\Windows"), PathBuf::from);
+            let mut curl = Command::new(windows.join(r"System32\curl.exe"));
+            curl.creation_flags(CREATE_NO_WINDOW.0);
+            // Only fails when Spoke is already quitting.
+            let _ = answer.send(check(curl));
+        });
+        result
     }
 
     pub fn open_uri(uri: &str) {

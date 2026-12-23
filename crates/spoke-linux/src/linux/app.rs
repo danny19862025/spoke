@@ -38,6 +38,7 @@ use spoke_core::platform::{MediaState, QuickToolId};
 use spoke_core::render::font::FontEngine;
 use spoke_core::render::panels_paint::{DesktopSetup, SettingsTab};
 use spoke_core::tools::ToolsManager;
+use spoke_core::update::UpdateStatus;
 use spoke_core::wheel::WheelState;
 use std::path::PathBuf;
 use std::process::Child;
@@ -53,6 +54,7 @@ pub enum Outcome {
     Color(Option<(u8, u8, u8)>),
     Screenshot(Option<PathBuf>),
     Command(Command),
+    Update(UpdateStatus),
 }
 
 pub struct App {
@@ -87,6 +89,7 @@ pub struct App {
     pub wheel: Option<WheelOverlay>,
     pub settings: Option<Panel>,
     pub settings_tab: SettingsTab,
+    pub update: UpdateStatus,
     pub hyprland: Option<Hyprland>,
     pub desktop: DesktopSetup,
     pub inhibitor: ShortcutInhibitor,
@@ -151,6 +154,7 @@ impl App {
             wheel: None,
             settings: None,
             settings_tab: SettingsTab::General,
+            update: UpdateStatus::default(),
             hyprland: Hyprland::find(),
             desktop: DesktopSetup::default(),
             inhibitor: ShortcutInhibitor::bind(globals, &qh),
@@ -184,6 +188,7 @@ impl App {
             Outcome::Color(color) => self.color_picked(color),
             Outcome::Screenshot(path) => self.screenshot_taken(path),
             Outcome::Command(command) => self.handle_command(command),
+            Outcome::Update(status) => self.update_checked(status),
         }
     }
 

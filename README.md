@@ -82,7 +82,7 @@ You need a 64-bit Intel or AMD computer. The program has no library requirements
    | `wl-clipboard` | Clipboard history and copying |
    | `grim` and `slurp` | Screenshots and the color picker |
    | `wireplumber` | Volume |
-   | `curl` | Album art from streaming players |
+   | `curl` | Album art from streaming players, and checking for updates |
 
    Arch:
    ```sh
@@ -188,7 +188,7 @@ You can also scroll to change the volume, drag the ring around the song, or clic
 
 **Side dock:** click the small lip on the right edge of the screen. **+ Park** adds the window you are using, and clicking its card brings that window back.
 
-**Settings:** choose the tools slice, or click the Spoke icon near the clock.
+**Settings:** choose the tools slice, or click the Spoke icon near the clock. **Settings → About** checks for a newer version.
 
 ## Problems and answers
 

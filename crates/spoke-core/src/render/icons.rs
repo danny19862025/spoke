@@ -70,7 +70,7 @@ fn stroke_style(width: f32) -> Stroke {
     }
 }
 
-fn stroke_path(pixmap: &mut Canvas, pb: PathBuilder, width: f32, color: ColorRgba) {
+pub(super) fn stroke_path(pixmap: &mut Canvas, pb: PathBuilder, width: f32, color: ColorRgba) {
     if let Some(path) = pb.finish() {
         let mut paint = Paint::default();
         paint.set_color(color.to_skia());
@@ -79,7 +79,7 @@ fn stroke_path(pixmap: &mut Canvas, pb: PathBuilder, width: f32, color: ColorRgb
     }
 }
 
-fn fill_path(pixmap: &mut Canvas, pb: PathBuilder, color: ColorRgba) {
+pub(super) fn fill_path(pixmap: &mut Canvas, pb: PathBuilder, color: ColorRgba) {
     if let Some(path) = pb.finish() {
         let mut paint = Paint::default();
         paint.set_color(color.to_skia());
