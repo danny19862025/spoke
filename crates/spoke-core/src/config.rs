@@ -143,7 +143,15 @@ impl Config {
 
     pub fn load_or_default(path: &Path) -> Self {
         match fs::read_to_string(path) {
-            Ok(raw) => serde_json::from_str(&raw).unwrap_or_default(),
+            Ok(raw) => serde_json::from_str(&raw).unwrap_or_else(|err| {
+                // The next save replaces the file, and with it the user's note.
+                let backup = path.with_extension("unreadable.json");
+                match fs::copy(path, &backup) {
+                    Ok(_) => eprintln!("spoke: could not read the settings ({err}). A copy is in {}", backup.display()),
+                    Err(copy_err) => eprintln!("spoke: could not read the settings ({err}) or copy them: {copy_err}"),
+                }
+                Self::default()
+            }),
             Err(_) => Self::default(),
         }
     }
@@ -203,5 +211,19 @@ mod tests {
         assert_eq!(parsed.theme, ThemeId::DeepMoss);
         assert_eq!(parsed.quick_note_text, "Ship v1");
         assert_eq!(parsed.max_app_slices, Config::default().max_app_slices);
+    }
+
+    #[test]
+    fn settings_that_cannot_be_read_are_kept_in_a_backup() {
+        let dir = std::env::temp_dir().join(format!("spoke-config-test-{}", std::process::id()));
+        fs::create_dir_all(&dir).expect("folder");
+        let path = dir.join("config.json");
+        let damaged = r#"{ "theme": "from-a-newer-version", "quick_note_text": "Ship v1" }"#;
+        fs::write(&path, damaged).expect("write");
+
+        Config::load_or_default(&path).save(&path).expect("save");
+        let backup = fs::read_to_string(dir.join("config.unreadable.json"));
+        fs::remove_dir_all(&dir).expect("clean up");
+        assert_eq!(backup.expect("backup"), damaged);
     }
 }

@@ -71,7 +71,7 @@ impl SpokeApp {
                 self.open_wheel();
             }
             TRAY_CMD_DOCK => {
-                self.dock.expanded = !self.dock.expanded;
+                self.dock.toggle();
                 self.redraw_dock();
             }
             TRAY_CMD_SETTINGS => self.open_settings(),

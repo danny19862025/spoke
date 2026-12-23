@@ -75,7 +75,7 @@ impl App {
         };
         let action = dock.hits.iter().find(|(area, _)| area.contains(x, y)).map(|(_, action)| action.clone());
         match action {
-            Some(UiAction::DockToggleExpand) => self.dock_state.expanded = !self.dock_state.expanded,
+            Some(UiAction::DockToggleExpand) => self.dock_state.toggle(),
             Some(UiAction::DockParkForeground) => self.park_active_window(),
             Some(UiAction::DockActivateCard(id)) => self.activate_card(id),
             Some(UiAction::DockRemoveCard(id)) => self.dock_state.remove(id),
@@ -108,7 +108,7 @@ impl App {
     }
 
     pub fn toggle_dock(&mut self) {
-        self.dock_state.expanded = !self.dock_state.expanded;
+        self.dock_state.toggle();
         self.redraw_dock();
     }
 }

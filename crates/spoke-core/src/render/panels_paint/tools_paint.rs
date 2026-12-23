@@ -6,6 +6,36 @@ use crate::render::{fill_rounded_rect, Canvas, stroke_rounded_rect, Rect};
 use crate::theme::Theme;
 use crate::tools::ToolsManager;
 
+const NOTE_TEXT_SIZE: f32 = 12.5;
+const NOTE_LINE_HEIGHT: f32 = 18.0;
+
+/// Breaks text into lines no wider than `width`, between words where possible.
+fn wrap_text(text: &str, width: f32, mut measure: impl FnMut(&str) -> f32) -> Vec<String> {
+    let mut lines = Vec::new();
+    for paragraph in text.split('\n') {
+        let mut line = String::new();
+        for word in paragraph.split_inclusive(' ') {
+            let longer = format!("{line}{word}");
+            if measure(longer.trim_end()) <= width {
+                line = longer;
+                continue;
+            }
+            if !line.is_empty() {
+                lines.push(std::mem::take(&mut line));
+            }
+            for ch in word.chars() {
+                line.push(ch);
+                if measure(line.trim_end()) > width && line.chars().count() > 1 {
+                    line.pop();
+                    lines.push(std::mem::replace(&mut line, ch.to_string()));
+                }
+            }
+        }
+        lines.push(line);
+    }
+    lines
+}
+
 pub fn render_tool_popover(
     pixmap: &mut Canvas,
     fonts: &mut FontEngine,
@@ -180,9 +210,13 @@ pub fn render_tool_popover(
             if tools.note.text.is_empty() {
                 fonts.draw_text(pixmap, "Type your note here...", area.x + 10.0, area.y + 22.0, 12.5, theme.text_secondary, false);
             } else {
-                for (i, line) in tools.note.text.lines().take(8).enumerate() {
-                    let clipped: String = line.chars().take(34).collect();
-                    fonts.draw_text(pixmap, &clipped, area.x + 10.0, area.y + 22.0 + i as f32 * 18.0, 12.5, theme.text_primary, false);
+                let scale = pixmap.scale();
+                let lines = wrap_text(&tools.note.text, area.w - 20.0, |line| fonts.measure_width(line, NOTE_TEXT_SIZE, false, scale));
+                // Typing happens at the end, so that is the part to keep in view.
+                let visible = ((area.h - 22.0) / NOTE_LINE_HEIGHT) as usize;
+                for (i, line) in lines[lines.len().saturating_sub(visible)..].iter().enumerate() {
+                    let baseline = area.y + 22.0 + i as f32 * NOTE_LINE_HEIGHT;
+                    fonts.draw_text(pixmap, line, area.x + 10.0, baseline, NOTE_TEXT_SIZE, theme.text_primary, false);
                 }
             }
             let dock_btn = Rect::new(14.0, h - 42.0, w - 28.0, 30.0);
@@ -207,4 +241,19 @@ pub fn render_tool_popover(
     }
 
     hits
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn long_notes_wrap_without_losing_text() {
+        let wrap = |text: &str| wrap_text(text, 10.0, |line| line.chars().count() as f32);
+        assert_eq!(wrap("short"), ["short"]);
+        assert_eq!(wrap("one two three four"), ["one two ", "three four"]);
+        assert_eq!(wrap("abcdefghijklmno"), ["abcdefghij", "klmno"]);
+        assert_eq!(wrap("a\n\nb\n"), ["a", "", "b", ""]);
+        assert_eq!(wrap("ééééééééééé"), ["éééééééééé", "é"]);
+    }
 }

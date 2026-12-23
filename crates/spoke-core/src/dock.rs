@@ -47,6 +47,13 @@ impl SideDockState {
         self.always_show || self.expanded
     }
 
+    /// Expands or collapses the rail. One that always shows has nothing to collapse to.
+    pub fn toggle(&mut self) {
+        if !self.always_show {
+            self.expanded = !self.expanded;
+        }
+    }
+
     pub fn park_window(&mut self, id: WindowId, app_name: String, title: String) {
         if self
             .cards
@@ -71,7 +78,8 @@ impl SideDockState {
     }
 
     pub fn pin_note(&mut self, text: &str) {
-        let preview: String = text.trim().chars().take(72).collect();
+        // A card shows one line, and a line break would be drawn as a missing character.
+        let preview: String = text.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(72).collect();
         if preview.is_empty() {
             return;
         }
@@ -128,5 +136,22 @@ mod tests {
         dock.park_window(WindowId(42), "Code".into(), "main.rs".into());
         dock.park_window(WindowId(42), "Code".into(), "main.rs".into());
         assert_eq!(dock.cards.len(), 1);
+    }
+
+    #[test]
+    fn a_pinned_note_becomes_one_line() {
+        let mut dock = SideDockState::default();
+        dock.pin_note("milk\neggs\t and  bread\n");
+        assert!(matches!(&dock.cards[0].kind, DockCardKind::Note { preview } if preview == "milk eggs and bread"));
+    }
+
+    #[test]
+    fn toggling_a_dock_that_always_shows_does_not_change_it_later() {
+        let mut dock = SideDockState { always_show: true, ..SideDockState::default() };
+        dock.toggle();
+        dock.always_show = false;
+        assert!(!dock.is_rail_visible());
+        dock.toggle();
+        assert!(dock.is_rail_visible());
     }
 }

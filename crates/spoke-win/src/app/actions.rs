@@ -105,7 +105,7 @@ impl SpokeApp {
                 self.preview_transparency(percent);
             }
             // Only drawn on Linux.
-            UiAction::CopyWheelBinding => {}
+            UiAction::CopyWheelBinding(_) => {}
             UiAction::TimerPreset(mins) => {
                 self.tools.timer.set_minutes(mins);
                 self.redraw_tool();
@@ -178,7 +178,7 @@ impl SpokeApp {
                 self.trim_memory_if_idle();
             }
             UiAction::DockToggleExpand => {
-                self.dock.expanded = !self.dock.expanded;
+                self.dock.toggle();
                 self.redraw_dock();
             }
             UiAction::DockParkForeground => {

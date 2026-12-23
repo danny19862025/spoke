@@ -60,7 +60,7 @@ pub enum UiAction {
     ToggleSystemSlice,
     SelectTheme(ThemeId),
     SetTransparency(u8),
-    CopyWheelBinding,
+    CopyWheelBinding(&'static str),
     TimerPreset(u64),
     TimerToggle,
     TimerReset,
@@ -83,7 +83,11 @@ pub enum UiAction {
 
 /// On Linux, shortcuts are set in the compositor and the tools are ordinary windows.
 const IS_LINUX: bool = cfg!(target_os = "linux");
-pub const HYPRLAND_BINDING: &str = "bind = SUPER, TAB, exec, spoke wheel";
+/// Hyprland reads one of these files, depending on how it was set up.
+const HYPRLAND_BINDINGS: [(&str, &str); 2] = [
+    ("In hyprland.lua:", r#"hl.bind("SUPER + TAB", hl.dsp.exec_cmd("spoke wheel"))"#),
+    ("In hyprland.conf:", "bind = SUPER, TAB, exec, spoke wheel"),
+];
 
 pub type HitList = Vec<(Rect, UiAction)>;
 
@@ -231,21 +235,25 @@ pub fn render_settings(
         }
         SettingsTab::Controls if IS_LINUX => {
             fonts.draw_text(pixmap, "Open the wheel with a shortcut", cx, 122.0, 13.5, theme.text_primary, true);
-            fonts.draw_text(pixmap, "Add this line to hyprland.conf:", cx, 144.0, 11.5, theme.text_secondary, false);
-            let code = Rect::new(cx, 158.0, cw - 96.0, 34.0);
-            fill_rounded_rect(pixmap, code, 8.0, theme.panel_bg);
-            stroke_rounded_rect(pixmap, code, 8.0, 1.0, theme.border_subtle);
-            fonts.draw_text(pixmap, HYPRLAND_BINDING, code.x + 12.0, code.y + 22.0, 12.5, theme.text_primary, false);
-            let copy = Rect::new(cx + cw - 86.0, 158.0, 86.0, 34.0);
-            fill_rounded_rect(pixmap, copy, 8.0, theme.accent);
-            fonts.draw_text_centered(pixmap, "Copy", copy.x + copy.w * 0.5, copy.y + 22.0, 13.0, accent_fg(theme), true);
-            hits.push((copy, UiAction::CopyWheelBinding));
+            fonts.draw_text(pixmap, "Add the line for the config file you use.", cx, 144.0, 11.5, theme.text_secondary, false);
+            for (i, (file, binding)) in HYPRLAND_BINDINGS.into_iter().enumerate() {
+                let y = 172.0 + i as f32 * 68.0;
+                fonts.draw_text(pixmap, file, cx, y, 11.5, theme.text_secondary, false);
+                let code = Rect::new(cx, y + 10.0, cw - 96.0, 34.0);
+                fill_rounded_rect(pixmap, code, 8.0, theme.panel_bg);
+                stroke_rounded_rect(pixmap, code, 8.0, 1.0, theme.border_subtle);
+                fonts.draw_text(pixmap, binding, code.x + 12.0, code.y + 22.0, 12.0, theme.text_primary, false);
+                let copy = Rect::new(cx + cw - 86.0, code.y, 86.0, 34.0);
+                fill_rounded_rect(pixmap, copy, 8.0, theme.accent);
+                fonts.draw_text_centered(pixmap, "Copy", copy.x + copy.w * 0.5, copy.y + 22.0, 13.0, accent_fg(theme), true);
+                hits.push((copy, UiAction::CopyWheelBinding(binding)));
+            }
             let tips = [
                 "Hold the shortcut, move to a slice, and let go to choose it.",
                 "Press 1 to 9 to pick a slice, or Escape to close the wheel.",
                 "Space plays or pauses. The arrow keys skip tracks and change the volume.",
             ];
-            draw_tips(pixmap, fonts, cx, 222.0, &tips, theme);
+            draw_tips(pixmap, fonts, cx, 324.0, &tips, theme);
         }
         SettingsTab::Controls => {
             fonts.draw_text(pixmap, &format!("Hold chord: {}", config.chord.label()), cx, 118.0, 13.5, theme.text_primary, true);

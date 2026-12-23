@@ -8,7 +8,7 @@ use smithay_client_toolkit::shell::xdg::window::{Window, WindowDecorations};
 use smithay_client_toolkit::shell::WaylandSurface;
 use spoke_core::platform::QuickToolId;
 use spoke_core::render::panels_paint::{
-    render_settings, render_tool_popover, transparency_at, HitList, UiAction, HYPRLAND_BINDING,
+    render_settings, render_tool_popover, transparency_at, HitList, UiAction,
 };
 use std::path::PathBuf;
 use std::time::Duration;
@@ -186,7 +186,7 @@ impl App {
                 self.sliding_transparency = true;
                 return self.preview_transparency(percent);
             }
-            UiAction::CopyWheelBinding => system::copy_text(HYPRLAND_BINDING),
+            UiAction::CopyWheelBinding(binding) => system::copy_text(binding),
             UiAction::TimerPreset(minutes) => {
                 self.tools.timer.set_minutes(minutes);
                 self.start_ticking();
