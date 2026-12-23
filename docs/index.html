@@ -103,7 +103,7 @@
               </span>
               <span class="chip-text">
                 <strong>Media hub</strong>
-                <small>Scroll volume, scrub ring</small>
+                <small>Volume ring, seek bar</small>
               </span>
               <span class="chip-bar" aria-hidden="true"></span>
             </button>
@@ -325,7 +325,7 @@
                 <ul class="detail-list">
                   <li>Hold <code>Ctrl + Alt</code> or mouse back button on Windows</li>
                   <li>On Hyprland, the installer picks a free shortcut for you</li>
-                  <li>Scroll wheel to change volume, drag ring to seek</li>
+                  <li>Scroll or drag the ring for volume, click the bar to seek</li>
                 </ul>
               </div>
               <figure class="shot-frame ws-slide-media">
@@ -559,8 +559,12 @@ spoke = {
                 <button type="button" class="copy-btn" data-copy-target="sourceInstallCode">Copy</button>
                 <pre class="code-block" id="sourceInstallCode"><code>git clone https://github.com/danny19862025/spoke.git
 cd spoke
-cargo test --workspace
-cargo build --release</code></pre>
+
+# On Windows
+cargo build --release -p spoke-win
+
+# On Linux
+cargo build --release -p spoke-linux</code></pre>
               </div>
               <p class="pane-meta">Workspace crates: <code>crates/spoke-core</code> (rendering, themes, tools, wheel), <code>crates/spoke-win</code> (Windows), <code>crates/spoke-linux</code> (Wayland).</p>
             </div>
@@ -585,6 +589,13 @@ cargo build --release</code></pre>
               </div>
               <div class="q">
                 <button type="button" aria-expanded="false">
+                  <span>How do I change the shortcut?</span>
+                  <span class="plus" aria-hidden="true"></span>
+                </button>
+                <div class="a"><div><p>On Windows and Hyprland, open <strong>Settings → Controls</strong>. On Hyprland you can also run <code>spoke shortcut "ALT + grave"</code> in a terminal. On Sway, change the line in your Sway config.</p></div></div>
+              </div>
+              <div class="q">
+                <button type="button" aria-expanded="false">
                   <span>Does Spoke work on GNOME or X11?</span>
                   <span class="plus" aria-hidden="true"></span>
                 </button>
@@ -596,6 +607,13 @@ cargo build --release</code></pre>
                   <span class="plus" aria-hidden="true"></span>
                 </button>
                 <div class="a"><div><p>Configuration is stored locally in <code>%APPDATA%\spoke</code> on Windows and <code>~/.config/spoke</code> on Linux. Running a newer installer keeps your existing settings.</p></div></div>
+              </div>
+              <div class="q">
+                <button type="button" aria-expanded="false">
+                  <span>How do I remove Spoke?</span>
+                  <span class="plus" aria-hidden="true"></span>
+                </button>
+                <div class="a"><div><p>On Windows, use <strong>Settings → Apps → Installed apps</strong>. On Linux, run <code>./spoke-linux-x86_64/install.sh --uninstall</code> from the folder where you unpacked it. On Hyprland, this also removes the shortcut and the start at login.</p></div></div>
               </div>
             </div>
           </div>

@@ -26,7 +26,7 @@
       tag: 'Hook + IPC',
       pattern: 'dots',
       head: 'Opens right *under* your pointer.',
-      body: 'Hold Ctrl + Alt or the side mouse button on Windows, or call spoke wheel from Hyprland or Sway. No hunting for a corner.',
+      body: 'Hold Ctrl + Alt or the side mouse button on Windows, or your own shortcut on Hyprland and Sway. No hunting for a corner.',
       metric: 'spoke-win hooks · spoke-linux IPC'
     },
     {
