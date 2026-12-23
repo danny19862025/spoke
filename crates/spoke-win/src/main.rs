@@ -7,6 +7,7 @@ mod ui;
 
 use crate::app::{SpokeApp, TIMER_SECOND_ID};
 use crate::events::{dispatch, install_app, remove_app, Event};
+use crate::platform::single_copy::claim_or_show_running;
 use crate::ui::tray::{show_context_menu, WM_SPOKE_TRAY};
 use windows::core::PCWSTR;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
@@ -20,11 +21,15 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 
 fn main() {
+    let class_name: Vec<u16> = "SpokeOverlayClass\0".encode_utf16().collect();
+    if !claim_or_show_running(PCWSTR(class_name.as_ptr())) {
+        return;
+    }
+
     unsafe {
         let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
     }
 
-    let class_name: Vec<u16> = "SpokeOverlayClass\0".encode_utf16().collect();
     unsafe {
         let wc = WNDCLASSW {
             lpfnWndProc: Some(wnd_proc),
