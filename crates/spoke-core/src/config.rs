@@ -3,6 +3,13 @@ use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
 
+/// What the keyboard calls the ctrl, alt, shift and win keys.
+pub const MODIFIER_NAMES: [&str; 4] = if cfg!(target_os = "macos") {
+    ["Control", "Option", "Shift", "Command"]
+} else {
+    ["Ctrl", "Alt", "Shift", "Win"]
+};
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ModifierChord {
     pub ctrl: bool,
@@ -43,19 +50,8 @@ impl ModifierChord {
     }
 
     pub fn label(&self) -> String {
-        let mut parts = Vec::with_capacity(4);
-        if self.ctrl {
-            parts.push("Ctrl");
-        }
-        if self.alt {
-            parts.push("Alt");
-        }
-        if self.shift {
-            parts.push("Shift");
-        }
-        if self.win {
-            parts.push("Win");
-        }
+        let held = [self.ctrl, self.alt, self.shift, self.win];
+        let parts: Vec<&str> = MODIFIER_NAMES.into_iter().zip(held).filter(|(_, held)| *held).map(|(name, _)| name).collect();
         if parts.is_empty() {
             "None".to_string()
         } else {
@@ -173,6 +169,7 @@ mod tests {
     #[test]
     fn chord_matching_works_for_any_modifier_combination() {
         let default_chord = ModifierChord::default();
+        #[cfg(not(target_os = "macos"))]
         assert_eq!(default_chord.label(), "Ctrl+Alt");
         assert!(default_chord.matches(true, true, false, false));
         assert!(!default_chord.matches(true, false, false, false));
@@ -184,9 +181,16 @@ mod tests {
             shift: true,
             win: true,
         };
+        #[cfg(not(target_os = "macos"))]
         assert_eq!(custom.label(), "Alt+Shift+Win");
         assert!(custom.matches(false, true, true, true));
         assert!(custom.is_held(true, true, true, true));
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn shortcuts_use_the_names_on_a_mac_keyboard() {
+        assert_eq!(ModifierChord::default().label(), "Control+Option");
     }
 
     #[test]

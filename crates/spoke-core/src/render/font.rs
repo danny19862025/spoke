@@ -3,9 +3,14 @@ use crate::theme::ColorRgba;
 use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
+use std::sync::Arc;
 use swash::scale::{Render, ScaleContext, Source, StrikeWith};
 use swash::zeno::Format;
-use swash::{CacheKey, FontRef};
+use swash::{tag_from_bytes, CacheKey, FontRef, NormalizedCoord};
+
+/// Holds every weight in one file.
+const MAC_SYSTEM_FONT: &str = "/System/Library/Fonts/SFNS.ttf";
+const SEMIBOLD_WEIGHT: f32 = 600.0;
 
 struct CachedGlyph {
     width: u32,
@@ -17,12 +22,14 @@ struct CachedGlyph {
 }
 
 pub struct FontEngine {
-    regular_bytes: Vec<u8>,
-    semibold_bytes: Vec<u8>,
+    regular_bytes: Arc<Vec<u8>>,
+    semibold_bytes: Arc<Vec<u8>>,
     regular_offset: u32,
     semibold_offset: u32,
     regular_key: CacheKey,
     semibold_key: CacheKey,
+    /// Where the semibold weight sits in a variable font. Empty for a font with one weight.
+    semibold_coords: Vec<NormalizedCoord>,
     scale_ctx: ScaleContext,
     glyph_cache: HashMap<(u16, u16, bool), CachedGlyph>,
 }
@@ -31,12 +38,15 @@ impl FontEngine {
     /// Loads the first font found in the usual places. Linux finds its fonts through fontconfig and
     /// calls `from_faces` instead.
     pub fn load_system() -> Self {
+        if let Some(bytes) = load_first_existing(&[MAC_SYSTEM_FONT]) {
+            return Self::from_variable_face(bytes, SEMIBOLD_WEIGHT);
+        }
+
         let regular_bytes = load_first_existing(&[
             r"C:\Windows\Fonts\segoeui.ttf",
             r"C:\Windows\Fonts\arial.ttf",
             "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
             "/usr/share/fonts/TTF/DejaVuSans.ttf",
-            "/System/Library/Fonts/SFNS.ttf",
             "/System/Library/Fonts/Helvetica.ttc",
         ])
         .unwrap_or_default();
@@ -46,7 +56,6 @@ impl FontEngine {
             r"C:\Windows\Fonts\segoeuib.ttf",
             r"C:\Windows\Fonts\arialbd.ttf",
             "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-            "/System/Library/Fonts/SFNS.ttf",
         ])
         .unwrap_or_else(|| regular_bytes.clone());
 
@@ -57,6 +66,24 @@ impl FontEngine {
     pub fn from_faces(
         (regular_bytes, regular_index): (Vec<u8>, usize),
         (semibold_bytes, semibold_index): (Vec<u8>, usize),
+    ) -> Self {
+        Self::from_shared_faces((Arc::new(regular_bytes), regular_index), (Arc::new(semibold_bytes), semibold_index))
+    }
+
+    /// One font file that can draw any weight.
+    pub fn from_variable_face(bytes: Vec<u8>, semibold_weight: f32) -> Self {
+        let bytes = Arc::new(bytes);
+        let mut fonts = Self::from_shared_faces((bytes.clone(), 0), (bytes, 0));
+        let coords = fonts.font_ref(true).map(|font| {
+            font.variations().normalized_coords([(tag_from_bytes(b"wght"), semibold_weight)]).collect()
+        });
+        fonts.semibold_coords = coords.unwrap_or_default();
+        fonts
+    }
+
+    fn from_shared_faces(
+        (regular_bytes, regular_index): (Arc<Vec<u8>>, usize),
+        (semibold_bytes, semibold_index): (Arc<Vec<u8>>, usize),
     ) -> Self {
         let (regular_offset, regular_key) = FontRef::from_index(&regular_bytes, regular_index)
             .map(|f| (f.offset, f.key))
@@ -72,6 +99,7 @@ impl FontEngine {
             semibold_offset,
             regular_key,
             semibold_key,
+            semibold_coords: Vec::new(),
             scale_ctx: ScaleContext::new(),
             glyph_cache: HashMap::with_capacity(128),
         }
@@ -177,8 +205,9 @@ impl FontEngine {
             offset,
             key: key_ref,
         };
+        let coords: &[NormalizedCoord] = if bold { &self.semibold_coords } else { &[] };
         let advance = font
-            .glyph_metrics(&[])
+            .glyph_metrics(coords)
             .scale(size_key as f32)
             .advance_width(glyph_id);
 
@@ -187,6 +216,7 @@ impl FontEngine {
             .builder(font)
             .size(size_key as f32)
             .hint(true)
+            .normalized_coords(coords)
             .build();
 
         let rendered = Render::new(&[
@@ -286,5 +316,25 @@ fn blit_alpha_mask(
             data[idx + 2] = (sb + db * inv_sa).clamp(0.0, 255.0) as u8;
             data[idx + 3] = (sa255 + da * inv_sa).clamp(0.0, 255.0) as u8;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const VARIABLE_FONTS: [&str; 2] = ["/System/Library/Fonts/SFNS.ttf", r"C:\Windows\Fonts\SegUIVar.ttf"];
+
+    #[test]
+    fn bold_text_in_a_variable_font_is_wider() {
+        // Other systems may have no such font.
+        let Some(bytes) = load_first_existing(&VARIABLE_FONTS) else {
+            return;
+        };
+        let mut fonts = FontEngine::from_variable_face(bytes, 600.0);
+        let regular = fonts.measure_width("Settings", 40.0, false, 1.0);
+        let bold = fonts.measure_width("Settings", 40.0, true, 1.0);
+        assert!(regular > 0.0);
+        assert!(bold > regular, "bold {bold}, regular {regular}");
     }
 }

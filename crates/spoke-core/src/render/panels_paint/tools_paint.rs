@@ -1,7 +1,7 @@
 use crate::platform::QuickToolId;
 use crate::render::font::FontEngine;
 use crate::render::icons::{draw_icon, VectorIcon};
-use crate::render::panels_paint::{accent_fg, HitList, UiAction, IS_LINUX};
+use crate::render::panels_paint::{accent_fg, HitList, UiAction, IS_LINUX, IS_MAC};
 use crate::render::{fill_rounded_rect, Canvas, stroke_rounded_rect, Rect};
 use crate::theme::Theme;
 use crate::tools::ToolsManager;
@@ -225,7 +225,7 @@ pub fn render_tool_popover(
             hits.push((dock_btn, UiAction::NotePinToDock));
         }
         QuickToolId::Screenshot => {
-            let (what, button) = if IS_LINUX {
+            let (what, button) = if IS_LINUX || IS_MAC {
                 ("Drag over an area of the screen", "Select an area")
             } else {
                 ("Capture desktop snapshot to PNG", "Capture Screen Now")

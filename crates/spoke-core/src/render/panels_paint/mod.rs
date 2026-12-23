@@ -4,7 +4,7 @@ pub mod tools_paint;
 pub use side_dock::render_side_dock;
 pub use tools_paint::render_tool_popover;
 
-use crate::config::{Config, MouseTrigger, MAX_TRANSPARENCY};
+use crate::config::{Config, MouseTrigger, MAX_TRANSPARENCY, MODIFIER_NAMES};
 use crate::render::font::FontEngine;
 use crate::render::icons::{draw_icon, VectorIcon};
 use crate::render::{draw_toggle, fill_circle, fill_rounded_rect, Canvas, stroke_rounded_rect, Rect};
@@ -84,6 +84,7 @@ pub enum UiAction {
 
 /// On Linux, shortcuts are set in the compositor and the tools are ordinary windows.
 const IS_LINUX: bool = cfg!(target_os = "linux");
+pub const IS_MAC: bool = cfg!(target_os = "macos");
 const SWAY_BINDING: &str = "bindsym Mod4+Tab exec spoke wheel";
 
 /// What Spoke has set up in the Linux desktop's own config.
@@ -258,9 +259,14 @@ pub fn render_settings(
             draw_toggle_card(pixmap, fonts, &mut hits, cx, 102.0, cw, &rows, theme);
         }
         SettingsTab::General => {
+            let (startup, startup_sub, icon, icon_sub) = if IS_MAC {
+                ("Start at login", "Open Spoke when you log in", "Show menu bar icon", "Keep Spoke in the menu bar for quick access to Settings")
+            } else {
+                ("Launch on startup", "Start Spoke when Windows starts", "Show tray icon", "Keep Spoke in the system tray for quick access to Settings")
+            };
             let rows = [
-                ("Launch on startup", "Start Spoke when Windows starts", config.launch_on_startup, UiAction::ToggleLaunchOnStartup),
-                ("Show tray icon", "Keep Spoke in the system tray for quick access to Settings", config.show_tray_icon, UiAction::ToggleTrayIcon),
+                (startup, startup_sub, config.launch_on_startup, UiAction::ToggleLaunchOnStartup),
+                (icon, icon_sub, config.show_tray_icon, UiAction::ToggleTrayIcon),
                 ("Play sound effects", "A soft chime when a timer finishes", config.play_sound_effects, UiAction::ToggleSoundEffects),
                 ("Show tips card", "Open Settings on launch as a quick reminder", config.show_tips_card, UiAction::ToggleTipsCard),
                 ("Always show the dock", "Off keeps the right-edge rail collapsed to a slim lip", config.always_show_dock, UiAction::ToggleAlwaysShowDock),
@@ -279,11 +285,12 @@ pub fn render_settings(
         }
         SettingsTab::Controls => {
             fonts.draw_text(pixmap, &format!("Hold chord: {}", config.chord.label()), cx, 118.0, 13.5, theme.text_primary, true);
+            let [ctrl, alt, shift, win] = MODIFIER_NAMES;
             let mods = [
-                ("Ctrl", config.chord.ctrl, UiAction::ToggleChordCtrl),
-                ("Alt", config.chord.alt, UiAction::ToggleChordAlt),
-                ("Shift", config.chord.shift, UiAction::ToggleChordShift),
-                ("Win", config.chord.win, UiAction::ToggleChordWin),
+                (ctrl, config.chord.ctrl, UiAction::ToggleChordCtrl),
+                (alt, config.chord.alt, UiAction::ToggleChordAlt),
+                (shift, config.chord.shift, UiAction::ToggleChordShift),
+                (win, config.chord.win, UiAction::ToggleChordWin),
             ];
             for (i, (label, on, act)) in mods.into_iter().enumerate() {
                 let r = Rect::new(cx + i as f32 * 96.0, 134.0, 86.0, 34.0);
@@ -347,8 +354,15 @@ pub fn render_settings(
                 ("Media controls in the wheel", "Show what is playing in the middle of the wheel", config.show_media_core, UiAction::ToggleMediaCore),
             ];
             draw_toggle_card(pixmap, fonts, &mut hits, cx, 102.0, cw, &rows, theme);
+            let players = if IS_LINUX {
+                "Works with Spotify, browsers and other MPRIS players."
+            } else if IS_MAC {
+                "Works with Spotify and Apple Music."
+            } else {
+                "Works with Spotify, browsers and most Windows players."
+            };
             let tips = [
-                if IS_LINUX { "Works with Spotify, browsers and other MPRIS players." } else { "Works with Spotify, browsers and most Windows players." },
+                players,
                 "Scroll, or drag the ring around the middle, to change the volume.",
                 "While the wheel is open, Space plays or pauses. Left and Right skip tracks.",
             ];
