@@ -1,36 +1,220 @@
 # Spoke
 
-A low-memory radial launcher built in Rust around the windows you already have open.
+A small, fast radial launcher for the windows you already have open. For Windows and Linux.
 
-Hold a modifier chord (`Ctrl+Alt` by default, or any combination of `Ctrl`, `Alt`, `Shift`, `Win`) or a mouse thumb button to open a frosted wheel under the cursor. Slide to a slice and release to switch windows, launch tools, or control media.
+Hold a shortcut and a wheel opens under your pointer. Move to a slice, let go, and you are in that window. The middle of the wheel controls your music.
+
+![The wheel with four open apps and a song playing, next to the side dock](docs/images/wheel.png)
+
+- [Features](#features)
+- [Install on Windows](#install-on-windows)
+- [Install on Linux](#install-on-linux)
+- [Set a shortcut](#set-a-shortcut) (Linux)
+- [How to use it](#how-to-use-it)
+- [Problems and answers](#problems-and-answers)
+- [Build it yourself](#build-it-yourself)
 
 ## Features
-- **Open-window wheel**: Live app grouping with active indicator dots, multi-window count badges, `+ New window`, and fanning window sub-nodes.
-- **Media core**: Center hub bound to Windows SMTC (Spotify, browsers, native players) with album art, play/pause, track skip, tap-to-scrub, one-tap mute, draggable/scrollable volume ring, and `Space` / arrow-key controls while open.
-- **Side dock**: Right-edge rail for parked windows, pinned notes, and screenshots, with an auto-hide edge lip mode.
-- **Quick tools**: Timer (with completion chime), Calculator, Color picker (HEX/RGB), Clipboard history (searchable + pinnable), Screenshot, Quick note, and Caffeine — frameless popovers you can pin floating.
-- **Controls & themes**: Direct `1–9` slice selection and 8 built-in themes.
 
-## Architecture
-- `crates/spoke-core` — Cross-platform pure-Rust core (geometry, themes, `tiny-skia` + `swash` renderer, tools, dock model, platform traits) ready for Linux and macOS backends.
-- `crates/spoke-win` — Native Windows backend (`windows` crate: Win32 hooks, `EnumWindows`, SMTC, Core Audio, per-pixel-alpha layered windows that release backing buffers when hidden).
+- **Window wheel**: every open app is a slice. Apps with several windows fan out so you can choose one, or open a new one.
+- **Media controls**: album art, play, pause, skip, position, volume and mute for Spotify, browsers and other players.
+- **Side dock**: a rail on the right edge of the screen for parked windows, notes and screenshots.
+- **Quick tools**: timer, calculator, color picker, clipboard history, quick note, screenshot, and Caffeine, which keeps the screen awake.
+- **Eight themes**, with adjustable transparency.
 
-## Build (Windows)
+### Quick tools
+
+![Timer, calculator, color picker, clipboard history, quick note and screenshot tools](docs/images/tools.png)
+
+### Settings
+
+![The Appearance page in Settings, with eight themes and a transparency slider](docs/images/settings.png)
+
+### Themes
+
+![The wheel in all eight themes](docs/images/themes.png)
+
+## Install on Windows
+
+You need 64-bit Windows 10 or 11.
+
+1. Download [SpokeSetup.exe](https://github.com/danny19862025/spoke/releases/latest/download/SpokeSetup.exe).
+2. Open it. Windows may say "Windows protected your PC", because the installer is not signed. Choose **More info**, then **Run anyway**.
+3. Follow the steps and leave **Start Spoke** ticked.
+4. Hold `Ctrl` + `Alt` to open the wheel.
+
+Spoke installs for your user only and does not need an administrator. To start it with Windows, turn on **Settings → General → Launch on startup**.
+
+**Update:** run the newer installer. It closes Spoke and keeps your settings.
+
+**Uninstall:** Windows **Settings → Apps → Installed apps → Spoke → Uninstall**.
+
+## Install on Linux
+
+Spoke needs a Wayland desktop with `wlr-layer-shell`, such as Hyprland or Sway. GNOME does not have it, and X11 is not supported.
+
+![Spoke open on Hyprland, choosing a window while a song is paused](docs/images/hyprland.png)
+
+### Any distribution
+
+You need a 64-bit Intel or AMD computer. The program has no library requirements.
+
+1. Download and unpack it:
+   ```sh
+   curl -LO https://github.com/danny19862025/spoke/releases/latest/download/spoke-linux-x86_64.tar.gz
+   tar xf spoke-linux-x86_64.tar.gz
+   ```
+2. Install it for your user:
+   ```sh
+   ./spoke-linux-x86_64/install.sh
+   ```
+3. Install the programs that some features use:
+
+   | Program | Used for |
+   | --- | --- |
+   | `wl-clipboard` | Clipboard history and copying |
+   | `grim` and `slurp` | Screenshots and the color picker |
+   | `wireplumber` | Volume |
+   | `curl` | Album art from streaming players |
+
+   Arch:
+   ```sh
+   sudo pacman -S --needed wl-clipboard grim slurp wireplumber curl
+   ```
+   Fedora:
+   ```sh
+   sudo dnf install wl-clipboard grim slurp wireplumber curl
+   ```
+   Debian and Ubuntu:
+   ```sh
+   sudo apt install wl-clipboard grim slurp wireplumber curl
+   ```
+   Media controls, notifications and Caffeine use systemd.
+4. [Set a shortcut](#set-a-shortcut).
+
+**Update:** repeat steps 1 and 2.
+
+**Uninstall:** run `./spoke-linux-x86_64/install.sh --uninstall`.
+
+### NixOS
+
+1. Add Spoke to the inputs in your `flake.nix`:
+   ```nix
+   spoke = {
+     url = "github:danny19862025/spoke";
+     inputs.nixpkgs.follows = "nixpkgs";
+   };
+   ```
+2. Add `spoke` to the arguments of `outputs`, and this to `environment.systemPackages`:
+   ```nix
+   spoke.packages.x86_64-linux.default
+   ```
+3. Rebuild your system, then [set a shortcut](#set-a-shortcut).
+
+The programs in the table above are included. To try Spoke without installing it:
+```sh
+nix run github:danny19862025/spoke
+```
+
+## Set a shortcut
+
+On Linux the desktop owns the shortcuts, so you add one to its settings.
+
+**Hyprland**, in `hyprland.conf`:
+```ini
+exec-once = spoke
+bind = SUPER, TAB, exec, spoke wheel
+```
+
+**Hyprland with a Lua config**, in `hyprland.lua` (0.55 and later):
+```lua
+hl.bind("SUPER + TAB", hl.dsp.exec_cmd("spoke wheel"))
+```
+
+**Sway**, in its `config`:
+```
+exec spoke
+bindsym Mod4+Tab exec spoke wheel
+```
+
+`spoke wheel` also starts Spoke if it is not running, but the clipboard history only covers what you copy while it runs.
+
+To open the wheel with the back button of your mouse in Hyprland, add:
+```ini
+bind = , mouse:275, exec, spoke wheel
+```
+Then click a slice to choose it. Hyprland does not tell Spoke when a mouse button is released, so holding and letting go only works with the keyboard.
+
+`spoke --help` lists the other commands.
+
+## How to use it
+
+Hold the shortcut, move to a slice, and let go. On Windows you can also hold the back button on the side of your mouse. Change both in **Settings → Controls**.
+
+While the wheel is open:
+
+| Key | What it does |
+| --- | --- |
+| `1` to `9` | Choose that slice |
+| `Space` | Play or pause |
+| `←` `→` | Previous or next track |
+| `↑` `↓` | Volume |
+| `Esc` | Close the wheel |
+
+You can also scroll to change the volume, drag the ring around the song, or click the progress bar to jump.
+
+**Side dock:** click the small lip on the right edge of the screen. **+ Park** adds the window you are using, and clicking its card brings that window back.
+
+**Settings:** choose the tools slice, or click the Spoke icon near the clock.
+
+## Problems and answers
+
+**The wheel does not open on Windows.** Check that the Spoke icon is near the clock, and look in the hidden icons behind the arrow. If it is there, another program may use the same shortcut: choose a different one in **Settings → Controls**.
+
+**The wheel does not open on Linux.** Run `spoke wheel` in a terminal. If the wheel opens, the shortcut is the problem. If not, the terminal shows the reason.
+
+**The highlight does not follow the pointer on Hyprland.** This happens with drawing tablets and in some virtual machines, because Hyprland delays their movement. Click the slice instead of letting go, or use a normal mouse.
+
+**There is no tray icon on Linux.** Your bar needs a tray. In Waybar, add `"tray"` to one of the module lists.
+
+**Where are my settings?** In `%APPDATA%\spoke` on Windows and `~/.config/spoke` on Linux.
+
+Something else? [Open an issue](https://github.com/danny19862025/spoke/issues).
+
+## Build it yourself
+
+You need [Rust](https://rustup.rs).
+
+**Windows**
 ```powershell
 cargo test --workspace
 cargo build --release
 ```
-The compiled binary is written to `target\release\spoke.exe`.
-
-### Installer
-With [Inno Setup 6](https://jrsoftware.org/isinfo.php) installed, build the release first, then:
+The program is `target\release\spoke.exe`. To make the installer, install [Inno Setup 6](https://jrsoftware.org/isinfo.php), then:
 ```powershell
 & "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" installer\spoke.iss
 ```
-This writes `target\installer\SpokeSetup.exe`. It installs for the current user, closes running copies first, and adds an uninstaller.
+This writes `target\installer\SpokeSetup.exe`.
 
-### Icon
-The icon is drawn in `crates/spoke-core/src/render/app_icon.rs`. After changing it, regenerate the file that Windows uses:
+**Linux**
+```sh
+rustup target add x86_64-unknown-linux-musl
+cargo build --release -p spoke-linux --target x86_64-unknown-linux-musl
+sh installer/linux-tar.sh target/x86_64-unknown-linux-musl/release/spoke-linux
+```
+This writes `target/installer/spoke-linux-x86_64.tar.gz`.
+
+**Icon:** it is drawn in `crates/spoke-core/src/render/app_icon.rs`. After changing it, regenerate the Windows file:
 ```powershell
 cargo run -p spoke-core --example make_icon -- assets/spoke.ico
 ```
+
+### Layout
+
+- `crates/spoke-core`: drawing, themes, tools and wheel logic, shared by both systems.
+- `crates/spoke-win`: the Windows program.
+- `crates/spoke-linux`: the Wayland program.
+
+## License
+
+[MIT](LICENSE)

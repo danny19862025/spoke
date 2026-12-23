@@ -1,7 +1,6 @@
-use spoke_core::platform::{MediaAudioBackend, MediaState};
+use crate::platform::{MediaAudioBackend, MediaState};
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::time::Duration;
-use windows::Win32::System::Com::{CoInitializeEx, COINIT_MULTITHREADED};
 
 const MAX_WAIT: Duration = Duration::from_millis(150);
 
@@ -12,8 +11,8 @@ enum Request {
     Snapshot,
 }
 
-/// Runs a media backend on its own thread. Windows delivers media answers through the window
-/// thread's message loop, so waiting for one on that thread never ends.
+/// Runs a media backend on its own thread, because players can be slow to answer. On Windows the
+/// answers even arrive through the window thread, so waiting for one there never ends.
 pub struct MediaThread {
     requests: Sender<Request>,
     snapshots: Receiver<MediaState>,
@@ -25,9 +24,6 @@ impl MediaThread {
         let (requests, incoming) = channel();
         let (outgoing, snapshots) = channel();
         std::thread::spawn(move || {
-            unsafe {
-                let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
-            }
             let mut backend = create();
             for request in incoming {
                 match request {

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Spoke
+Comment=Radial launcher for the windows you have open
+Exec=spoke settings
+Icon=spoke
+Categories=Utility;

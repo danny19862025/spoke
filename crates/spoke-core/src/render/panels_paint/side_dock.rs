@@ -1,19 +1,18 @@
 use crate::dock::{DockCardKind, SideDockState};
 use crate::render::font::FontEngine;
 use crate::render::panels_paint::{HitList, UiAction};
-use crate::render::{fill_rounded_rect, stroke_rounded_rect, Rect};
+use crate::render::{fill_rounded_rect, Canvas, stroke_rounded_rect, Rect};
 use crate::theme::Theme;
-use tiny_skia::Pixmap;
 
 pub fn render_side_dock(
-    pixmap: &mut Pixmap,
+    pixmap: &mut Canvas,
     fonts: &mut FontEngine,
     dock: &SideDockState,
     theme: &Theme,
 ) -> HitList {
     let mut hits = Vec::new();
-    let w = pixmap.width() as f32;
-    let h = pixmap.height() as f32;
+    let w = pixmap.width();
+    let h = pixmap.height();
     pixmap.fill(tiny_skia::Color::TRANSPARENT);
 
     if !dock.is_rail_visible() {

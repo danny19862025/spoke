@@ -104,6 +104,8 @@ impl SpokeApp {
                 self.start_transparency_drag(hwnd);
                 self.preview_transparency(percent);
             }
+            // Only drawn on Linux.
+            UiAction::CopyWheelBinding => {}
             UiAction::TimerPreset(mins) => {
                 self.tools.timer.set_minutes(mins);
                 self.redraw_tool();

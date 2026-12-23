@@ -5,15 +5,16 @@ mod wheel;
 
 use crate::platform::hooks::GlobalHooks;
 use crate::platform::media::WinMediaAudio;
-use crate::platform::media_thread::MediaThread;
 use crate::platform::system::WinSystemBackend;
 use crate::platform::windows_mgr::WinWindowManager;
 use crate::ui::layered::LayeredWindow;
 use crate::ui::tray::TrayIcon;
 use spoke_core::config::Config;
 use spoke_core::dock::SideDockState;
+use spoke_core::media_thread::MediaThread;
 use spoke_core::platform::{MediaAudioBackend, MediaState, QuickToolId, SystemBackend};
 use spoke_core::render::font::FontEngine;
+use spoke_core::render::Canvas;
 use spoke_core::render::panels_paint::{
     render_settings, render_side_dock, render_tool_popover, HitList, SettingsTab,
 };
@@ -89,7 +90,7 @@ impl SpokeApp {
             config,
             fonts: FontEngine::load_system(),
             win_mgr: WinWindowManager::new(),
-            media_backend: MediaThread::new(WinMediaAudio::new),
+            media_backend: MediaThread::new(WinMediaAudio::on_media_thread),
             sys_backend: WinSystemBackend,
             media_state: MediaState::default(),
             wheel_state: WheelState::new(),
@@ -165,7 +166,7 @@ impl SpokeApp {
         let theme = self.config.active_theme();
         let pm = self.settings_win.pixmap_mut();
         self.settings_hits =
-            render_settings(pm, &mut self.fonts, &self.config, self.settings_tab, &theme);
+            render_settings(&mut Canvas::new(pm, 1.0), &mut self.fonts, &self.config, self.settings_tab, &theme);
         self.settings_win.present_with_focus(true);
         self.settings_win.set_topmost(false);
     }
@@ -174,7 +175,7 @@ impl SpokeApp {
         let theme = self.config.active_theme();
         let pm = self.settings_win.pixmap_mut();
         self.settings_hits =
-            render_settings(pm, &mut self.fonts, &self.config, self.settings_tab, &theme);
+            render_settings(&mut Canvas::new(pm, 1.0), &mut self.fonts, &self.config, self.settings_tab, &theme);
         self.settings_win.present();
     }
 
@@ -189,7 +190,7 @@ impl SpokeApp {
     pub fn redraw_dock(&mut self) {
         let theme = self.config.active_theme();
         let pm = self.dock_win.pixmap_mut();
-        self.dock_hits = render_side_dock(pm, &mut self.fonts, &self.dock, &theme);
+        self.dock_hits = render_side_dock(&mut Canvas::new(pm, 1.0), &mut self.fonts, &self.dock, &theme);
         self.dock_win.present();
     }
 
@@ -204,7 +205,7 @@ impl SpokeApp {
         let pinned = self.tools.popover(tool).map(|p| p.pinned).unwrap_or(false);
         let theme = self.config.active_theme();
         let pm = self.tool_win.pixmap_mut();
-        self.tool_hits = render_tool_popover(pm, &mut self.fonts, tool, pinned, &self.tools, &theme);
+        self.tool_hits = render_tool_popover(&mut Canvas::new(pm, 1.0), &mut self.fonts, tool, pinned, &self.tools, &theme);
         self.tool_win.present_with_focus(focus);
         self.tool_win.set_topmost(pinned || !focus);
     }

@@ -1,14 +1,13 @@
 use crate::platform::QuickToolId;
 use crate::render::font::FontEngine;
 use crate::render::icons::{draw_icon, VectorIcon};
-use crate::render::panels_paint::{accent_fg, HitList, UiAction};
-use crate::render::{fill_rounded_rect, stroke_rounded_rect, Rect};
+use crate::render::panels_paint::{accent_fg, HitList, UiAction, IS_LINUX};
+use crate::render::{fill_rounded_rect, Canvas, stroke_rounded_rect, Rect};
 use crate::theme::Theme;
 use crate::tools::ToolsManager;
-use tiny_skia::Pixmap;
 
 pub fn render_tool_popover(
-    pixmap: &mut Pixmap,
+    pixmap: &mut Canvas,
     fonts: &mut FontEngine,
     tool: QuickToolId,
     pinned: bool,
@@ -16,8 +15,8 @@ pub fn render_tool_popover(
     theme: &Theme,
 ) -> HitList {
     let mut hits = Vec::new();
-    let w = pixmap.width() as f32;
-    let h = pixmap.height() as f32;
+    let w = pixmap.width();
+    let h = pixmap.height();
     pixmap.fill(tiny_skia::Color::TRANSPARENT);
 
     fill_rounded_rect(pixmap, Rect::new(0.0, 0.0, w, h), 14.0, theme.window_canvas);
@@ -26,16 +25,13 @@ pub fn render_tool_popover(
     draw_icon(pixmap, VectorIcon::from(tool), 22.0, 22.0, 15.0, theme.accent);
     fonts.draw_text(pixmap, tool.label(), 38.0, 27.0, 13.5, theme.text_primary, true);
 
-    let pin_r = Rect::new(w - 58.0, 9.0, 24.0, 24.0);
-    draw_icon(
-        pixmap,
-        VectorIcon::Pin,
-        pin_r.x + 12.0,
-        pin_r.y + 12.0,
-        13.0,
-        if pinned { theme.accent } else { theme.text_secondary },
-    );
-    hits.push((pin_r, UiAction::TogglePin));
+    // On Linux the tools are ordinary windows that stay open, so there is nothing to pin.
+    if !IS_LINUX {
+        let pin_r = Rect::new(w - 58.0, 9.0, 24.0, 24.0);
+        let color = if pinned { theme.accent } else { theme.text_secondary };
+        draw_icon(pixmap, VectorIcon::Pin, pin_r.x + 12.0, pin_r.y + 12.0, 13.0, color);
+        hits.push((pin_r, UiAction::TogglePin));
+    }
 
     let close_r = Rect::new(w - 30.0, 9.0, 24.0, 24.0);
     fonts.draw_text_centered(pixmap, "x", close_r.x + 12.0, close_r.y + 16.0, 13.0, theme.text_secondary, false);
@@ -195,11 +191,16 @@ pub fn render_tool_popover(
             hits.push((dock_btn, UiAction::NotePinToDock));
         }
         QuickToolId::Screenshot => {
-            fonts.draw_text(pixmap, "Capture desktop snapshot to PNG", 16.0, 68.0, 12.5, theme.text_primary, false);
+            let (what, button) = if IS_LINUX {
+                ("Drag over an area of the screen", "Select an area")
+            } else {
+                ("Capture desktop snapshot to PNG", "Capture Screen Now")
+            };
+            fonts.draw_text(pixmap, what, 16.0, 68.0, 12.5, theme.text_primary, false);
             fonts.draw_text(pixmap, "Saves to Pictures and pins to the side dock.", 16.0, 88.0, 11.5, theme.text_secondary, false);
             let cap_r = Rect::new(16.0, 114.0, w - 32.0, 36.0);
             fill_rounded_rect(pixmap, cap_r, 8.0, theme.accent);
-            fonts.draw_text_centered(pixmap, "Capture Screen Now", cap_r.x + cap_r.w * 0.5, cap_r.y + 23.0, 13.0, accent_fg(theme), true);
+            fonts.draw_text_centered(pixmap, button, cap_r.x + cap_r.w * 0.5, cap_r.y + 23.0, 13.0, accent_fg(theme), true);
             hits.push((cap_r, UiAction::ScreenshotCaptureRegion));
         }
         _ => {}
