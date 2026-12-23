@@ -2,7 +2,7 @@ use super::app::App;
 use kbvm::lookup::LookupTable;
 use kbvm::xkb::diagnostic::Diagnostic;
 use kbvm::xkb::Context;
-use kbvm::{GroupIndex, Keycode, ModifierMask};
+use kbvm::{GroupIndex, Keycode, Keysym, ModifierMask};
 use smithay_client_toolkit::dispatch2::Dispatch2;
 use smithay_client_toolkit::reexports::calloop::timer::{TimeoutAction, Timer};
 use smithay_client_toolkit::reexports::calloop::RegistrationToken;
@@ -35,6 +35,8 @@ const REPEATING_IN_WHEEL: [u32; 2] = [key::UP, key::DOWN];
 pub struct Keyboard {
     layout: Option<LookupTable>,
     modifiers: ModifierMask,
+    /// Only the modifier keys that are down now, without locks such as Caps Lock.
+    depressed: u32,
     group: GroupIndex,
     pub focus: Option<WlSurface>,
     repeat_delay: Duration,
@@ -56,6 +58,16 @@ impl Keyboard {
             Ok(keymap) => self.layout = Some(keymap.to_builder().build_lookup_table()),
             Err(err) => eprintln!("spoke: could not use the keyboard layout: {err}"),
         }
+    }
+
+    pub fn held_modifiers(&self) -> u32 {
+        self.depressed
+    }
+
+    /// What a key means on its own, whatever is held with it.
+    pub fn plain_symbol(&self, code: u32) -> Option<Keysym> {
+        let lookup = self.layout.as_ref()?.lookup(self.group, ModifierMask::default(), Keycode::from_evdev(code));
+        lookup.into_iter().next().map(|symbol| symbol.keysym())
     }
 
     fn typed_char(&self, code: u32) -> Option<char> {
@@ -106,6 +118,10 @@ impl Dispatch2<WlKeyboard, App> for KeyboardTag {
             Event::Leave { .. } => {
                 app.keyboard.focus = None;
                 app.stop_repeating();
+                if app.desktop.is_recording {
+                    app.stop_recording();
+                    app.redraw_panels();
+                }
             }
             Event::RepeatInfo { rate, delay } => {
                 app.keyboard.repeat_delay = Duration::from_millis(delay.max(0) as u64);
@@ -113,6 +129,7 @@ impl Dispatch2<WlKeyboard, App> for KeyboardTag {
             }
             Event::Modifiers { mods_depressed, mods_latched, mods_locked, group, .. } => {
                 app.keyboard.modifiers = ModifierMask(mods_depressed | mods_latched | mods_locked);
+                app.keyboard.depressed = mods_depressed;
                 app.keyboard.group = GroupIndex(group);
                 app.wheel_modifiers_changed(mods_depressed != 0);
             }

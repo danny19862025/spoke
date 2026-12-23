@@ -50,7 +50,11 @@ impl App {
     }
 
     pub fn close_panel(&mut self, window: &Window) {
-        self.settings.take_if(|panel| panel.window == *window);
+        if self.settings.as_ref().is_some_and(|panel| panel.window == *window) {
+            // It belongs to the surface that is about to go.
+            self.stop_recording();
+            self.settings = None;
+        }
         if self.tool.take_if(|panel| panel.window == *window).is_some() {
             self.active_tool = None;
         }
@@ -59,6 +63,8 @@ impl App {
 
     pub fn open_settings(&mut self) {
         if self.settings.is_none() {
+            self.desktop.message.clear();
+            self.refresh_desktop_setup();
             self.settings = Some(self.create_panel("Spoke Settings", SETTINGS_SIZE));
         }
     }
@@ -95,7 +101,7 @@ impl App {
         };
         let theme = self.config.active_theme();
         let drawn = panel.drawing.draw(&mut self.pool, &self.shm, |canvas| {
-            render_settings(canvas, &mut self.fonts, &self.config, self.settings_tab, &theme)
+            render_settings(canvas, &mut self.fonts, &self.config, self.settings_tab, &self.desktop, &theme)
         });
         panel.hits = drawn.unwrap_or_default();
         panel.window.commit();
@@ -168,7 +174,12 @@ impl App {
                 self.close_panel(window);
                 return;
             }
-            UiAction::SelectSettingsTab(tab) => self.settings_tab = tab,
+            UiAction::SelectSettingsTab(tab) => {
+                self.stop_recording();
+                self.settings_tab = tab;
+            }
+            UiAction::RecordShortcut => self.toggle_recording(window.wl_surface()),
+            UiAction::ToggleLaunchOnStartup => self.toggle_start_at_login(),
             UiAction::ToggleSoundEffects => return self.change_setting(|c| c.play_sound_effects = !c.play_sound_effects),
             UiAction::ToggleTrayIcon => {
                 self.change_setting(|c| c.show_tray_icon = !c.show_tray_icon);
@@ -302,6 +313,10 @@ impl App {
         let Some(window) = [&self.settings, &self.tool].into_iter().flatten().find(has_focus).map(|p| p.window.clone()) else {
             return;
         };
+        if self.desktop.is_recording {
+            self.record_shortcut(code);
+            return;
+        }
         if code == key::ESCAPE {
             self.close_panel(&window);
             return;

@@ -16,7 +16,7 @@ use spoke_core::platform::{MediaAudioBackend, MediaState, QuickToolId, SystemBac
 use spoke_core::render::font::FontEngine;
 use spoke_core::render::Canvas;
 use spoke_core::render::panels_paint::{
-    render_settings, render_side_dock, render_tool_popover, HitList, SettingsTab,
+    render_settings, render_side_dock, render_tool_popover, DesktopSetup, HitList, SettingsTab,
 };
 use spoke_core::tools::ToolsManager;
 use spoke_core::wheel::WheelState;
@@ -166,7 +166,7 @@ impl SpokeApp {
         let theme = self.config.active_theme();
         let pm = self.settings_win.pixmap_mut();
         self.settings_hits =
-            render_settings(&mut Canvas::new(pm, 1.0), &mut self.fonts, &self.config, self.settings_tab, &theme);
+            render_settings(&mut Canvas::new(pm, 1.0), &mut self.fonts, &self.config, self.settings_tab, &DesktopSetup::default(), &theme);
         self.settings_win.present_with_focus(true);
         self.settings_win.set_topmost(false);
     }
@@ -175,7 +175,7 @@ impl SpokeApp {
         let theme = self.config.active_theme();
         let pm = self.settings_win.pixmap_mut();
         self.settings_hits =
-            render_settings(&mut Canvas::new(pm, 1.0), &mut self.fonts, &self.config, self.settings_tab, &theme);
+            render_settings(&mut Canvas::new(pm, 1.0), &mut self.fonts, &self.config, self.settings_tab, &DesktopSetup::default(), &theme);
         self.settings_win.present();
     }
 

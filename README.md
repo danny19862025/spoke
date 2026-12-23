@@ -68,6 +68,7 @@ You need a 64-bit Intel or AMD computer. The program has no library requirements
    ```sh
    ./spoke-linux-x86_64/install.sh
    ```
+   On Hyprland this also adds a shortcut, starts Spoke, and makes it start at login. The installer prints the shortcut: `Super` + `Tab`, or another one if that is taken.
 3. Install the programs that some features use:
 
    | Program | Used for |
@@ -90,9 +91,9 @@ You need a 64-bit Intel or AMD computer. The program has no library requirements
    sudo apt install wl-clipboard grim slurp wireplumber curl
    ```
    Media controls, notifications and Caffeine use systemd.
-4. [Set a shortcut](#set-a-shortcut).
+On Sway, [set a shortcut](#set-a-shortcut) yourself.
 
-**Update:** repeat steps 1 and 2.
+**Update:** repeat steps 1 and 2. Your shortcut and settings stay the same.
 
 **Uninstall:** run `./spoke-linux-x86_64/install.sh --uninstall`.
 
@@ -109,7 +110,7 @@ You need a 64-bit Intel or AMD computer. The program has no library requirements
    ```nix
    spoke.packages.x86_64-linux.default
    ```
-3. Rebuild your system, then [set a shortcut](#set-a-shortcut).
+3. Rebuild your system, then run `spoke setup` to add the shortcut and the start at login. If Home Manager writes your Hyprland config, [add them there](#set-a-shortcut) instead.
 
 The programs in the table above are included. To try Spoke without installing it:
 ```sh
@@ -118,17 +119,22 @@ nix run github:danny19862025/spoke
 
 ## Set a shortcut
 
-On Linux the desktop owns the shortcuts, so you add one to its settings.
-
-**Hyprland**, in `hyprland.conf`:
-```ini
-exec-once = spoke
-bind = SUPER, TAB, exec, spoke wheel
+**Hyprland:** open **Settings → Controls**, choose **Change**, and press the new keys. Or use a terminal:
+```sh
+spoke shortcut "ALT + grave"
 ```
+Spoke tells you if something else already uses that shortcut. **Settings → General → Start at login** turns the start at login on and off.
 
-**Hyprland with a Lua config**, in `hyprland.lua` (0.55 and later):
+Spoke keeps both in `~/.config/hypr/spoke.lua` (or `spoke.conf`) and adds one line to your Hyprland config that loads it. If you already wrote your own shortcut for `spoke wheel`, Spoke leaves it alone. To write it yourself:
 ```lua
+-- hyprland.lua
 hl.bind("SUPER + TAB", hl.dsp.exec_cmd("spoke wheel"))
+hl.on("hyprland.start", function() hl.exec_cmd("spoke") end)
+```
+```ini
+# hyprland.conf
+bind = SUPER, TAB, exec, spoke wheel
+exec-once = spoke
 ```
 
 **Sway**, in its `config`:
@@ -139,11 +145,7 @@ bindsym Mod4+Tab exec spoke wheel
 
 `spoke wheel` also starts Spoke if it is not running, but the clipboard history only covers what you copy while it runs.
 
-To open the wheel with the back button of your mouse in Hyprland, add:
-```ini
-bind = , mouse:275, exec, spoke wheel
-```
-Then click a slice to choose it. Hyprland does not tell Spoke when a mouse button is released, so holding and letting go only works with the keyboard.
+To open the wheel with the back button of your mouse in Hyprland, run `spoke shortcut "mouse:275"`. Then click a slice to choose it. Hyprland does not tell Spoke when a mouse button is released, so holding and letting go only works with the keyboard.
 
 `spoke --help` lists the other commands.
 

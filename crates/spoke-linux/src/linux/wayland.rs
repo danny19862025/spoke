@@ -135,6 +135,10 @@ impl LayerShellHandler for App {
     fn closed(&mut self, _: &Connection, _: &QueueHandle<Self>, layer: &LayerSurface) {
         if self.is_dock_layer(layer) {
             self.dock = None;
+            // Its screen is gone. Without another one, the dock waits for a new screen.
+            if self.output_state.outputs().next().is_some() {
+                self.show_dock();
+            }
         } else {
             self.close_wheel();
         }

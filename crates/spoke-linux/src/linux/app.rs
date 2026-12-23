@@ -1,10 +1,12 @@
 use super::apps::AppIndex;
 use super::dock::Dock;
+use super::hyprland::Hyprland;
 use super::ipc::{self, Command};
 use super::keyboard::Keyboard;
 use super::media::LinuxMedia;
 use super::panels::Panel;
 use super::toplevels::Toplevels;
+use super::shortcut_recorder::ShortcutInhibitor;
 use super::surface::Scaling;
 use super::tray::{self, SpokeTray};
 use super::wheel::WheelOverlay;
@@ -34,7 +36,7 @@ use spoke_core::dock::SideDockState;
 use spoke_core::media_thread::MediaThread;
 use spoke_core::platform::{MediaState, QuickToolId};
 use spoke_core::render::font::FontEngine;
-use spoke_core::render::panels_paint::SettingsTab;
+use spoke_core::render::panels_paint::{DesktopSetup, SettingsTab};
 use spoke_core::tools::ToolsManager;
 use spoke_core::wheel::WheelState;
 use std::path::PathBuf;
@@ -85,6 +87,9 @@ pub struct App {
     pub wheel: Option<WheelOverlay>,
     pub settings: Option<Panel>,
     pub settings_tab: SettingsTab,
+    pub hyprland: Option<Hyprland>,
+    pub desktop: DesktopSetup,
+    pub inhibitor: ShortcutInhibitor,
     pub sliding_transparency: bool,
     pub tool: Option<Panel>,
     pub active_tool: Option<QuickToolId>,
@@ -146,6 +151,9 @@ impl App {
             wheel: None,
             settings: None,
             settings_tab: SettingsTab::General,
+            hyprland: Hyprland::find(),
+            desktop: DesktopSetup::default(),
+            inhibitor: ShortcutInhibitor::bind(globals, &qh),
             sliding_transparency: false,
             tool: None,
             active_tool: None,

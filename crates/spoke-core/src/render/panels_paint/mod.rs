@@ -61,6 +61,7 @@ pub enum UiAction {
     SelectTheme(ThemeId),
     SetTransparency(u8),
     CopyWheelBinding(&'static str),
+    RecordShortcut,
     TimerPreset(u64),
     TimerToggle,
     TimerReset,
@@ -83,11 +84,20 @@ pub enum UiAction {
 
 /// On Linux, shortcuts are set in the compositor and the tools are ordinary windows.
 const IS_LINUX: bool = cfg!(target_os = "linux");
-/// Hyprland reads one of these files, depending on how it was set up.
-const HYPRLAND_BINDINGS: [(&str, &str); 2] = [
-    ("In hyprland.lua:", r#"hl.bind("SUPER + TAB", hl.dsp.exec_cmd("spoke wheel"))"#),
-    ("In hyprland.conf:", "bind = SUPER, TAB, exec, spoke wheel"),
-];
+const SWAY_BINDING: &str = "bindsym Mod4+Tab exec spoke wheel";
+
+/// What Spoke has set up in the Linux desktop's own config.
+#[derive(Debug, Clone, Default)]
+pub struct DesktopSetup {
+    /// Whether Spoke can change that config itself.
+    pub is_supported: bool,
+    pub shortcut: Option<String>,
+    pub starts_at_login: bool,
+    /// The next key press becomes the shortcut.
+    pub is_recording: bool,
+    /// How the last change went.
+    pub message: String,
+}
 
 pub type HitList = Vec<(Rect, UiAction)>;
 
@@ -120,6 +130,27 @@ fn draw_toggle_card(
         draw_toggle(pixmap, tog, *checked, theme.accent, theme.card_bg);
         hits.push((Rect::new(cx, ry, cw, 56.0), action.clone()));
     }
+}
+
+fn draw_shortcut(pixmap: &mut Canvas, fonts: &mut FontEngine, hits: &mut HitList, area: Rect, desktop: &DesktopSetup, theme: &Theme) {
+    let (hint, value, button, action) = match (desktop.is_supported, &desktop.shortcut) {
+        (false, _) => ("Add this line to your Sway config:", SWAY_BINDING, "Copy", UiAction::CopyWheelBinding(SWAY_BINDING)),
+        (true, _) if desktop.is_recording => ("Press the new shortcut, or Escape to cancel.", "Waiting for keys", "Cancel", UiAction::RecordShortcut),
+        (true, Some(keys)) => ("Hold this shortcut to open the wheel.", keys.as_str(), "Change", UiAction::RecordShortcut),
+        (true, None) => ("Choose a shortcut that opens the wheel.", "Not set", "Set", UiAction::RecordShortcut),
+    };
+    fonts.draw_text(pixmap, "Shortcut", area.x, area.y + 18.0, 13.5, theme.text_primary, true);
+    fonts.draw_text(pixmap, hint, area.x, area.y + 38.0, 11.5, theme.text_secondary, false);
+    let field = Rect::new(area.x, area.y + 50.0, area.w - 96.0, 34.0);
+    fill_rounded_rect(pixmap, field, 8.0, theme.panel_bg);
+    let border = if desktop.is_recording { theme.accent } else { theme.border_subtle };
+    stroke_rounded_rect(pixmap, field, 8.0, 1.0, border);
+    fonts.draw_text(pixmap, value, field.x + 12.0, field.y + 22.0, 12.5, theme.text_primary, false);
+    let press = Rect::new(area.x + area.w - 86.0, field.y, 86.0, 34.0);
+    fill_rounded_rect(pixmap, press, 8.0, theme.accent);
+    fonts.draw_text_centered(pixmap, button, press.x + press.w * 0.5, press.y + 22.0, 13.0, accent_fg(theme), true);
+    hits.push((press, action));
+    fonts.draw_text(pixmap, &desktop.message, area.x, area.y + 106.0, 11.5, theme.text_primary, false);
 }
 
 fn draw_tips(pixmap: &mut Canvas, fonts: &mut FontEngine, x: f32, y: f32, tips: &[&str], theme: &Theme) {
@@ -173,6 +204,7 @@ pub fn render_settings(
     fonts: &mut FontEngine,
     config: &Config,
     active_tab: SettingsTab,
+    desktop: &DesktopSetup,
     theme: &Theme,
 ) -> HitList {
     let mut hits = Vec::new();
@@ -215,11 +247,14 @@ pub fn render_settings(
 
     match active_tab {
         SettingsTab::General if IS_LINUX => {
-            let rows = [
+            let mut rows = vec![
                 ("Show tray icon", "Needs a bar with a tray, such as Waybar", config.show_tray_icon, UiAction::ToggleTrayIcon),
                 ("Tell me when a timer ends", "Shows a desktop notification", config.play_sound_effects, UiAction::ToggleSoundEffects),
                 ("Always show the dock", "Off keeps the right-edge rail collapsed to a slim lip", config.always_show_dock, UiAction::ToggleAlwaysShowDock),
             ];
+            if desktop.is_supported && desktop.shortcut.is_some() {
+                rows.insert(0, ("Start at login", "Open Spoke together with your desktop", desktop.starts_at_login, UiAction::ToggleLaunchOnStartup));
+            }
             draw_toggle_card(pixmap, fonts, &mut hits, cx, 102.0, cw, &rows, theme);
         }
         SettingsTab::General => {
@@ -234,26 +269,13 @@ pub fn render_settings(
             draw_toggle_card(pixmap, fonts, &mut hits, cx, 102.0, cw, &rows, theme);
         }
         SettingsTab::Controls if IS_LINUX => {
-            fonts.draw_text(pixmap, "Open the wheel with a shortcut", cx, 122.0, 13.5, theme.text_primary, true);
-            fonts.draw_text(pixmap, "Add the line for the config file you use.", cx, 144.0, 11.5, theme.text_secondary, false);
-            for (i, (file, binding)) in HYPRLAND_BINDINGS.into_iter().enumerate() {
-                let y = 172.0 + i as f32 * 68.0;
-                fonts.draw_text(pixmap, file, cx, y, 11.5, theme.text_secondary, false);
-                let code = Rect::new(cx, y + 10.0, cw - 96.0, 34.0);
-                fill_rounded_rect(pixmap, code, 8.0, theme.panel_bg);
-                stroke_rounded_rect(pixmap, code, 8.0, 1.0, theme.border_subtle);
-                fonts.draw_text(pixmap, binding, code.x + 12.0, code.y + 22.0, 12.0, theme.text_primary, false);
-                let copy = Rect::new(cx + cw - 86.0, code.y, 86.0, 34.0);
-                fill_rounded_rect(pixmap, copy, 8.0, theme.accent);
-                fonts.draw_text_centered(pixmap, "Copy", copy.x + copy.w * 0.5, copy.y + 22.0, 13.0, accent_fg(theme), true);
-                hits.push((copy, UiAction::CopyWheelBinding(binding)));
-            }
+            draw_shortcut(pixmap, fonts, &mut hits, Rect::new(cx, 104.0, cw, 100.0), desktop, theme);
             let tips = [
                 "Hold the shortcut, move to a slice, and let go to choose it.",
                 "Press 1 to 9 to pick a slice, or Escape to close the wheel.",
                 "Space plays or pauses. The arrow keys skip tracks and change the volume.",
             ];
-            draw_tips(pixmap, fonts, cx, 324.0, &tips, theme);
+            draw_tips(pixmap, fonts, cx, 246.0, &tips, theme);
         }
         SettingsTab::Controls => {
             fonts.draw_text(pixmap, &format!("Hold chord: {}", config.chord.label()), cx, 118.0, 13.5, theme.text_primary, true);
@@ -348,7 +370,7 @@ mod tests {
         let mut fonts = FontEngine::load_system();
         for tab in SettingsTab::ALL {
             let mut pixmap = Pixmap::new(680, 480).expect("pixmap");
-            let hits = render_settings(&mut Canvas::new(&mut pixmap, 1.0), &mut fonts, &config, tab, &config.active_theme());
+            let hits = render_settings(&mut Canvas::new(&mut pixmap, 1.0), &mut fonts, &config, tab, &DesktopSetup::default(), &config.active_theme());
             let controls = hits
                 .iter()
                 .filter(|(_, action)| !matches!(action, UiAction::Close | UiAction::SelectSettingsTab(_)))
@@ -362,7 +384,7 @@ mod tests {
         let config = Config::default();
         let mut pixmap = Pixmap::new(680, 480).expect("pixmap");
         let mut fonts = FontEngine::load_system();
-        let hits = render_settings(&mut Canvas::new(&mut pixmap, 1.0), &mut fonts, &config, SettingsTab::Appearance, &config.active_theme());
+        let hits = render_settings(&mut Canvas::new(&mut pixmap, 1.0), &mut fonts, &config, SettingsTab::Appearance, &DesktopSetup::default(), &config.active_theme());
 
         let steps: Vec<&Rect> = hits
             .iter()

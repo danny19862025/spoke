@@ -13,8 +13,16 @@ stop_running() {
     fi
 }
 
+uses_hyprland() {
+    config=${XDG_CONFIG_HOME:-$HOME/.config}/hypr
+    [ -f "$config/hyprland.lua" ] || [ -f "$config/hyprland.conf" ]
+}
+
 if [ "${1:-}" = "--uninstall" ]; then
     stop_running
+    if [ -x "$bin/spoke" ] && uses_hyprland; then
+        "$bin/spoke" setup --remove || echo "Remove the line \"Added by Spoke\" from your Hyprland config yourself."
+    fi
     rm -f "$bin/spoke" "$data/applications/spoke.desktop" "$icons/spoke.svg"
     echo "Spoke is removed. Your settings are still in ${XDG_CONFIG_HOME:-$HOME/.config}/spoke."
     exit 0
@@ -34,4 +42,14 @@ esac
 for program in wl-copy grim slurp wpctl curl; do
     command -v "$program" >/dev/null || echo "Optional program not found: $program"
 done
-echo "Next, set a shortcut: https://github.com/danny19862025/spoke#set-a-shortcut"
+
+if uses_hyprland; then
+    "$bin/spoke" setup || echo "Set a shortcut yourself: https://github.com/danny19862025/spoke#set-a-shortcut"
+else
+    echo "Next, set a shortcut: https://github.com/danny19862025/spoke#set-a-shortcut"
+fi
+if [ -n "${WAYLAND_DISPLAY:-}" ]; then
+    # Its own session, so closing this terminal does not stop it.
+    setsid "$bin/spoke" >/dev/null 2>&1 </dev/null &
+    echo "Spoke is running."
+fi

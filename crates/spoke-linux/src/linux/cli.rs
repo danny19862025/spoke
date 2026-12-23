@@ -1,4 +1,5 @@
 use super::app;
+use super::hyprland::{self, Hyprland, Installed, Shortcut};
 use super::ipc::{self, Command};
 use std::io::{ErrorKind, Read};
 use std::process::ExitCode;
@@ -13,6 +14,9 @@ Usage: spoke [command]
   commit     Choose the highlighted slice, for a release binding
   settings   Open Settings
   dock       Expand or collapse the side dock
+  shortcut   Show the shortcut, or change it: spoke shortcut \"SUPER + grave\"
+  setup      Add the shortcut and the start at login to Hyprland,
+             or take them out again: spoke setup --remove
   quit       Stop Spoke
 ";
 
@@ -24,6 +28,8 @@ pub fn run() -> ExitCode {
         Some("settings") => send_or_start(Command::Settings),
         Some("dock") => send_if_running(Command::Dock),
         Some("commit") => send_if_running(Command::Commit),
+        Some("setup") => set_up(std::env::args().nth(2).as_deref()),
+        Some("shortcut") => shortcut(&std::env::args().skip(2).collect::<Vec<_>>().join(" ")),
         Some("quit") => send_if_running(Command::Quit),
         Some(ipc::RECORD_CLIPBOARD) => record_clipboard(),
         Some("--version" | "-V") => {
@@ -46,6 +52,37 @@ pub fn run() -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+fn hyprland() -> std::result::Result<Hyprland, &'static str> {
+    Hyprland::find().ok_or("no Hyprland config found. For other desktops, see https://github.com/danny19862025/spoke#set-a-shortcut")
+}
+
+fn set_up(option: Option<&str>) -> app::Result {
+    match option {
+        None => {}
+        Some("--remove") => return Ok(hyprland()?.uninstall()?),
+        Some(other) => return Err(format!("unknown option \"{other}\"").into()),
+    }
+    match hyprland()?.install(&hyprland::program())? {
+        Installed::Ready(setup) => {
+            println!("Open the wheel with {}. Change it in Spoke's settings, or with: spoke shortcut \"SUPER + grave\"", setup.shortcut);
+        }
+        Installed::ByHand(file) => println!("Kept your own shortcut in {}", file.display()),
+    }
+    Ok(())
+}
+
+fn shortcut(keys: &str) -> app::Result {
+    let config = hyprland()?;
+    if keys.is_empty() {
+        println!("{}", config.current().ok_or("no shortcut is set. Add one with: spoke setup")?.shortcut);
+        return Ok(());
+    }
+    let shortcut = Shortcut::parse(keys)?;
+    config.change_shortcut(shortcut.clone(), &hyprland::program())?;
+    println!("Open the wheel with {shortcut}.");
+    Ok(())
 }
 
 fn is_not_running(err: &std::io::Error) -> bool {
