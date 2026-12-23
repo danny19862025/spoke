@@ -1811,8 +1811,8 @@ input[type="range"]::-moz-range-thumb {
   color: var(--ink-muted);
 }
 .footer-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink-secondary); }
-.footer-links { display: flex; gap: 20px; }
-.footer-links a { transition: color 180ms var(--ease); }
+.footer-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.footer-links a { white-space: nowrap; transition: color 180ms var(--ease); }
 .footer-links a:hover { color: var(--ink-primary); }
 
 .to-top {
