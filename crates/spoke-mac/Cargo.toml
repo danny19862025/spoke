@@ -1,0 +1,8 @@
+[package]
+name = "spoke-mac"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+spoke-core = { path = "../spoke-core" }

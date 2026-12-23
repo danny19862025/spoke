@@ -1358,6 +1358,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "spoke-mac"
+version = "0.1.0"
+dependencies = [
+ "spoke-core",
+]
+
+[[package]]
 name = "spoke-win"
 version = "0.1.0"
 dependencies = [

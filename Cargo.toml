@@ -3,6 +3,7 @@ resolver = "2"
 members = [
     "crates/spoke-core",
     "crates/spoke-linux",
+    "crates/spoke-mac",
     "crates/spoke-win",
 ]
 
