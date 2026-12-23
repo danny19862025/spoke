@@ -1,3 +1,4 @@
+use crate::render::Canvas;
 use crate::theme::ColorRgba;
 use std::collections::HashMap;
 use std::fs;
@@ -5,7 +6,6 @@ use std::path::PathBuf;
 use swash::scale::{Render, ScaleContext, Source, StrikeWith};
 use swash::zeno::Format;
 use swash::{CacheKey, FontRef};
-use tiny_skia::Pixmap;
 
 struct CachedGlyph {
     width: u32,
@@ -98,20 +98,21 @@ impl FontEngine {
         })
     }
 
-    pub fn measure_width(&mut self, text: &str, size_px: f32, bold: bool) -> f32 {
+    /// The width in layout units of text drawn at the given display scale.
+    pub fn measure_width(&mut self, text: &str, size_px: f32, bold: bool, scale: f32) -> f32 {
         let mut width = 0.0;
-        let size_key = (size_px.round() as u16).max(6);
+        let size_key = ((size_px * scale).round() as u16).max(6);
         for ch in text.chars() {
             if let Some(g) = self.get_or_rasterize(ch, size_key, bold) {
                 width += g.advance;
             }
         }
-        width
+        width / scale
     }
 
     pub fn draw_text(
         &mut self,
-        pixmap: &mut Pixmap,
+        pixmap: &mut Canvas,
         text: &str,
         x: f32,
         baseline_y: f32,
@@ -119,12 +120,13 @@ impl FontEngine {
         color: ColorRgba,
         bold: bool,
     ) {
-        let size_key = (size_px.round() as u16).max(6);
-        let mut pen_x = x;
+        let scale = pixmap.scale();
+        let size_key = ((size_px * scale).round() as u16).max(6);
+        let mut pen_x = x * scale;
         for ch in text.chars() {
             if let Some(g) = self.get_or_rasterize(ch, size_key, bold) {
                 let gx = (pen_x.round() as i32) + g.left;
-                let gy = (baseline_y.round() as i32) - g.top;
+                let gy = ((baseline_y * scale).round() as i32) - g.top;
                 let advance = g.advance;
                 let w = g.width;
                 let h = g.height;
@@ -137,7 +139,7 @@ impl FontEngine {
 
     pub fn draw_text_centered(
         &mut self,
-        pixmap: &mut Pixmap,
+        pixmap: &mut Canvas,
         text: &str,
         center_x: f32,
         baseline_y: f32,
@@ -145,7 +147,7 @@ impl FontEngine {
         color: ColorRgba,
         bold: bool,
     ) {
-        let w = self.measure_width(text, size_px, bold);
+        let w = self.measure_width(text, size_px, bold, pixmap.scale());
         self.draw_text(pixmap, text, center_x - w * 0.5, baseline_y, size_px, color, bold);
     }
 
@@ -233,7 +235,7 @@ fn load_first_existing(paths: &[&str]) -> Option<Vec<u8>> {
 }
 
 fn blit_alpha_mask(
-    pixmap: &mut Pixmap,
+    pixmap: &mut Canvas,
     x0: i32,
     y0: i32,
     w: u32,
@@ -244,6 +246,7 @@ fn blit_alpha_mask(
     if w == 0 || h == 0 || mask.len() < (w * h) as usize {
         return;
     }
+    let pixmap = pixmap.pixels();
     let pw = pixmap.width() as i32;
     let ph = pixmap.height() as i32;
     let data = pixmap.data_mut();

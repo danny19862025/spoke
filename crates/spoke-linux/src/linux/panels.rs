@@ -1,5 +1,6 @@
 use super::app::{App, Outcome};
 use super::keyboard::key;
+use super::surface::ScaledSurface;
 use super::system;
 use smithay_client_toolkit::reexports::calloop::timer::{TimeoutAction, Timer};
 use smithay_client_toolkit::reexports::client::protocol::wl_surface::WlSurface;
@@ -11,13 +12,14 @@ use spoke_core::render::panels_paint::{
 };
 use std::path::PathBuf;
 use std::time::Duration;
-use tiny_skia::Pixmap;
 
 const SETTINGS_SIZE: (u32, u32) = (680, 480);
 const TOOL_SIZE: (u32, u32) = (292, 316);
 const ONE_SECOND: Duration = Duration::from_secs(1);
 
 pub struct Panel {
+    // Dropped before the window, because it belongs to the window's surface.
+    pub drawing: ScaledSurface,
     window: Window,
     hits: HitList,
     /// A window may only be drawn on after the compositor has answered its first commit.
@@ -27,6 +29,7 @@ pub struct Panel {
 impl App {
     fn create_panel(&self, title: &str, size: (u32, u32)) -> Panel {
         let surface = self.compositor.create_surface(&self.qh);
+        let drawing = self.scaling.prepare(&surface, size, &self.qh);
         let window = self.xdg_shell.create_window(surface, WindowDecorations::RequestServer, &self.qh);
         window.set_title(title);
         window.set_app_id("spoke");
@@ -34,7 +37,7 @@ impl App {
         window.set_min_size(Some(size));
         window.set_max_size(Some(size));
         window.commit();
-        Panel { window, hits: Vec::new(), is_ready: false }
+        Panel { drawing, window, hits: Vec::new(), is_ready: false }
     }
 
     pub fn panel_ready(&mut self, window: &Window) {
@@ -87,29 +90,27 @@ impl App {
     }
 
     fn redraw_settings(&mut self) {
-        let Some(mut panel) = self.settings.take() else {
+        let Some(panel) = self.settings.as_mut().filter(|panel| panel.is_ready) else {
             return;
         };
-        if let Some(mut pixmap) = Pixmap::new(SETTINGS_SIZE.0, SETTINGS_SIZE.1).filter(|_| panel.is_ready) {
-            let theme = self.config.active_theme();
-            panel.hits = render_settings(&mut pixmap, &mut self.fonts, &self.config, self.settings_tab, &theme);
-            self.attach(panel.window.wl_surface(), &pixmap);
-            panel.window.commit();
-        }
-        self.settings = Some(panel);
+        let theme = self.config.active_theme();
+        let drawn = panel.drawing.draw(&mut self.pool, &self.shm, |canvas| {
+            render_settings(canvas, &mut self.fonts, &self.config, self.settings_tab, &theme)
+        });
+        panel.hits = drawn.unwrap_or_default();
+        panel.window.commit();
     }
 
     fn redraw_tool(&mut self) {
-        let (Some(mut panel), Some(tool)) = (self.tool.take(), self.active_tool) else {
+        let (Some(panel), Some(tool)) = (self.tool.as_mut().filter(|panel| panel.is_ready), self.active_tool) else {
             return;
         };
-        if let Some(mut pixmap) = Pixmap::new(TOOL_SIZE.0, TOOL_SIZE.1).filter(|_| panel.is_ready) {
-            let theme = self.config.active_theme();
-            panel.hits = render_tool_popover(&mut pixmap, &mut self.fonts, tool, false, &self.tools, &theme);
-            self.attach(panel.window.wl_surface(), &pixmap);
-            panel.window.commit();
-        }
-        self.tool = Some(panel);
+        let theme = self.config.active_theme();
+        let drawn = panel.drawing.draw(&mut self.pool, &self.shm, |canvas| {
+            render_tool_popover(canvas, &mut self.fonts, tool, false, &self.tools, &theme)
+        });
+        panel.hits = drawn.unwrap_or_default();
+        panel.window.commit();
     }
 
     pub fn redraw_panels(&mut self) {
@@ -144,6 +145,7 @@ impl App {
         if self.config.transparency != percent {
             self.config.transparency = percent;
             self.redraw_panels();
+            self.redraw_dock();
         }
     }
 
@@ -157,6 +159,7 @@ impl App {
         change(&mut self.config);
         self.save_config();
         self.redraw_panels();
+        self.redraw_dock();
     }
 
     fn run_action(&mut self, window: &Window, action: UiAction) {
@@ -167,6 +170,14 @@ impl App {
             }
             UiAction::SelectSettingsTab(tab) => self.settings_tab = tab,
             UiAction::ToggleSoundEffects => return self.change_setting(|c| c.play_sound_effects = !c.play_sound_effects),
+            UiAction::ToggleTrayIcon => {
+                self.change_setting(|c| c.show_tray_icon = !c.show_tray_icon);
+                return self.update_tray();
+            }
+            UiAction::ToggleAlwaysShowDock => {
+                self.dock_state.always_show = !self.config.always_show_dock;
+                return self.change_setting(|c| c.always_show_dock = !c.always_show_dock);
+            }
             UiAction::ToggleMediaCore => return self.change_setting(|c| c.show_media_core = !c.show_media_core),
             UiAction::ToggleToolsSlice => return self.change_setting(|c| c.show_tools_slice = !c.show_tools_slice),
             UiAction::ToggleSystemSlice => return self.change_setting(|c| c.show_system_slice = !c.show_system_slice),
@@ -201,11 +212,16 @@ impl App {
                 }
             }
             UiAction::ClipboardPin(index) => self.tools.clipboard.toggle_pin(index),
+            UiAction::NotePinToDock => {
+                self.dock_state.pin_note(&self.tools.note.text);
+                self.dock_state.expanded = true;
+                self.redraw_dock();
+            }
             UiAction::ScreenshotCaptureRegion => {
                 self.close_panel(window);
                 return self.wait_for_user(|| Outcome::Screenshot(system::capture_area()));
             }
-            // The rest belong to the side dock, tray and shortcut settings, which Linux does not draw.
+            // The rest are not drawn on Linux, or belong to the side dock.
             _ => {}
         }
         self.redraw_panels();
@@ -239,11 +255,16 @@ impl App {
     }
 
     pub fn screenshot_taken(&mut self, path: Option<PathBuf>) {
-        if let Some(path) = path {
-            let path = path.to_string_lossy();
-            system::copy_text(&path);
-            system::notify("Screenshot saved", &path);
-        }
+        let Some(path) = path else {
+            return;
+        };
+        let text = path.to_string_lossy();
+        system::copy_text(&text);
+        system::notify("Screenshot saved", &text);
+        let label = path.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
+        self.dock_state.add_screenshot(path, label);
+        self.dock_state.expanded = true;
+        self.redraw_dock();
     }
 
     pub fn record_clipboard(&mut self, text: String) {

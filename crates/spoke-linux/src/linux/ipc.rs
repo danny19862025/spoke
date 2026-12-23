@@ -13,6 +13,7 @@ pub enum Command {
     Wheel,
     Commit,
     Settings,
+    Dock,
     Quit,
     RecordClipboard(String),
 }
@@ -23,6 +24,7 @@ impl Command {
             Command::Wheel => "wheel".into(),
             Command::Commit => "commit".into(),
             Command::Settings => "settings".into(),
+            Command::Dock => "dock".into(),
             Command::Quit => "quit".into(),
             Command::RecordClipboard(text) => format!("{RECORD_CLIPBOARD}\n{text}"),
         }
@@ -33,6 +35,7 @@ impl Command {
             "wheel" => Some(Command::Wheel),
             "commit" => Some(Command::Commit),
             "settings" => Some(Command::Settings),
+            "dock" => Some(Command::Dock),
             "quit" => Some(Command::Quit),
             _ => {
                 let (name, text) = message.split_once('\n')?;
@@ -91,7 +94,7 @@ mod tests {
     #[test]
     fn commands_survive_the_socket() {
         let copied = Command::RecordClipboard("two\nlines".into());
-        for command in [Command::Wheel, Command::Commit, Command::Settings, Command::Quit, copied] {
+        for command in [Command::Wheel, Command::Commit, Command::Settings, Command::Dock, Command::Quit, copied] {
             assert_eq!(Command::decode(&command.encode()), Some(command));
         }
         assert_eq!(Command::decode(""), None);

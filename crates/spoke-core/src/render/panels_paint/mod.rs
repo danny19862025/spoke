@@ -7,9 +7,8 @@ pub use tools_paint::render_tool_popover;
 use crate::config::{Config, MouseTrigger, MAX_TRANSPARENCY};
 use crate::render::font::FontEngine;
 use crate::render::icons::{draw_icon, VectorIcon};
-use crate::render::{draw_toggle, fill_circle, fill_rounded_rect, stroke_rounded_rect, Rect};
+use crate::render::{draw_toggle, fill_circle, fill_rounded_rect, Canvas, stroke_rounded_rect, Rect};
 use crate::theme::{ColorRgba, Theme, ThemeId};
-use tiny_skia::Pixmap;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SettingsTab {
@@ -82,7 +81,7 @@ pub enum UiAction {
     DockParkForeground,
 }
 
-/// Linux has no side dock or tray icon yet, and its shortcuts are set in the compositor.
+/// On Linux, shortcuts are set in the compositor and the tools are ordinary windows.
 const IS_LINUX: bool = cfg!(target_os = "linux");
 pub const HYPRLAND_BINDING: &str = "bind = SUPER, TAB, exec, spoke wheel";
 
@@ -97,7 +96,7 @@ pub fn accent_fg(theme: &Theme) -> ColorRgba {
 }
 
 fn draw_toggle_card(
-    pixmap: &mut Pixmap,
+    pixmap: &mut Canvas,
     fonts: &mut FontEngine,
     hits: &mut HitList,
     cx: f32,
@@ -119,7 +118,7 @@ fn draw_toggle_card(
     }
 }
 
-fn draw_tips(pixmap: &mut Pixmap, fonts: &mut FontEngine, x: f32, y: f32, tips: &[&str], theme: &Theme) {
+fn draw_tips(pixmap: &mut Canvas, fonts: &mut FontEngine, x: f32, y: f32, tips: &[&str], theme: &Theme) {
     for (i, tip) in tips.iter().enumerate() {
         fonts.draw_text(pixmap, tip, x, y + i as f32 * 22.0, 11.5, theme.text_secondary, false);
     }
@@ -129,7 +128,7 @@ const TRANSPARENCY_STEP: u8 = 5;
 
 /// Each step of the slider gets its own hit area, so a click works like any other control.
 fn draw_transparency_slider(
-    pixmap: &mut Pixmap,
+    pixmap: &mut Canvas,
     fonts: &mut FontEngine,
     hits: &mut HitList,
     row: Rect,
@@ -166,15 +165,15 @@ pub fn transparency_at(hits: &HitList, x: f32) -> Option<u8> {
 }
 
 pub fn render_settings(
-    pixmap: &mut Pixmap,
+    pixmap: &mut Canvas,
     fonts: &mut FontEngine,
     config: &Config,
     active_tab: SettingsTab,
     theme: &Theme,
 ) -> HitList {
     let mut hits = Vec::new();
-    let w = pixmap.width() as f32;
-    let h = pixmap.height() as f32;
+    let w = pixmap.width();
+    let h = pixmap.height();
     pixmap.fill(tiny_skia::Color::TRANSPARENT);
 
     let frame = Rect::new(0.0, 0.0, w, h);
@@ -213,7 +212,9 @@ pub fn render_settings(
     match active_tab {
         SettingsTab::General if IS_LINUX => {
             let rows = [
+                ("Show tray icon", "Needs a bar with a tray, such as Waybar", config.show_tray_icon, UiAction::ToggleTrayIcon),
                 ("Tell me when a timer ends", "Shows a desktop notification", config.play_sound_effects, UiAction::ToggleSoundEffects),
+                ("Always show the dock", "Off keeps the right-edge rail collapsed to a slim lip", config.always_show_dock, UiAction::ToggleAlwaysShowDock),
             ];
             draw_toggle_card(pixmap, fonts, &mut hits, cx, 102.0, cw, &rows, theme);
         }
@@ -331,6 +332,7 @@ pub fn render_settings(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use tiny_skia::Pixmap;
 
     #[test]
     fn every_settings_page_has_something_to_click() {
@@ -338,7 +340,7 @@ mod tests {
         let mut fonts = FontEngine::load_system();
         for tab in SettingsTab::ALL {
             let mut pixmap = Pixmap::new(680, 480).expect("pixmap");
-            let hits = render_settings(&mut pixmap, &mut fonts, &config, tab, &config.active_theme());
+            let hits = render_settings(&mut Canvas::new(&mut pixmap, 1.0), &mut fonts, &config, tab, &config.active_theme());
             let controls = hits
                 .iter()
                 .filter(|(_, action)| !matches!(action, UiAction::Close | UiAction::SelectSettingsTab(_)))
@@ -352,7 +354,7 @@ mod tests {
         let config = Config::default();
         let mut pixmap = Pixmap::new(680, 480).expect("pixmap");
         let mut fonts = FontEngine::load_system();
-        let hits = render_settings(&mut pixmap, &mut fonts, &config, SettingsTab::Appearance, &config.active_theme());
+        let hits = render_settings(&mut Canvas::new(&mut pixmap, 1.0), &mut fonts, &config, SettingsTab::Appearance, &config.active_theme());
 
         let steps: Vec<&Rect> = hits
             .iter()

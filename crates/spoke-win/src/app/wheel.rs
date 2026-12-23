@@ -2,6 +2,7 @@ use crate::app::SpokeApp;
 use crate::platform::hooks::GlobalHooks;
 use spoke_core::platform::{MediaAudioBackend, MediaState, SystemBackend, WindowManager};
 use spoke_core::render::wheel_paint::render_wheel;
+use spoke_core::render::Canvas;
 use spoke_core::wheel::{HubControl, SliceKind, SubNodeKind, WheelHit};
 use windows::Win32::Foundation::{POINT, RECT};
 use windows::Win32::Graphics::Gdi::{
@@ -44,7 +45,7 @@ impl SpokeApp {
         let theme = self.config.active_theme();
         let pm = self.wheel_win.pixmap_mut();
         render_wheel(
-            pm,
+            &mut Canvas::new(pm, 1.0),
             &mut self.fonts,
             &self.wheel_state,
             &self.media_state,

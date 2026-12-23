@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use tiny_skia::{Pixmap, Transform};
 
 /// The wheel draws app icons at this size without smoothing, so they are scaled here instead.
-const ICON_SIZE: u32 = 28;
+const ICON_UNITS: f32 = 28.0;
 const ICON_FOLDERS: [&str; 8] =
     ["64x64", "scalable", "48x48", "128x128", "256x256", "96x96", "512x512", "32x32"];
 const MAX_FOLDER_DEPTH: usize = 4;
@@ -23,7 +23,7 @@ pub struct DesktopApp {
 #[derive(Default)]
 pub struct AppIndex {
     apps: Vec<DesktopApp>,
-    icons: HashMap<String, Option<IconBitmap>>,
+    icons: HashMap<(String, u32), Option<IconBitmap>>,
     unknown: Vec<String>,
 }
 
@@ -100,39 +100,39 @@ fn launch_command(exec: &str) -> String {
     command.replace("\"\"", "").trim().to_string()
 }
 
-fn load_icon(path: &Path) -> Option<IconBitmap> {
+fn load_icon(path: &Path, size: u32) -> Option<IconBitmap> {
     let bytes = std::fs::read(path).ok()?;
     if path.extension().is_some_and(|ext| ext == "svg") {
         let tree = usvg::Tree::from_data(&bytes, &usvg::Options::default()).ok()?;
-        let mut pixmap = Pixmap::new(ICON_SIZE, ICON_SIZE)?;
-        let scale = ICON_SIZE as f32 / tree.size().width().max(tree.size().height());
+        let mut pixmap = Pixmap::new(size, size)?;
+        let scale = size as f32 / tree.size().width().max(tree.size().height());
         resvg::render(&tree, Transform::from_scale(scale, scale), &mut pixmap.as_mut());
         let pixels = pixmap.pixels().iter().map(|px| px.demultiply());
         return Some(IconBitmap {
-            width: ICON_SIZE,
-            height: ICON_SIZE,
+            width: size,
+            height: size,
             pixels: pixels.flat_map(|c| [c.red(), c.green(), c.blue(), c.alpha()]).collect(),
         });
     }
     let image = image::load_from_memory(&bytes).ok()?;
-    let small = image.resize_exact(ICON_SIZE, ICON_SIZE, image::imageops::FilterType::Triangle).to_rgba8();
-    Some(IconBitmap { width: ICON_SIZE, height: ICON_SIZE, pixels: small.into_raw() })
+    let small = image.resize_exact(size, size, image::imageops::FilterType::Triangle).to_rgba8();
+    Some(IconBitmap { width: size, height: size, pixels: small.into_raw() })
 }
 
-fn find_icon(icon: &str) -> Option<IconBitmap> {
+fn find_icon(icon: &str, size: u32) -> Option<IconBitmap> {
     if icon.starts_with('/') {
-        return load_icon(Path::new(icon));
+        return load_icon(Path::new(icon), size);
     }
     let dirs = data_dirs();
     let themed = dirs.iter().flat_map(|dir| {
-        ICON_FOLDERS.iter().map(move |size| dir.join("icons/hicolor").join(size).join("apps"))
+        ICON_FOLDERS.iter().map(move |folder| dir.join("icons/hicolor").join(folder).join("apps"))
     });
     let plain = dirs.iter().map(|dir| dir.join("pixmaps"));
     themed
         .chain(plain)
         .flat_map(|dir| ["png", "svg"].map(|ext| dir.join(format!("{icon}.{ext}"))))
         .filter(|path| path.is_file())
-        .find_map(|path| load_icon(&path))
+        .find_map(|path| load_icon(&path, size))
 }
 
 impl AppIndex {
@@ -164,8 +164,9 @@ impl AppIndex {
         self.lookup(app_id).cloned()
     }
 
-    pub fn icon(&mut self, app: &DesktopApp) -> Option<IconBitmap> {
-        self.icons.entry(app.icon.clone()).or_insert_with(|| find_icon(&app.icon)).clone()
+    pub fn icon(&mut self, app: &DesktopApp, scale: f32) -> Option<IconBitmap> {
+        let size = (ICON_UNITS * scale).round() as u32;
+        self.icons.entry((app.icon.clone(), size)).or_insert_with(|| find_icon(&app.icon, size)).clone()
     }
 
     /// The shell command that opens a new window of the app described by a `.desktop` file.

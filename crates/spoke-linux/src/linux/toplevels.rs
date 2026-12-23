@@ -50,6 +50,10 @@ impl Toplevels {
         windows
     }
 
+    pub fn contains(&self, id: u64) -> bool {
+        self.windows.iter().any(|w| w.id == id)
+    }
+
     pub fn activate(&self, id: u64, seat: &WlSeat) {
         if let Some(window) = self.windows.iter().find(|w| w.id == id) {
             if window.is_minimized {

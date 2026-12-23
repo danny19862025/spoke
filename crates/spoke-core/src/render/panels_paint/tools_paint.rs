@@ -2,13 +2,12 @@ use crate::platform::QuickToolId;
 use crate::render::font::FontEngine;
 use crate::render::icons::{draw_icon, VectorIcon};
 use crate::render::panels_paint::{accent_fg, HitList, UiAction, IS_LINUX};
-use crate::render::{fill_rounded_rect, stroke_rounded_rect, Rect};
+use crate::render::{fill_rounded_rect, Canvas, stroke_rounded_rect, Rect};
 use crate::theme::Theme;
 use crate::tools::ToolsManager;
-use tiny_skia::Pixmap;
 
 pub fn render_tool_popover(
-    pixmap: &mut Pixmap,
+    pixmap: &mut Canvas,
     fonts: &mut FontEngine,
     tool: QuickToolId,
     pinned: bool,
@@ -16,8 +15,8 @@ pub fn render_tool_popover(
     theme: &Theme,
 ) -> HitList {
     let mut hits = Vec::new();
-    let w = pixmap.width() as f32;
-    let h = pixmap.height() as f32;
+    let w = pixmap.width();
+    let h = pixmap.height();
     pixmap.fill(tiny_skia::Color::TRANSPARENT);
 
     fill_rounded_rect(pixmap, Rect::new(0.0, 0.0, w, h), 14.0, theme.window_canvas);
@@ -186,23 +185,19 @@ pub fn render_tool_popover(
                     fonts.draw_text(pixmap, &clipped, area.x + 10.0, area.y + 22.0 + i as f32 * 18.0, 12.5, theme.text_primary, false);
                 }
             }
-            if IS_LINUX {
-                fonts.draw_text(pixmap, "Saved as you type.", 16.0, h - 22.0, 11.5, theme.text_secondary, false);
-            } else {
-                let dock_btn = Rect::new(14.0, h - 42.0, w - 28.0, 30.0);
-                fill_rounded_rect(pixmap, dock_btn, 8.0, theme.card_bg);
-                fonts.draw_text_centered(pixmap, "Pin note to Side Dock", dock_btn.x + dock_btn.w * 0.5, dock_btn.y + 20.0, 12.0, theme.accent, true);
-                hits.push((dock_btn, UiAction::NotePinToDock));
-            }
+            let dock_btn = Rect::new(14.0, h - 42.0, w - 28.0, 30.0);
+            fill_rounded_rect(pixmap, dock_btn, 8.0, theme.card_bg);
+            fonts.draw_text_centered(pixmap, "Pin note to Side Dock", dock_btn.x + dock_btn.w * 0.5, dock_btn.y + 20.0, 12.0, theme.accent, true);
+            hits.push((dock_btn, UiAction::NotePinToDock));
         }
         QuickToolId::Screenshot => {
-            let (what, saves_to, button) = if IS_LINUX {
-                ("Drag over an area of the screen", "Saves to Pictures and copies the file path.", "Select an area")
+            let (what, button) = if IS_LINUX {
+                ("Drag over an area of the screen", "Select an area")
             } else {
-                ("Capture desktop snapshot to PNG", "Saves to Pictures and pins to the side dock.", "Capture Screen Now")
+                ("Capture desktop snapshot to PNG", "Capture Screen Now")
             };
             fonts.draw_text(pixmap, what, 16.0, 68.0, 12.5, theme.text_primary, false);
-            fonts.draw_text(pixmap, saves_to, 16.0, 88.0, 11.5, theme.text_secondary, false);
+            fonts.draw_text(pixmap, "Saves to Pictures and pins to the side dock.", 16.0, 88.0, 11.5, theme.text_secondary, false);
             let cap_r = Rect::new(16.0, 114.0, w - 32.0, 36.0);
             fill_rounded_rect(pixmap, cap_r, 8.0, theme.accent);
             fonts.draw_text_centered(pixmap, button, cap_r.x + cap_r.w * 0.5, cap_r.y + 23.0, 13.0, accent_fg(theme), true);

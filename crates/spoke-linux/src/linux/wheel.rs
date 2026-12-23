@@ -2,7 +2,7 @@ use super::app::App;
 use super::apps::name_from_id;
 use super::keyboard::key;
 use super::system;
-use super::wayland::ViewportTag;
+use super::surface::{attach, ScaledSurface};
 use smithay_client_toolkit::compositor::Region;
 use smithay_client_toolkit::reexports::calloop::timer::{TimeoutAction, Timer};
 use smithay_client_toolkit::reexports::client::protocol::wl_subsurface::WlSubsurface;
@@ -16,7 +16,7 @@ use spoke_core::wheel::{HubControl, SliceKind, SubNodeKind, WheelHit};
 use std::time::Duration;
 use tiny_skia::Pixmap;
 
-const OWN_APP_ID: &str = "spoke";
+pub const OWN_APP_ID: &str = "spoke";
 const VOLUME_STEP: f32 = 0.05;
 /// How long to wait for the compositor to say where the pointer is before using the screen's middle.
 const POINTER_WAIT: Duration = Duration::from_millis(120);
@@ -27,6 +27,7 @@ pub struct WheelOverlay {
     layer: LayerSurface,
     viewport: WpViewport,
     subsurface: WlSubsurface,
+    pub drawing: Option<ScaledSurface>,
     surface: WlSurface,
     screen: (f32, f32),
     /// The wheel's top left corner, once we know where the pointer is.
@@ -38,8 +39,15 @@ pub struct WheelOverlay {
 impl Drop for WheelOverlay {
     fn drop(&mut self) {
         self.viewport.destroy();
+        self.drawing = None;
         self.subsurface.destroy();
         self.surface.destroy();
+    }
+}
+
+impl WheelOverlay {
+    pub fn owns(&self, surface: &WlSurface) -> bool {
+        self.surface == *surface
     }
 }
 
@@ -66,7 +74,7 @@ impl App {
         groups.truncate(self.config.max_app_slices);
         for (app_id, group) in &mut groups {
             if let Some(app) = self.apps.find(app_id) {
-                group.icon_rgba = self.apps.icon(&app);
+                group.icon_rgba = self.apps.icon(&app, self.scaling.last_scale());
                 group.app_name = app.name;
                 group.executable = Some(app.path);
             }
@@ -89,13 +97,15 @@ impl App {
             // Every event then arrives on the overlay, in screen coordinates.
             surface.set_input_region(Some(no_input.wl_region()));
         }
-        let viewport = self.viewporter.get_viewport(&overlay, &self.qh, ViewportTag);
+        let viewport = self.scaling.viewport(&overlay, &self.qh);
+        let size = self.wheel_state.geom.canvas_size as u32;
+        let drawing = Some(self.scaling.prepare(&surface, (size, size), &self.qh));
         let layer = self.layer_shell.create_layer_surface(&self.qh, overlay, Layer::Overlay, Some("spoke-wheel"), None);
         layer.set_anchor(Anchor::all());
         layer.set_exclusive_zone(-1);
         layer.set_keyboard_interactivity(KeyboardInteractivity::Exclusive);
         layer.commit();
-        self.wheel = Some(WheelOverlay { layer, viewport, subsurface, surface, screen: (0.0, 0.0), origin: None, is_held: false });
+        self.wheel = Some(WheelOverlay { layer, viewport, subsurface, drawing, surface, screen: (0.0, 0.0), origin: None, is_held: false });
     }
 
     pub fn is_wheel_overlay(&self, surface: &WlSurface) -> bool {
@@ -114,7 +124,7 @@ impl App {
         wheel.viewport.set_destination(width as i32, height as i32);
         let overlay = wheel.layer.wl_surface().clone();
         if let Some(clear) = Pixmap::new(1, 1) {
-            self.attach(&overlay, &clear);
+            attach(&overlay, &clear, &mut self.pool, &self.shm);
         }
         overlay.commit();
         if is_first {
@@ -151,20 +161,18 @@ impl App {
     }
 
     pub fn redraw_wheel(&mut self) {
-        let Some(surface) = self.wheel.as_ref().filter(|wheel| wheel.origin.is_some()).map(|wheel| wheel.surface.clone()) else {
+        let Some(wheel) = self.wheel.as_ref().filter(|wheel| wheel.origin.is_some()) else {
             return;
         };
-        let size = self.wheel_state.geom.canvas_size as u32;
-        let Some(mut pixmap) = Pixmap::new(size, size) else {
+        let Some(drawing) = &wheel.drawing else {
             return;
         };
         let theme = self.config.active_theme();
-        render_wheel(&mut pixmap, &mut self.fonts, &self.wheel_state, &self.media_state, self.config.show_media_core, &theme);
-        self.attach(&surface, &pixmap);
-        surface.commit();
-        if let Some(wheel) = &self.wheel {
-            wheel.layer.commit();
-        }
+        drawing.draw(&mut self.pool, &self.shm, |canvas| {
+            render_wheel(canvas, &mut self.fonts, &self.wheel_state, &self.media_state, self.config.show_media_core, &theme);
+        });
+        wheel.surface.commit();
+        wheel.layer.commit();
     }
 
     pub fn close_wheel(&mut self) {
@@ -298,7 +306,7 @@ impl App {
         }
     }
 
-    fn activate_window(&self, id: WindowId) {
+    pub fn activate_window(&self, id: WindowId) {
         if let Some(seat) = &self.seat {
             self.toplevels.activate(id.0, seat);
         }

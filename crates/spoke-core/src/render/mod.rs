@@ -5,7 +5,49 @@ pub mod panels_paint;
 pub mod wheel_paint;
 
 use crate::theme::ColorRgba;
-use tiny_skia::{FillRule, Paint, PathBuilder, Pixmap, Stroke, Transform};
+use tiny_skia::{Color, FillRule, Mask, Paint, Path, PathBuilder, Pixmap, Stroke, Transform};
+
+/// A drawing surface measured in layout units. `scale` is how many pixels each unit covers, so the
+/// same drawing code stays sharp on scaled displays.
+pub struct Canvas<'a> {
+    pixmap: &'a mut Pixmap,
+    scale: f32,
+}
+
+impl<'a> Canvas<'a> {
+    pub fn new(pixmap: &'a mut Pixmap, scale: f32) -> Self {
+        Self { pixmap, scale }
+    }
+
+    pub fn width(&self) -> f32 {
+        self.pixmap.width() as f32 / self.scale
+    }
+
+    pub fn height(&self) -> f32 {
+        self.pixmap.height() as f32 / self.scale
+    }
+
+    pub fn scale(&self) -> f32 {
+        self.scale
+    }
+
+    /// The pixels themselves, for text and images that are placed without a path.
+    pub fn pixels(&mut self) -> &mut Pixmap {
+        self.pixmap
+    }
+
+    pub fn fill(&mut self, color: Color) {
+        self.pixmap.fill(color);
+    }
+
+    pub fn fill_path(&mut self, path: &Path, paint: &Paint, rule: FillRule, transform: Transform, mask: Option<&Mask>) {
+        self.pixmap.fill_path(path, paint, rule, transform.post_scale(self.scale, self.scale), mask);
+    }
+
+    pub fn stroke_path(&mut self, path: &Path, paint: &Paint, stroke: &Stroke, transform: Transform, mask: Option<&Mask>) {
+        self.pixmap.stroke_path(path, paint, stroke, transform.post_scale(self.scale, self.scale), mask);
+    }
+}
 
 #[derive(Debug, Clone, Copy)]
 pub struct Rect {
@@ -54,7 +96,7 @@ pub fn rounded_rect_path(rect: Rect, radius: f32) -> Option<tiny_skia::Path> {
     pb.finish()
 }
 
-pub fn fill_rounded_rect(pixmap: &mut Pixmap, rect: Rect, radius: f32, color: ColorRgba) {
+pub fn fill_rounded_rect(pixmap: &mut Canvas, rect: Rect, radius: f32, color: ColorRgba) {
     if let Some(path) = rounded_rect_path(rect, radius) {
         let mut paint = Paint::default();
         paint.set_color(color.to_skia());
@@ -64,7 +106,7 @@ pub fn fill_rounded_rect(pixmap: &mut Pixmap, rect: Rect, radius: f32, color: Co
 }
 
 pub fn stroke_rounded_rect(
-    pixmap: &mut Pixmap,
+    pixmap: &mut Canvas,
     rect: Rect,
     radius: f32,
     width: f32,
@@ -82,7 +124,7 @@ pub fn stroke_rounded_rect(
     }
 }
 
-pub fn fill_circle(pixmap: &mut Pixmap, cx: f32, cy: f32, r: f32, color: ColorRgba) {
+pub fn fill_circle(pixmap: &mut Canvas, cx: f32, cy: f32, r: f32, color: ColorRgba) {
     if let Some(path) = PathBuilder::from_circle(cx, cy, r) {
         let mut paint = Paint::default();
         paint.set_color(color.to_skia());
@@ -91,7 +133,7 @@ pub fn fill_circle(pixmap: &mut Pixmap, cx: f32, cy: f32, r: f32, color: ColorRg
     }
 }
 
-pub fn stroke_circle(pixmap: &mut Pixmap, cx: f32, cy: f32, r: f32, width: f32, color: ColorRgba) {
+pub fn stroke_circle(pixmap: &mut Canvas, cx: f32, cy: f32, r: f32, width: f32, color: ColorRgba) {
     if let Some(path) = PathBuilder::from_circle(cx, cy, r) {
         let mut paint = Paint::default();
         paint.set_color(color.to_skia());
@@ -105,7 +147,7 @@ pub fn stroke_circle(pixmap: &mut Pixmap, cx: f32, cy: f32, r: f32, width: f32, 
 }
 
 pub fn draw_toggle(
-    pixmap: &mut Pixmap,
+    pixmap: &mut Canvas,
     rect: Rect,
     checked: bool,
     accent: ColorRgba,

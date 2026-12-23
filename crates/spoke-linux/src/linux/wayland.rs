@@ -1,15 +1,12 @@
 use super::app::App;
 use super::keyboard::KeyboardTag;
 use smithay_client_toolkit::compositor::CompositorHandler;
-use smithay_client_toolkit::dispatch2::Dispatch2;
 use smithay_client_toolkit::output::{OutputHandler, OutputState};
 use smithay_client_toolkit::reexports::client::protocol::wl_output::{Transform, WlOutput};
 use smithay_client_toolkit::reexports::client::protocol::wl_pointer::WlPointer;
 use smithay_client_toolkit::reexports::client::protocol::wl_seat::WlSeat;
-use smithay_client_toolkit::reexports::client::protocol::wl_shm::Format;
 use smithay_client_toolkit::reexports::client::protocol::wl_surface::WlSurface;
-use smithay_client_toolkit::reexports::client::{Connection, Proxy, QueueHandle};
-use smithay_client_toolkit::reexports::protocols::wp::viewporter::client::{wp_viewport::WpViewport, wp_viewporter::WpViewporter};
+use smithay_client_toolkit::reexports::client::{Connection, QueueHandle};
 use smithay_client_toolkit::registry::{ProvidesRegistryState, RegistryState};
 use smithay_client_toolkit::seat::pointer::{
     CursorIcon, PointerEvent, PointerEventKind, PointerHandler, ThemeSpec, BTN_LEFT, BTN_RIGHT,
@@ -17,40 +14,10 @@ use smithay_client_toolkit::seat::pointer::{
 use smithay_client_toolkit::seat::{Capability, SeatHandler, SeatState};
 use smithay_client_toolkit::shell::wlr_layer::{LayerShellHandler, LayerSurface, LayerSurfaceConfigure};
 use smithay_client_toolkit::shell::xdg::window::{Window, WindowConfigure, WindowHandler};
-use smithay_client_toolkit::shm::slot::SlotPool;
 use smithay_client_toolkit::shm::{Shm, ShmHandler};
 use smithay_client_toolkit::{delegate_registry, registry_handlers};
-use tiny_skia::Pixmap;
-
-/// Marks viewport objects, which never send events.
-pub struct ViewportTag;
 
 impl App {
-    /// Copies a drawing onto a surface. The caller commits it.
-    pub fn attach(&mut self, surface: &WlSurface, pixmap: &Pixmap) {
-        let (width, height) = (pixmap.width() as i32, pixmap.height() as i32);
-        let bytes = (width * height * 4) as usize;
-        if self.pool.is_none() {
-            self.pool = SlotPool::new(bytes, &self.shm).inspect_err(|err| eprintln!("spoke: no memory to draw: {err}")).ok();
-        }
-        let Some(pool) = &mut self.pool else {
-            return;
-        };
-        let (buffer, canvas) = match pool.create_buffer(width, height, width * 4, Format::Argb8888) {
-            Ok(created) => created,
-            Err(err) => {
-                eprintln!("spoke: could not draw: {err}");
-                return;
-            }
-        };
-        for (to, from) in canvas.chunks_exact_mut(4).zip(pixmap.data().chunks_exact(4)) {
-            to.copy_from_slice(&[from[2], from[1], from[0], from[3]]);
-        }
-        if buffer.attach_to(surface).is_ok() {
-            surface.damage_buffer(0, 0, width, height);
-        }
-    }
-
     /// Gives back the drawing memory once nothing is on screen.
     pub fn release_memory_if_idle(&mut self) {
         if self.wheel.is_none() && self.settings.is_none() && self.tool.is_none() {
@@ -61,7 +28,11 @@ impl App {
 }
 
 impl CompositorHandler for App {
-    fn scale_factor_changed(&mut self, _: &Connection, _: &QueueHandle<Self>, _: &WlSurface, _: i32) {}
+    fn scale_factor_changed(&mut self, _: &Connection, _: &QueueHandle<Self>, surface: &WlSurface, factor: i32) {
+        if !self.scaling.has_fractional() {
+            self.scale_changed(surface, factor as f32);
+        }
+    }
     fn transform_changed(&mut self, _: &Connection, _: &QueueHandle<Self>, _: &WlSurface, _: Transform) {}
     fn frame(&mut self, _: &Connection, _: &QueueHandle<Self>, _: &WlSurface, _: u32) {}
     fn surface_enter(&mut self, _: &Connection, _: &QueueHandle<Self>, _: &WlSurface, _: &WlOutput) {}
@@ -72,7 +43,10 @@ impl OutputHandler for App {
     fn output_state(&mut self) -> &mut OutputState {
         &mut self.output_state
     }
-    fn new_output(&mut self, _: &Connection, _: &QueueHandle<Self>, _: WlOutput) {}
+    fn new_output(&mut self, _: &Connection, _: &QueueHandle<Self>, _: WlOutput) {
+        // Brings the dock back after its screen was unplugged.
+        self.show_dock();
+    }
     fn update_output(&mut self, _: &Connection, _: &QueueHandle<Self>, _: WlOutput) {}
     fn output_destroyed(&mut self, _: &Connection, _: &QueueHandle<Self>, _: WlOutput) {}
 }
@@ -144,7 +118,11 @@ impl PointerHandler for App {
                 continue;
             }
             match event.kind {
-                PointerEventKind::Press { button: BTN_LEFT, serial, .. } => self.panel_pressed(&event.surface, position, serial),
+                PointerEventKind::Press { button: BTN_LEFT, serial, .. } => {
+                    if !self.dock_pressed(&event.surface, position) {
+                        self.panel_pressed(&event.surface, position, serial);
+                    }
+                }
                 PointerEventKind::Motion { .. } => self.panel_pointer_moved(position.0),
                 PointerEventKind::Release { button: BTN_LEFT, .. } => self.end_transparency_drag(),
                 _ => {}
@@ -154,12 +132,20 @@ impl PointerHandler for App {
 }
 
 impl LayerShellHandler for App {
-    fn closed(&mut self, _: &Connection, _: &QueueHandle<Self>, _: &LayerSurface) {
-        self.close_wheel();
+    fn closed(&mut self, _: &Connection, _: &QueueHandle<Self>, layer: &LayerSurface) {
+        if self.is_dock_layer(layer) {
+            self.dock = None;
+        } else {
+            self.close_wheel();
+        }
     }
 
-    fn configure(&mut self, _: &Connection, _: &QueueHandle<Self>, _: &LayerSurface, configure: LayerSurfaceConfigure, _: u32) {
-        self.wheel_overlay_ready(configure.new_size);
+    fn configure(&mut self, _: &Connection, _: &QueueHandle<Self>, layer: &LayerSurface, configure: LayerSurfaceConfigure, _: u32) {
+        if self.is_dock_layer(layer) {
+            self.dock_ready();
+        } else {
+            self.wheel_overlay_ready(configure.new_size);
+        }
     }
 }
 
@@ -171,14 +157,6 @@ impl WindowHandler for App {
     fn configure(&mut self, _: &Connection, _: &QueueHandle<Self>, window: &Window, _: WindowConfigure, _: u32) {
         self.panel_ready(window);
     }
-}
-
-impl Dispatch2<WpViewporter, App> for ViewportTag {
-    fn event(&self, _: &mut App, _: &WpViewporter, _: <WpViewporter as Proxy>::Event, _: &Connection, _: &QueueHandle<App>) {}
-}
-
-impl Dispatch2<WpViewport, App> for ViewportTag {
-    fn event(&self, _: &mut App, _: &WpViewport, _: <WpViewport as Proxy>::Event, _: &Connection, _: &QueueHandle<App>) {}
 }
 
 impl ProvidesRegistryState for App {

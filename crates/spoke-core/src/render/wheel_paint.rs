@@ -5,10 +5,11 @@ use crate::render::{fill_circle, fill_rounded_rect, stroke_circle, Rect};
 use crate::theme::{ColorRgba, Theme};
 use crate::wheel::{SliceKind, SubNodeKind, WheelState};
 use std::f32::consts::{PI, TAU};
-use tiny_skia::{FillRule, LineCap, Paint, PathBuilder, Pixmap, Stroke, Transform};
+use crate::render::Canvas;
+use tiny_skia::{FillRule, LineCap, Paint, PathBuilder, Stroke, Transform};
 
 pub fn render_wheel(
-    pixmap: &mut Pixmap,
+    pixmap: &mut Canvas,
     fonts: &mut FontEngine,
     wheel: &WheelState,
     media: &MediaState,
@@ -236,7 +237,7 @@ pub fn render_wheel(
 }
 
 fn render_media_hub(
-    pixmap: &mut Pixmap,
+    pixmap: &mut Canvas,
     fonts: &mut FontEngine,
     wheel: &WheelState,
     media: &MediaState,
@@ -342,7 +343,7 @@ fn render_media_hub(
 }
 
 fn draw_annular_wedge(
-    pixmap: &mut Pixmap,
+    pixmap: &mut Canvas,
     cx: f32,
     cy: f32,
     r_inner: f32,
@@ -379,7 +380,7 @@ fn draw_annular_wedge(
 }
 
 fn draw_arc(
-    pixmap: &mut Pixmap,
+    pixmap: &mut Canvas,
     cx: f32,
     cy: f32,
     r: f32,

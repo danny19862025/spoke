@@ -8,7 +8,8 @@ const PLAYER_INTERFACE: &str = "org.mpris.MediaPlayer2.Player";
 const PROPERTIES_INTERFACE: &str = "org.freedesktop.DBus.Properties";
 const SINK: &str = "@DEFAULT_AUDIO_SINK@";
 const MICROS_PER_SEC: f64 = 1_000_000.0;
-const ART_SIZE: u32 = 128;
+/// Twice what the wheel shows at normal scale, so it stays sharp on scaled displays.
+const ART_SIZE: u32 = 264;
 const ART_TIMEOUT_SECS: &str = "2";
 
 /// Players through MPRIS, and the default output's volume through WirePlumber.

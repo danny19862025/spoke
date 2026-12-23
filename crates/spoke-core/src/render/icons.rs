@@ -1,7 +1,8 @@
 use crate::platform::{IconBitmap, QuickToolId, SystemAction};
 use crate::theme::ColorRgba;
 use std::f32::consts::PI;
-use tiny_skia::{FillRule, LineCap, LineJoin, Paint, PathBuilder, Pixmap, Stroke, Transform};
+use crate::render::Canvas;
+use tiny_skia::{FillRule, LineCap, LineJoin, Paint, PathBuilder, Stroke, Transform};
 
 #[derive(Debug, Clone, Copy)]
 pub enum VectorIcon {
@@ -69,7 +70,7 @@ fn stroke_style(width: f32) -> Stroke {
     }
 }
 
-fn stroke_path(pixmap: &mut Pixmap, pb: PathBuilder, width: f32, color: ColorRgba) {
+fn stroke_path(pixmap: &mut Canvas, pb: PathBuilder, width: f32, color: ColorRgba) {
     if let Some(path) = pb.finish() {
         let mut paint = Paint::default();
         paint.set_color(color.to_skia());
@@ -78,7 +79,7 @@ fn stroke_path(pixmap: &mut Pixmap, pb: PathBuilder, width: f32, color: ColorRgb
     }
 }
 
-fn fill_path(pixmap: &mut Pixmap, pb: PathBuilder, color: ColorRgba) {
+fn fill_path(pixmap: &mut Canvas, pb: PathBuilder, color: ColorRgba) {
     if let Some(path) = pb.finish() {
         let mut paint = Paint::default();
         paint.set_color(color.to_skia());
@@ -87,7 +88,7 @@ fn fill_path(pixmap: &mut Pixmap, pb: PathBuilder, color: ColorRgba) {
     }
 }
 
-pub fn draw_icon(pixmap: &mut Pixmap, icon: VectorIcon, cx: f32, cy: f32, size: f32, color: ColorRgba) {
+pub fn draw_icon(pixmap: &mut Canvas, icon: VectorIcon, cx: f32, cy: f32, size: f32, color: ColorRgba) {
     let r = size * 0.5;
     let sw = (size * 0.11).clamp(1.4, 2.2);
 
@@ -357,7 +358,7 @@ pub fn draw_icon(pixmap: &mut Pixmap, icon: VectorIcon, cx: f32, cy: f32, size: 
 
 /// Composite a straight-RGBA IconBitmap centered at (cx, cy) scaled to `target_size`, optionally clipped to a circle.
 pub fn blit_icon_bitmap(
-    pixmap: &mut Pixmap,
+    pixmap: &mut Canvas,
     bmp: &IconBitmap,
     cx: f32,
     cy: f32,
@@ -367,6 +368,10 @@ pub fn blit_icon_bitmap(
     if bmp.width == 0 || bmp.height == 0 || target_size == 0 {
         return;
     }
+    let scale = pixmap.scale();
+    let (cx, cy) = (cx * scale, cy * scale);
+    let target_size = (target_size as f32 * scale).round() as u32;
+    let pixmap = pixmap.pixels();
     let pw = pixmap.width() as i32;
     let ph = pixmap.height() as i32;
     let dst = pixmap.data_mut();

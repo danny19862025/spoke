@@ -1,12 +1,15 @@
 use super::apps::AppIndex;
+use super::dock::Dock;
 use super::ipc::{self, Command};
 use super::keyboard::Keyboard;
 use super::media::LinuxMedia;
 use super::panels::Panel;
 use super::toplevels::Toplevels;
-use super::wayland::ViewportTag;
+use super::surface::Scaling;
+use super::tray::{self, SpokeTray};
 use super::wheel::WheelOverlay;
 use super::{fonts, system};
+use ksni::blocking::Handle;
 use smithay_client_toolkit::compositor::CompositorState;
 use smithay_client_toolkit::output::OutputState;
 use smithay_client_toolkit::reexports::calloop::channel::{channel, Event as ChannelEvent, Sender};
@@ -18,7 +21,6 @@ use smithay_client_toolkit::reexports::client::globals::{registry_queue_init, Gl
 use smithay_client_toolkit::reexports::client::protocol::wl_keyboard::WlKeyboard;
 use smithay_client_toolkit::reexports::client::protocol::wl_seat::WlSeat;
 use smithay_client_toolkit::reexports::client::{Connection, QueueHandle};
-use smithay_client_toolkit::reexports::protocols::wp::viewporter::client::wp_viewporter::WpViewporter;
 use smithay_client_toolkit::registry::RegistryState;
 use smithay_client_toolkit::seat::pointer::ThemedPointer;
 use smithay_client_toolkit::seat::SeatState;
@@ -28,6 +30,7 @@ use smithay_client_toolkit::shm::slot::SlotPool;
 use smithay_client_toolkit::shm::Shm;
 use smithay_client_toolkit::subcompositor::SubcompositorState;
 use spoke_core::config::Config;
+use spoke_core::dock::SideDockState;
 use spoke_core::media_thread::MediaThread;
 use spoke_core::platform::{MediaState, QuickToolId};
 use spoke_core::render::font::FontEngine;
@@ -43,10 +46,11 @@ pub type Result = std::result::Result<(), Box<dyn std::error::Error>>;
 /// Long enough for the compositor to announce the windows that are already open.
 const STARTUP_DELAY: Duration = Duration::from_millis(150);
 
-/// Answers from work that waits for the user, such as selecting an area of the screen.
+/// What other threads report back: the tray menu, and work that waits for the user.
 pub enum Outcome {
     Color(Option<(u8, u8, u8)>),
     Screenshot(Option<PathBuf>),
+    Command(Command),
 }
 
 pub struct App {
@@ -57,7 +61,7 @@ pub struct App {
     pub subcompositor: SubcompositorState,
     pub layer_shell: LayerShell,
     pub xdg_shell: XdgShell,
-    pub viewporter: WpViewporter,
+    pub scaling: Scaling,
     pub shm: Shm,
     pub pool: Option<SlotPool>,
     pub qh: QueueHandle<App>,
@@ -84,6 +88,9 @@ pub struct App {
     pub sliding_transparency: bool,
     pub tool: Option<Panel>,
     pub active_tool: Option<QuickToolId>,
+    pub dock: Option<Dock>,
+    pub dock_state: SideDockState,
+    tray: Option<Handle<SpokeTray>>,
     pub is_timer_ticking: bool,
     pub caffeine: Option<Child>,
     clipboard_watcher: Option<Child>,
@@ -107,6 +114,8 @@ impl App {
         let config = Config::load_or_default(&config_path);
         let mut tools = ToolsManager::default();
         tools.note.text = config.quick_note_text.clone();
+        let mut dock_state = SideDockState::default();
+        dock_state.always_show = config.always_show_dock;
 
         Ok(Self {
             registry_state: RegistryState::new(globals),
@@ -116,7 +125,7 @@ impl App {
             subcompositor,
             layer_shell,
             xdg_shell: XdgShell::bind(globals, &qh)?,
-            viewporter: globals.bind(&qh, 1..=1, ViewportTag)?,
+            scaling: Scaling::bind(globals, &qh)?,
             shm: Shm::bind(globals, &qh)?,
             pool: None,
             loop_handle,
@@ -140,6 +149,9 @@ impl App {
             sliding_transparency: false,
             tool: None,
             active_tool: None,
+            dock: None,
+            dock_state,
+            tray: None,
             is_timer_ticking: false,
             caffeine: None,
             clipboard_watcher: system::watch_clipboard(),
@@ -153,6 +165,7 @@ impl App {
             Command::Wheel => self.open_wheel(),
             Command::Commit => self.commit_wheel(),
             Command::Settings => self.open_settings(),
+            Command::Dock => self.toggle_dock(),
             Command::Quit => self.should_quit = true,
             Command::RecordClipboard(text) => self.record_clipboard(text),
         }
@@ -162,6 +175,17 @@ impl App {
         match outcome {
             Outcome::Color(color) => self.color_picked(color),
             Outcome::Screenshot(path) => self.screenshot_taken(path),
+            Outcome::Command(command) => self.handle_command(command),
+        }
+    }
+
+    pub fn update_tray(&mut self) {
+        if !self.config.show_tray_icon {
+            if let Some(tray) = self.tray.take() {
+                tray.shutdown().wait();
+            }
+        } else if self.tray.is_none() {
+            self.tray = tray::show(self.outcomes.clone());
         }
     }
 
@@ -172,6 +196,9 @@ impl App {
     }
 
     fn shut_down(&mut self) {
+        if let Some(tray) = self.tray.take() {
+            tray.shutdown().wait();
+        }
         for mut helper in [self.caffeine.take(), self.clipboard_watcher.take()].into_iter().flatten() {
             let _ = helper.kill();
             let _ = helper.wait();
@@ -209,6 +236,8 @@ fn run_session(listener: std::os::unix::net::UnixListener, first_command: Option
 
     let (outcomes, outcome_events) = channel();
     let mut app = App::new(&globals, qh, handle.clone(), outcomes)?;
+    app.update_tray();
+    app.show_dock();
     if !app.toplevels.is_available() {
         eprintln!("spoke: this desktop does not share its window list, so the wheel cannot show open windows.");
     }

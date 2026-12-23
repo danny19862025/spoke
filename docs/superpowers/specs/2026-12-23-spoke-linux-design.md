@@ -5,7 +5,7 @@ Status: approved 2026-12-23. First target: Hyprland on NixOS.
 ## Intent
 Bring the wheel, media controls, Settings and quick tools to Linux, reusing `spoke-core` for drawing and behaviour.
 
-**Later:** side dock, tray icon, X11, a GNOME extension, sharp drawing on scaled displays.
+**Later:** X11, a GNOME extension. The side dock, tray icon and sharp drawing on scaled displays were added on 2026-12-24.
 **Anti-goals:** depending on Hyprland's own command syntax (it changed with the Lua config and broke many tools); changing how the Windows version behaves.
 
 ## Approaches considered

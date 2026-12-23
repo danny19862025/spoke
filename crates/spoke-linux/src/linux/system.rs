@@ -50,6 +50,10 @@ pub fn launch(shell_command: &str) {
     commands::start(Command::new("sh").args(["-c", shell_command]).process_group(0));
 }
 
+pub fn open_file(path: &std::path::Path) {
+    commands::start(Command::new("xdg-open").arg(path));
+}
+
 pub fn copy_text(text: &str) {
     if !commands::feed("wl-copy", text.as_bytes()) {
         notify("Could not copy", "Install wl-clipboard to use the clipboard.");

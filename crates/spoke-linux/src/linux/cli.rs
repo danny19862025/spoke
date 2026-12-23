@@ -10,8 +10,9 @@ Usage: spoke [command]
 
   (none)     Run in the background
   wheel      Open the wheel, starting Spoke first if needed
-  commit     Choose the highlighted slice, for a key or button release binding
+  commit     Choose the highlighted slice, for a release binding
   settings   Open Settings
+  dock       Expand or collapse the side dock
   quit       Stop Spoke
 ";
 
@@ -21,6 +22,7 @@ pub fn run() -> ExitCode {
         None => app::run(None),
         Some("wheel") => send_or_start(Command::Wheel),
         Some("settings") => send_or_start(Command::Settings),
+        Some("dock") => send_if_running(Command::Dock),
         Some("commit") => send_if_running(Command::Commit),
         Some("quit") => send_if_running(Command::Quit),
         Some(ipc::RECORD_CLIPBOARD) => record_clipboard(),
