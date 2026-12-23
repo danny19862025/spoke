@@ -1,0 +1,74 @@
+# Builds both downloads for a version tag and puts them in a draft release, to be checked and
+# published by hand: git tag v0.2.0 && git push origin v0.2.0
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal --target x86_64-unknown-linux-musl && rustup default stable
+      - run: cargo build --release --locked -p spoke-linux --target x86_64-unknown-linux-musl
+      - name: Check the program and pack it
+        run: |
+          program=target/x86_64-unknown-linux-musl/release/spoke-linux
+          test "$($program --version)" = "spoke ${GITHUB_REF_NAME#v}"
+          if ldd "$program" 2>/dev/null | grep '=>'; then echo "The program needs libraries"; exit 1; fi
+          sh installer/linux-tar.sh "$program"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: target/installer/spoke-linux-x86_64.tar.gz
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal; rustup default stable
+      - run: cargo build --release --locked -p spoke-win
+      - name: Build the installer
+        run: |
+          function Find-Compiler { Get-Item "${env:ProgramFiles(x86)}\Inno Setup *\ISCC.exe", "$env:ProgramFiles\Inno Setup *\ISCC.exe" -ErrorAction Ignore | Select-Object -First 1 }
+          if (-not (Find-Compiler)) { choco install innosetup --yes --no-progress }
+          & (Find-Compiler).FullName installer\spoke.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Install and uninstall it
+        run: |
+          $setup = Start-Process target\installer\SpokeSetup.exe -ArgumentList /VERYSILENT, /SUPPRESSMSGBOXES -Wait -PassThru
+          $app = "$env:LOCALAPPDATA\Spoke"
+          $version = (Get-Item "$app\spoke.exe").VersionInfo.ProductVersion
+          if ($setup.ExitCode -or -not $version.StartsWith("${env:GITHUB_REF_NAME}".TrimStart("v"))) { throw "Installed version: $version" }
+          Start-Process "$app\unins000.exe" -ArgumentList /VERYSILENT, /SUPPRESSMSGBOXES -Wait
+          Start-Sleep 2
+          if (Test-Path "$app\spoke.exe") { throw "Still installed" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: target/installer/SpokeSetup.exe
+          if-no-files-found: error
+
+  draft:
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - run: |
+          sha256sum SpokeSetup.exe spoke-linux-x86_64.tar.gz > sums.txt
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Spoke ${GITHUB_REF_NAME#v}" --notes-file sums.txt SpokeSetup.exe spoke-linux-x86_64.tar.gz
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

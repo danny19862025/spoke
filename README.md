@@ -68,7 +68,11 @@ You need a 64-bit Intel or AMD computer. The program has no library requirements
    ```sh
    ./spoke-linux-x86_64/install.sh
    ```
-   On Hyprland this also adds a shortcut, starts Spoke, and makes it start at login. The installer prints the shortcut: `Super` + `Tab`, or another one if that is taken.
+   On Hyprland, this also:
+   - adds a shortcut that opens the wheel: `Super` + `Tab`, or another one if that is taken. The installer shows which one.
+   - starts Spoke now, and every time you log in.
+
+   On Sway, [add the shortcut yourself](#set-a-shortcut).
 3. Install the programs that some features use:
 
    | Program | Used for |
@@ -91,11 +95,12 @@ You need a 64-bit Intel or AMD computer. The program has no library requirements
    sudo apt install wl-clipboard grim slurp wireplumber curl
    ```
    Media controls, notifications and Caffeine use systemd.
-On Sway, [set a shortcut](#set-a-shortcut) yourself.
+
+To use other keys, see [Set a shortcut](#set-a-shortcut).
 
 **Update:** repeat steps 1 and 2. Your shortcut and settings stay the same.
 
-**Uninstall:** run `./spoke-linux-x86_64/install.sh --uninstall`.
+**Uninstall:** run `./spoke-linux-x86_64/install.sh --uninstall`. This also takes the shortcut and the start at login out of your Hyprland config.
 
 ### NixOS
 
@@ -119,11 +124,21 @@ nix run github:danny19862025/spoke
 
 ## Set a shortcut
 
-**Hyprland:** open **Settings → Controls**, choose **Change**, and press the new keys. Or use a terminal:
+### Hyprland
+
+The installer has already added a shortcut. To change it:
+
+1. Open **Settings → Controls**.
+2. Choose **Change**.
+3. Press the new keys.
+
+Or use a terminal:
 ```sh
 spoke shortcut "ALT + grave"
 ```
-Spoke tells you if something else already uses that shortcut. **Settings → General → Start at login** turns the start at login on and off.
+If something else already uses those keys, Spoke tells you what it is.
+
+To stop Spoke from starting when you log in, turn off **Settings → General → Start at login**.
 
 Spoke keeps both in `~/.config/hypr/spoke.lua` (or `spoke.conf`) and adds one line to your Hyprland config that loads it. If you already wrote your own shortcut for `spoke wheel`, Spoke leaves it alone. To write it yourself:
 ```lua
@@ -137,11 +152,15 @@ bind = SUPER, TAB, exec, spoke wheel
 exec-once = spoke
 ```
 
-**Sway**, in its `config`:
+### Sway
+
+Add this to its `config`:
 ```
 exec spoke
 bindsym Mod4+Tab exec spoke wheel
 ```
+
+### Good to know
 
 `spoke wheel` also starts Spoke if it is not running, but the clipboard history only covers what you copy while it runs.
 
@@ -173,7 +192,7 @@ You can also scroll to change the volume, drag the ring around the song, or clic
 
 **The wheel does not open on Windows.** Check that the Spoke icon is near the clock, and look in the hidden icons behind the arrow. If it is there, another program may use the same shortcut: choose a different one in **Settings → Controls**.
 
-**The wheel does not open on Linux.** Run `spoke wheel` in a terminal. If the wheel opens, the shortcut is the problem. If not, the terminal shows the reason.
+**The wheel does not open on Linux.** Run `spoke wheel` in a terminal. If the wheel opens, the shortcut is the problem: `spoke shortcut` shows the one Spoke added on Hyprland. If not, the terminal shows the reason.
 
 **The highlight does not follow the pointer on Hyprland.** This happens with drawing tablets and in some virtual machines, because Hyprland delays their movement. Click the slice instead of letting go, or use a normal mouse.
 
