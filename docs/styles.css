@@ -106,6 +106,15 @@ code {
 }
 
 .section { padding: 112px 0; }
+.section-video { padding-bottom: 0; }
+.demo-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border-hairline);
+  border-radius: 16px;
+  background: var(--bg-surface);
+}
 section[id],
 article[id],
 div[id] { scroll-margin-top: 84px; }
