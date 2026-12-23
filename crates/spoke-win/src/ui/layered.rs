@@ -8,7 +8,7 @@ use windows::Win32::Graphics::Gdi::{
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DestroyWindow, SetForegroundWindow, SetWindowPos, ShowWindow,
     UpdateLayeredWindow, HWND_NOTOPMOST, HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE,
-    SW_HIDE, SW_SHOW, SW_SHOWNOACTIVATE, ULW_ALPHA, WS_EX_LAYERED, WS_EX_NOACTIVATE,
+    SWP_NOZORDER, SW_HIDE, SW_SHOW, SW_SHOWNOACTIVATE, ULW_ALPHA, WS_EX_LAYERED, WS_EX_NOACTIVATE,
     WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
 };
 
@@ -74,6 +74,22 @@ impl LayeredWindow {
     pub fn move_to(&mut self, x: i32, y: i32) {
         self.x = x;
         self.y = y;
+    }
+
+    /// Moves a panel that is already on screen without redrawing it.
+    pub fn shift_by(&mut self, dx: i32, dy: i32) {
+        self.move_to(self.x + dx, self.y + dy);
+        unsafe {
+            let _ = SetWindowPos(
+                self.hwnd,
+                None,
+                self.x,
+                self.y,
+                0,
+                0,
+                SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE,
+            );
+        }
     }
 
     pub fn present(&mut self) {

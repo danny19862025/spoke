@@ -114,8 +114,9 @@ impl SpokeApp {
             None
         };
 
-        if let Some(act) = action {
-            self.dispatch_ui_action(hwnd, act);
+        match action {
+            Some(act) => self.dispatch_ui_action(hwnd, act),
+            None => self.start_panel_drag(hwnd, lx, ly),
         }
     }
 

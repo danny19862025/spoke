@@ -1,4 +1,5 @@
 mod actions;
+mod drag;
 mod events;
 mod wheel;
 
@@ -50,6 +51,7 @@ pub struct SpokeApp {
     pub dock_win: LayeredWindow,
     pub tool_win: LayeredWindow,
     pub active_tool: Option<QuickToolId>,
+    pub(crate) panel_drag: Option<drag::PanelDrag>,
 
     pub settings_hits: HitList,
     pub shelf_hits: HitList,
@@ -109,6 +111,7 @@ impl SpokeApp {
             dock_win,
             tool_win,
             active_tool: None,
+            panel_drag: None,
             settings_hits: Vec::new(),
             shelf_hits: Vec::new(),
             dock_hits: Vec::new(),
@@ -174,6 +177,7 @@ impl SpokeApp {
         self.settings_hits =
             render_settings(pm, &mut self.fonts, &self.config, self.settings_tab, &theme);
         self.settings_win.present_with_focus(true);
+        self.settings_win.set_topmost(false);
     }
 
     pub fn toggle_shelf(&mut self) {

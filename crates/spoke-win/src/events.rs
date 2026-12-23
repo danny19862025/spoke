@@ -8,6 +8,7 @@ pub enum Event {
     Custom { msg: u32, wparam: usize, lparam: isize },
     TrayCommand(usize),
     Click { hwnd: HWND, x: f32, y: f32 },
+    PointerMoved { hwnd: HWND, x: i32, y: i32, button_held: bool },
     ButtonReleased,
     Char { hwnd: HWND, ch: char },
     Deactivated(HWND),
@@ -51,7 +52,13 @@ fn handle(app: &mut SpokeApp, event: Event) {
         Event::Custom { msg, wparam, lparam } => app.handle_custom_msg(msg, wparam, lparam),
         Event::TrayCommand(cmd) => app.handle_tray_command(cmd),
         Event::Click { hwnd, x, y } => app.handle_panel_click(hwnd, x, y),
-        Event::ButtonReleased => app.wheel_state.dragging_volume = false,
+        Event::PointerMoved { hwnd, x, y, button_held } => {
+            app.handle_pointer_move(hwnd, x, y, button_held);
+        }
+        Event::ButtonReleased => {
+            app.wheel_state.dragging_volume = false;
+            app.end_panel_drag();
+        }
         Event::Char { hwnd, ch } => app.handle_char_input(hwnd, ch),
         Event::Deactivated(hwnd) => app.handle_window_deactivate(hwnd),
         Event::FilesDropped { hwnd, hdrop } => app.handle_drop_files(hwnd, hdrop),
