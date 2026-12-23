@@ -11,12 +11,13 @@ use crate::ui::tray::{show_context_menu, WM_SPOKE_TRAY};
 use windows::core::PCWSTR;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::System::Com::{CoInitializeEx, CoUninitialize, COINIT_APARTMENTTHREADED};
+use windows::Win32::System::SystemServices::MK_LBUTTON;
 use windows::Win32::UI::Shell::HDROP;
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DispatchMessageW, GetMessageW, LoadCursorW, RegisterClassW,
     TranslateMessage, IDC_ARROW, MSG, WA_INACTIVE, WINDOW_EX_STYLE, WM_ACTIVATE, WM_APP, WM_CHAR,
-    WM_CLIPBOARDUPDATE, WM_COMMAND, WM_DROPFILES, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_RBUTTONUP,
-    WM_TIMER, WNDCLASSW, WS_POPUP,
+    WM_CLIPBOARDUPDATE, WM_COMMAND, WM_DROPFILES, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE,
+    WM_RBUTTONUP, WM_TIMER, WNDCLASSW, WS_POPUP,
 };
 
 fn main() {
@@ -88,6 +89,12 @@ unsafe extern "system" fn wnd_proc(
             hwnd,
             x: (lparam.0 & 0xFFFF) as u16 as i16 as f32,
             y: ((lparam.0 >> 16) & 0xFFFF) as u16 as i16 as f32,
+        },
+        WM_MOUSEMOVE => Event::PointerMoved {
+            hwnd,
+            x: (lparam.0 & 0xFFFF) as u16 as i16 as i32,
+            y: ((lparam.0 >> 16) & 0xFFFF) as u16 as i16 as i32,
+            button_held: wparam.0 as u32 & MK_LBUTTON.0 != 0,
         },
         WM_LBUTTONUP => Event::ButtonReleased,
         WM_CHAR => match char::from_u32(wparam.0 as u32) {

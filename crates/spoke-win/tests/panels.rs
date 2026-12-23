@@ -18,8 +18,9 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
     VK_LCONTROL, VK_LMENU,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, GetClassNameW, GetWindowRect, GetWindowThreadProcessId, IsWindowVisible,
-    PostMessageW, WM_APP, WM_CANCELMODE, WM_COMMAND, WM_LBUTTONDOWN, WM_RBUTTONUP,
+    EnumWindows, GetClassNameW, GetWindowLongPtrW, GetWindowRect, GetWindowThreadProcessId,
+    IsWindowVisible, PostMessageW, GWL_EXSTYLE, WM_APP, WM_CANCELMODE, WM_COMMAND, WM_LBUTTONDOWN,
+    WM_LBUTTONUP, WM_MOUSEMOVE, WM_RBUTTONUP, WS_EX_TOPMOST,
 };
 
 const TRAY_MESSAGE: u32 = WM_APP + 50;
@@ -30,6 +31,7 @@ const CONTROLLER: (i32, i32) = (1, 1);
 const SHELF: (i32, i32) = (440, 520);
 const SETTINGS: (i32, i32) = (680, 480);
 const WHEEL: (i32, i32) = (560, 560);
+const TAB_IN_SETTINGS: (i32, i32) = (60, 112);
 
 fn send(input: INPUT) {
     let sent = unsafe { SendInput(&[input], std::mem::size_of::<INPUT>() as i32) };
@@ -166,8 +168,22 @@ impl Spoke {
     }
 
     fn click_close(&self, size: (i32, i32)) {
-        let (x, y) = (size.0 - 24, 24);
-        self.post(size, WM_LBUTTONDOWN, 1, ((y << 16) | x) as isize);
+        self.mouse(size, WM_LBUTTONDOWN, true, (size.0 - 24, 24));
+    }
+
+    fn mouse(&self, size: (i32, i32), msg: u32, held: bool, (x, y): (i32, i32)) {
+        self.post(size, msg, held as usize, ((y << 16) | x) as isize);
+    }
+
+    fn position(&self, size: (i32, i32)) -> (i32, i32) {
+        let mut rect = RECT::default();
+        unsafe { GetWindowRect(self.window(size).expect("panel"), &mut rect) }.expect("panel position");
+        (rect.left, rect.top)
+    }
+
+    fn is_topmost(&self, size: (i32, i32)) -> bool {
+        let style = unsafe { GetWindowLongPtrW(self.window(size).expect("panel"), GWL_EXSTYLE) };
+        style as u32 & WS_EX_TOPMOST.0 != 0
     }
 
     fn quit(mut self) {
@@ -245,5 +261,35 @@ fn a_quick_double_press_does_not_leave_the_wheel_open() {
     sleep(Duration::from_millis(500));
     drop(shortcut);
     spoke.wait_for("the wheel to close", |s| !s.is_visible(WHEEL));
+    spoke.quit();
+}
+
+#[test]
+#[ignore = "shows windows on screen"]
+fn settings_can_be_dragged_and_other_windows_can_cover_it() {
+    let mut spoke = Spoke::start();
+    if !spoke.is_visible(SETTINGS) {
+        spoke.post(CONTROLLER, WM_COMMAND, CMD_SETTINGS, 0);
+        spoke.wait_for("settings", |s| s.is_visible(SETTINGS));
+    }
+    sleep(Duration::from_millis(300));
+    assert!(!spoke.is_topmost(SETTINGS), "settings stays above every other window");
+
+    let (left, top) = spoke.position(SETTINGS);
+    let moved = (left + 60, top + 30);
+    spoke.mouse(SETTINGS, WM_LBUTTONDOWN, true, (300, 20));
+    spoke.mouse(SETTINGS, WM_MOUSEMOVE, true, (360, 50));
+    spoke.mouse(SETTINGS, WM_LBUTTONUP, false, (300, 20));
+    spoke.wait_for("settings to move", |s| s.position(SETTINGS) == moved);
+
+    // Moving the pointer after letting go, and redrawing on a tab click, must not move it again.
+    spoke.mouse(SETTINGS, WM_MOUSEMOVE, false, (400, 90));
+    spoke.mouse(SETTINGS, WM_LBUTTONDOWN, true, TAB_IN_SETTINGS);
+    spoke.mouse(SETTINGS, WM_LBUTTONUP, false, TAB_IN_SETTINGS);
+    sleep(Duration::from_millis(300));
+    assert_eq!(spoke.position(SETTINGS), moved);
+
+    spoke.click_close(SETTINGS);
+    spoke.wait_for("settings to close", |s| !s.is_visible(SETTINGS));
     spoke.quit();
 }
