@@ -179,5 +179,17 @@ impl SpokeApp {
         if self.tool_win.visible && self.active_tool == Some(QuickToolId::Timer) {
             self.redraw_tool();
         }
+        self.show_update_result();
+    }
+
+    fn show_update_result(&mut self) {
+        let Some(status) = self.update_check.as_ref().and_then(|check| check.try_recv().ok()) else {
+            return;
+        };
+        self.update = status;
+        self.update_check = None;
+        if self.settings_win.visible {
+            self.redraw_settings();
+        }
     }
 }

@@ -10,7 +10,9 @@ use spoke_core::platform::QuickToolId;
 use spoke_core::render::panels_paint::{
     render_settings, render_tool_popover, transparency_at, HitList, UiAction,
 };
+use spoke_core::update::{check, UpdateStatus};
 use std::path::PathBuf;
+use std::process::Command;
 use std::time::Duration;
 
 const SETTINGS_SIZE: (u32, u32) = (680, 480);
@@ -101,7 +103,7 @@ impl App {
         };
         let theme = self.config.active_theme();
         let drawn = panel.drawing.draw(&mut self.pool, &self.shm, |canvas| {
-            render_settings(canvas, &mut self.fonts, &self.config, self.settings_tab, &self.desktop, &theme)
+            render_settings(canvas, &mut self.fonts, &self.config, self.settings_tab, &self.desktop, &self.update, &theme)
         });
         panel.hits = drawn.unwrap_or_default();
         panel.window.commit();
@@ -198,6 +200,11 @@ impl App {
                 return self.preview_transparency(percent);
             }
             UiAction::CopyWheelBinding(binding) => system::copy_text(binding),
+            UiAction::CheckForUpdate => {
+                self.update = UpdateStatus::Checking;
+                self.wait_for_result(|| Outcome::Update(check(Command::new("curl"))));
+            }
+            UiAction::OpenLink(link) => system::open(link.url()),
             UiAction::TimerPreset(minutes) => {
                 self.tools.timer.set_minutes(minutes);
                 self.start_ticking();
@@ -230,7 +237,7 @@ impl App {
             }
             UiAction::ScreenshotCaptureRegion => {
                 self.close_panel(window);
-                return self.wait_for_user(|| Outcome::Screenshot(system::capture_area()));
+                return self.wait_for_result(|| Outcome::Screenshot(system::capture_area()));
             }
             // The rest are not drawn on Linux, or belong to the side dock.
             _ => {}
@@ -238,8 +245,8 @@ impl App {
         self.redraw_panels();
     }
 
-    /// Selecting a point or area blocks until the user is done, so it happens on its own thread.
-    fn wait_for_user(&self, work: impl FnOnce() -> Outcome + Send + 'static) {
+    /// For work that waits for the user or the internet, which would freeze Spoke on this thread.
+    fn wait_for_result(&self, work: impl FnOnce() -> Outcome + Send + 'static) {
         let outcomes = self.outcomes.clone();
         std::thread::spawn(move || {
             // Only fails when Spoke is already quitting.
@@ -252,7 +259,7 @@ impl App {
             self.tools.color_picker.active_sampling = true;
             let corners = self.output_state.outputs().filter_map(|output| self.output_state.info(&output)?.logical_position);
             let origin = corners.reduce(|a, b| (a.0.min(b.0), a.1.min(b.1))).unwrap_or_default();
-            self.wait_for_user(move || Outcome::Color(system::pick_color(origin)));
+            self.wait_for_result(move || Outcome::Color(system::pick_color(origin)));
         }
     }
 
@@ -283,6 +290,11 @@ impl App {
         if self.active_tool == Some(QuickToolId::Clipboard) {
             self.redraw_tool();
         }
+    }
+
+    pub fn update_checked(&mut self, status: UpdateStatus) {
+        self.update = status;
+        self.redraw_settings();
     }
 
     fn start_ticking(&mut self) {

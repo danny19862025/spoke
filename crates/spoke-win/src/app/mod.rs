@@ -19,8 +19,10 @@ use spoke_core::render::panels_paint::{
     render_settings, render_side_dock, render_tool_popover, DesktopSetup, HitList, SettingsTab,
 };
 use spoke_core::tools::ToolsManager;
+use spoke_core::update::UpdateStatus;
 use spoke_core::wheel::WheelState;
 use std::path::PathBuf;
+use std::sync::mpsc::Receiver;
 use windows::Win32::Foundation::{HWND, POINT};
 use windows::Win32::System::DataExchange::AddClipboardFormatListener;
 use windows::Win32::System::Threading::{GetCurrentProcess, SetProcessWorkingSetSize};
@@ -42,6 +44,8 @@ pub struct SpokeApp {
     pub tools: ToolsManager,
     pub dock: SideDockState,
     pub settings_tab: SettingsTab,
+    pub update: UpdateStatus,
+    pub(crate) update_check: Option<Receiver<UpdateStatus>>,
 
     pub wheel_win: LayeredWindow,
     pub settings_win: LayeredWindow,
@@ -97,6 +101,8 @@ impl SpokeApp {
             tools,
             dock,
             settings_tab: SettingsTab::General,
+            update: UpdateStatus::default(),
+            update_check: None,
             wheel_win,
             settings_win,
             dock_win,
@@ -166,7 +172,7 @@ impl SpokeApp {
         let theme = self.config.active_theme();
         let pm = self.settings_win.pixmap_mut();
         self.settings_hits =
-            render_settings(&mut Canvas::new(pm, 1.0), &mut self.fonts, &self.config, self.settings_tab, &DesktopSetup::default(), &theme);
+            render_settings(&mut Canvas::new(pm, 1.0), &mut self.fonts, &self.config, self.settings_tab, &DesktopSetup::default(), &self.update, &theme);
         self.settings_win.present_with_focus(true);
         self.settings_win.set_topmost(false);
     }
@@ -175,7 +181,7 @@ impl SpokeApp {
         let theme = self.config.active_theme();
         let pm = self.settings_win.pixmap_mut();
         self.settings_hits =
-            render_settings(&mut Canvas::new(pm, 1.0), &mut self.fonts, &self.config, self.settings_tab, &DesktopSetup::default(), &theme);
+            render_settings(&mut Canvas::new(pm, 1.0), &mut self.fonts, &self.config, self.settings_tab, &DesktopSetup::default(), &self.update, &theme);
         self.settings_win.present();
     }
 

@@ -1,3 +1,4 @@
+mod about;
 pub mod side_dock;
 pub mod tools_paint;
 
@@ -9,6 +10,7 @@ use crate::render::font::FontEngine;
 use crate::render::icons::{draw_icon, VectorIcon};
 use crate::render::{draw_toggle, fill_circle, fill_rounded_rect, Canvas, stroke_rounded_rect, Rect};
 use crate::theme::{ColorRgba, Theme, ThemeId};
+use crate::update::{Link, UpdateStatus};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SettingsTab {
@@ -17,15 +19,17 @@ pub enum SettingsTab {
     Contents,
     Appearance,
     Media,
+    About,
 }
 
 impl SettingsTab {
-    pub const ALL: [SettingsTab; 5] = [
+    pub const ALL: [SettingsTab; 6] = [
         SettingsTab::General,
         SettingsTab::Controls,
         SettingsTab::Contents,
         SettingsTab::Appearance,
         SettingsTab::Media,
+        SettingsTab::About,
     ];
 
     pub fn label(self) -> &'static str {
@@ -35,6 +39,7 @@ impl SettingsTab {
             SettingsTab::Contents => "Contents",
             SettingsTab::Appearance => "Appearance",
             SettingsTab::Media => "Media",
+            SettingsTab::About => "About",
         }
     }
 }
@@ -62,6 +67,8 @@ pub enum UiAction {
     SetTransparency(u8),
     CopyWheelBinding(&'static str),
     RecordShortcut,
+    CheckForUpdate,
+    OpenLink(Link),
     TimerPreset(u64),
     TimerToggle,
     TimerReset,
@@ -205,6 +212,7 @@ pub fn render_settings(
     config: &Config,
     active_tab: SettingsTab,
     desktop: &DesktopSetup,
+    update: &UpdateStatus,
     theme: &Theme,
 ) -> HitList {
     let mut hits = Vec::new();
@@ -354,6 +362,7 @@ pub fn render_settings(
             ];
             draw_tips(pixmap, fonts, cx, 188.0, &tips, theme);
         }
+        SettingsTab::About => about::draw_about(pixmap, fonts, &mut hits, Rect::new(cx, 102.0, cw, h - 102.0), update, theme),
     }
 
     hits
@@ -370,7 +379,7 @@ mod tests {
         let mut fonts = FontEngine::load_system();
         for tab in SettingsTab::ALL {
             let mut pixmap = Pixmap::new(680, 480).expect("pixmap");
-            let hits = render_settings(&mut Canvas::new(&mut pixmap, 1.0), &mut fonts, &config, tab, &DesktopSetup::default(), &config.active_theme());
+            let hits = render_settings(&mut Canvas::new(&mut pixmap, 1.0), &mut fonts, &config, tab, &DesktopSetup::default(), &UpdateStatus::Unchecked, &config.active_theme());
             let controls = hits
                 .iter()
                 .filter(|(_, action)| !matches!(action, UiAction::Close | UiAction::SelectSettingsTab(_)))
@@ -380,11 +389,30 @@ mod tests {
     }
 
     #[test]
+    fn the_about_page_offers_the_download_once_there_is_an_update() {
+        let config = Config::default();
+        let mut fonts = FontEngine::load_system();
+        let mut offers = |status: UpdateStatus, action: UiAction| {
+            let mut pixmap = Pixmap::new(680, 480).expect("pixmap");
+            let hits = render_settings(&mut Canvas::new(&mut pixmap, 1.0), &mut fonts, &config, SettingsTab::About, &DesktopSetup::default(), &status, &config.active_theme());
+            hits.iter().any(|(_, offered)| *offered == action)
+        };
+        assert!(offers(UpdateStatus::Unchecked, UiAction::CheckForUpdate));
+        assert!(offers(UpdateStatus::Failed, UiAction::CheckForUpdate));
+        assert!(!offers(UpdateStatus::Checking, UiAction::CheckForUpdate));
+        let found = UpdateStatus::Available("9.0.0".into());
+        assert!(offers(found.clone(), UiAction::OpenLink(Link::Download)));
+        for link in [Link::GitHub, Link::SourceCode, Link::Website] {
+            assert!(offers(found.clone(), UiAction::OpenLink(link)));
+        }
+    }
+
+    #[test]
     fn the_transparency_slider_covers_its_range_and_follows_a_drag_past_its_ends() {
         let config = Config::default();
         let mut pixmap = Pixmap::new(680, 480).expect("pixmap");
         let mut fonts = FontEngine::load_system();
-        let hits = render_settings(&mut Canvas::new(&mut pixmap, 1.0), &mut fonts, &config, SettingsTab::Appearance, &DesktopSetup::default(), &config.active_theme());
+        let hits = render_settings(&mut Canvas::new(&mut pixmap, 1.0), &mut fonts, &config, SettingsTab::Appearance, &DesktopSetup::default(), &UpdateStatus::Unchecked, &config.active_theme());
 
         let steps: Vec<&Rect> = hits
             .iter()

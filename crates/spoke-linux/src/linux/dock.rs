@@ -103,7 +103,7 @@ impl App {
             // The window has been closed since it was parked.
             DockCardKind::ParkedWindow { .. } => self.dock_state.remove(card_id),
             DockCardKind::Note { .. } => self.open_tool(QuickToolId::QuickNote),
-            DockCardKind::Screenshot { path, .. } => system::open_file(&path),
+            DockCardKind::Screenshot { path, .. } => system::open(&path),
         }
     }
 

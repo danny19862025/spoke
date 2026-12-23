@@ -5,6 +5,7 @@ use spoke_core::config::ModifierChord;
 use spoke_core::dock::DockCardKind;
 use spoke_core::platform::{QuickToolId, SystemBackend, WindowManager};
 use spoke_core::render::panels_paint::UiAction;
+use spoke_core::update::UpdateStatus;
 use windows::Win32::Foundation::HWND;
 
 impl SpokeApp {
@@ -104,6 +105,12 @@ impl SpokeApp {
                 self.start_transparency_drag(hwnd);
                 self.preview_transparency(percent);
             }
+            UiAction::CheckForUpdate => {
+                self.update = UpdateStatus::Checking;
+                self.update_check = Some(WinSystemBackend::check_for_update());
+                self.redraw_settings();
+            }
+            UiAction::OpenLink(link) => WinSystemBackend::open_uri(link.url()),
             // Only drawn on Linux.
             UiAction::CopyWheelBinding(_) | UiAction::RecordShortcut => {}
             UiAction::TimerPreset(mins) => {
