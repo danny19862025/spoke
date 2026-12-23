@@ -402,7 +402,7 @@ mod tests {
         assert!(!offers(UpdateStatus::Checking, UiAction::CheckForUpdate));
         let found = UpdateStatus::Available("9.0.0".into());
         assert!(offers(found.clone(), UiAction::OpenLink(Link::Download)));
-        for link in [Link::GitHub, Link::SourceCode, Link::Website] {
+        for link in [Link::GitHub, Link::SourceCode, Link::Website, Link::Coffee] {
             assert!(offers(found.clone(), UiAction::OpenLink(link)));
         }
     }

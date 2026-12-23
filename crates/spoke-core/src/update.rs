@@ -7,6 +7,7 @@ pub enum Link {
     GitHub,
     SourceCode,
     Website,
+    Coffee,
     Download,
 }
 
@@ -17,6 +18,7 @@ impl Link {
             // The code this copy of Spoke was built from.
             Link::SourceCode => concat!("https://github.com/danny19862025/spoke/tree/v", env!("CARGO_PKG_VERSION")),
             Link::Website => "https://danny19862025.github.io/spoke/",
+            Link::Coffee => "https://buymeacoffee.com/danny1986",
             Link::Download => "https://github.com/danny19862025/spoke/releases/latest",
         }
     }

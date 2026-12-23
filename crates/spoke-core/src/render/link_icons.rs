@@ -10,6 +10,7 @@ pub enum LinkIcon {
     GitHub,
     Code,
     Globe,
+    Coffee,
     Refresh,
     Download,
 }
@@ -75,6 +76,22 @@ pub fn draw_link_icon(pixmap: &mut Canvas, icon: LinkIcon, cx: f32, cy: f32, siz
             }
             pb.move_to(cx - r * 0.9, cy);
             pb.line_to(cx + r * 0.9, cy);
+        }
+        LinkIcon::Coffee => {
+            // A mug with a handle, and two lines of steam.
+            pb.move_to(cx - r * 0.8, cy - r * 0.2);
+            pb.line_to(cx + r * 0.4, cy - r * 0.2);
+            pb.line_to(cx + r * 0.4, cy + r * 0.4);
+            pb.quad_to(cx + r * 0.4, cy + r * 0.85, cx - r * 0.05, cy + r * 0.85);
+            pb.line_to(cx - r * 0.35, cy + r * 0.85);
+            pb.quad_to(cx - r * 0.8, cy + r * 0.85, cx - r * 0.8, cy + r * 0.4);
+            pb.close();
+            pb.move_to(cx + r * 0.4, cy - r * 0.05);
+            pb.cubic_to(cx + r * 1.05, cy - r * 0.05, cx + r * 1.05, cy + r * 0.5, cx + r * 0.4, cy + r * 0.5);
+            for x in [-0.45, 0.05] {
+                pb.move_to(cx + r * x, cy - r * 0.85);
+                pb.line_to(cx + r * x, cy - r * 0.55);
+            }
         }
         LinkIcon::Refresh => {
             // Most of a circle, open at the upper right where the arrow head sits.

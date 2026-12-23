@@ -7,8 +7,12 @@ use crate::update::{Link, UpdateStatus, VERSION};
 
 const BUTTON_SIZE: f32 = 44.0;
 const BUTTON_GAP: f32 = 12.0;
-const LINKS: [(LinkIcon, Link); 3] =
-    [(LinkIcon::GitHub, Link::GitHub), (LinkIcon::Code, Link::SourceCode), (LinkIcon::Globe, Link::Website)];
+const LINKS: [(LinkIcon, Link); 4] = [
+    (LinkIcon::GitHub, Link::GitHub),
+    (LinkIcon::Code, Link::SourceCode),
+    (LinkIcon::Globe, Link::Website),
+    (LinkIcon::Coffee, Link::Coffee),
+];
 
 pub fn draw_about(pixmap: &mut Canvas, fonts: &mut FontEngine, hits: &mut HitList, area: Rect, update: &UpdateStatus, theme: &Theme) {
     let card = Rect::new(area.x, area.y, area.w, 76.0);
