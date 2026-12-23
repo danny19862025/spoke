@@ -22,6 +22,11 @@ impl ColorRgba {
         Self { a, ..self }
     }
 
+    fn faded(self, percent: u8) -> Self {
+        let kept = 100 - u16::from(percent.min(100));
+        self.with_alpha((u16::from(self.a) * kept / 100) as u8)
+    }
+
     pub fn to_skia(self) -> Color {
         Color::from_rgba8(self.r, self.g, self.b, self.a)
     }
@@ -258,6 +263,24 @@ pub struct Theme {
     pub text_muted: ColorRgba,
 }
 
+impl Theme {
+    /// Fades the backgrounds only, so text, icons and highlights stay solid.
+    pub fn with_transparency(mut self, percent: u8) -> Self {
+        for background in [
+            &mut self.wheel_ring_bg,
+            &mut self.wheel_hub_bg,
+            &mut self.subnode_bg,
+            &mut self.subnode_hover_bg,
+            &mut self.window_canvas,
+            &mut self.panel_bg,
+            &mut self.card_bg,
+        ] {
+            *background = background.faded(percent);
+        }
+        self
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -279,6 +302,17 @@ mod tests {
         let lb = relative_luminance(b);
         let (hi, lo) = if la > lb { (la, lb) } else { (lb, la) };
         (hi + 0.05) / (lo + 0.05)
+    }
+
+    #[test]
+    fn transparency_fades_backgrounds_but_not_text() {
+        let solid = ThemeId::LinearCarbon.theme();
+        let faded = solid.with_transparency(40);
+        assert_eq!(faded.window_canvas.a, 153);
+        assert!(faded.wheel_ring_bg.a < solid.wheel_ring_bg.a);
+        assert_eq!(faded.text_primary, solid.text_primary);
+        assert_eq!(faded.accent, solid.accent);
+        assert_eq!(solid.with_transparency(0).window_canvas, solid.window_canvas);
     }
 
     #[test]

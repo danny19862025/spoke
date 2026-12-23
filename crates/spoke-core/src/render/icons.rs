@@ -8,7 +8,6 @@ pub enum VectorIcon {
     SpokeLogo,
     Settings,
     Wrench,
-    Shelf,
     Plus,
     Window,
     Lock,
@@ -95,20 +94,12 @@ pub fn draw_icon(pixmap: &mut Pixmap, icon: VectorIcon, cx: f32, cy: f32, size: 
     match icon {
         VectorIcon::SpokeLogo => {
             let mut pb = PathBuilder::new();
-            let steps = 28;
-            let start = -PI * 0.28;
-            let end = PI * 1.48;
-            for i in 0..=steps {
-                let t = start + (end - start) * (i as f32 / steps as f32);
-                let x = cx + r * 0.72 * t.cos();
-                let y = cy + r * 0.72 * t.sin();
-                if i == 0 {
-                    pb.move_to(x, y);
-                } else {
-                    pb.line_to(x, y);
-                }
+            for i in 0..3 {
+                let (sin, cos) = (i as f32 * PI * 2.0 / 3.0 - PI * 0.5).sin_cos();
+                pb.move_to(cx + r * 0.34 * cos, cy + r * 0.34 * sin);
+                pb.line_to(cx + r * 0.76 * cos, cy + r * 0.76 * sin);
             }
-            stroke_path(pixmap, pb, (size * 0.22).clamp(3.0, 6.0), color);
+            stroke_path(pixmap, pb, r * 0.32, color);
         }
         VectorIcon::Settings => {
             if let Some(c) = PathBuilder::from_circle(cx, cy, r * 0.36) {
@@ -132,16 +123,6 @@ pub fn draw_icon(pixmap: &mut Pixmap, icon: VectorIcon, cx: f32, cy: f32, size: 
             pb.move_to(cx + r * 0.12, cy - r * 0.72);
             pb.line_to(cx + r * 0.68, cy - r * 0.16);
             stroke_path(pixmap, pb, sw * 1.15, color);
-        }
-        VectorIcon::Shelf => {
-            let mut pb = PathBuilder::new();
-            pb.move_to(cx - r * 0.62, cy - r * 0.55);
-            pb.line_to(cx - r * 0.62, cy + r * 0.55);
-            pb.move_to(cx - r * 0.15, cy - r * 0.55);
-            pb.line_to(cx - r * 0.15, cy + r * 0.55);
-            pb.move_to(cx + r * 0.30, cy - r * 0.52);
-            pb.line_to(cx + r * 0.66, cy + r * 0.55);
-            stroke_path(pixmap, pb, sw * 1.4, color);
         }
         VectorIcon::Plus => {
             let mut pb = PathBuilder::new();

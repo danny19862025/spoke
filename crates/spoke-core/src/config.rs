@@ -1,4 +1,4 @@
-use crate::theme::ThemeId;
+use crate::theme::{Theme, ThemeId};
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -83,7 +83,11 @@ impl MouseTrigger {
     }
 }
 
+/// The most see-through the backgrounds can get, in percent, before text becomes hard to read.
+pub const MAX_TRANSPARENCY: u8 = 50;
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Config {
     pub launch_on_startup: bool,
     pub show_tray_icon: bool,
@@ -94,13 +98,11 @@ pub struct Config {
     pub chord: ModifierChord,
     pub mouse_trigger: MouseTrigger,
     pub theme: ThemeId,
+    pub transparency: u8,
     pub show_media_core: bool,
     pub show_tools_slice: bool,
     pub show_system_slice: bool,
-    pub show_shelf_slice: bool,
     pub max_app_slices: usize,
-    pub shelf_days: u64,
-    pub pinned_shelf_paths: Vec<PathBuf>,
     pub quick_note_text: String,
 }
 
@@ -116,19 +118,22 @@ impl Default for Config {
             chord: ModifierChord::default(),
             mouse_trigger: MouseTrigger::ThumbBack,
             theme: ThemeId::ObsidianGlass,
+            transparency: 0,
             show_media_core: true,
             show_tools_slice: true,
             show_system_slice: true,
-            show_shelf_slice: true,
             max_app_slices: 6,
-            shelf_days: 7,
-            pinned_shelf_paths: Vec::new(),
             quick_note_text: String::new(),
         }
     }
 }
 
 impl Config {
+    /// The chosen theme with the chosen background transparency.
+    pub fn active_theme(&self) -> Theme {
+        self.theme.theme().with_transparency(self.transparency.min(MAX_TRANSPARENCY))
+    }
+
     pub fn default_path() -> PathBuf {
         dirs::config_dir()
             .unwrap_or_else(|| PathBuf::from("."))
@@ -189,5 +194,14 @@ mod tests {
         assert_eq!(parsed.theme, ThemeId::LinearCarbon);
         assert!(parsed.always_show_dock);
         assert_eq!(parsed.quick_note_text, "Ship v1");
+    }
+
+    #[test]
+    fn settings_saved_by_an_older_version_are_kept() {
+        let parsed: Config = serde_json::from_str(r#"{ "theme": "deep-moss", "shelf_days": 7, "quick_note_text": "Ship v1" }"#)
+            .expect("deserialize");
+        assert_eq!(parsed.theme, ThemeId::DeepMoss);
+        assert_eq!(parsed.quick_note_text, "Ship v1");
+        assert_eq!(parsed.max_app_slices, Config::default().max_app_slices);
     }
 }

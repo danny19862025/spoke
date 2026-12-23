@@ -1,3 +1,4 @@
+pub mod app_icon;
 pub mod font;
 pub mod icons;
 pub mod panels_paint;

@@ -1,10 +1,10 @@
-pub mod shelf_dock;
+pub mod side_dock;
 pub mod tools_paint;
 
-pub use shelf_dock::{render_shelf, render_side_dock};
+pub use side_dock::render_side_dock;
 pub use tools_paint::render_tool_popover;
 
-use crate::config::{Config, MouseTrigger};
+use crate::config::{Config, MouseTrigger, MAX_TRANSPARENCY};
 use crate::render::font::FontEngine;
 use crate::render::icons::{draw_icon, VectorIcon};
 use crate::render::{draw_toggle, fill_circle, fill_rounded_rect, stroke_rounded_rect, Rect};
@@ -18,17 +18,15 @@ pub enum SettingsTab {
     Contents,
     Appearance,
     Media,
-    Shelf,
 }
 
 impl SettingsTab {
-    pub const ALL: [SettingsTab; 6] = [
+    pub const ALL: [SettingsTab; 5] = [
         SettingsTab::General,
         SettingsTab::Controls,
         SettingsTab::Contents,
         SettingsTab::Appearance,
         SettingsTab::Media,
-        SettingsTab::Shelf,
     ];
 
     pub fn label(self) -> &'static str {
@@ -38,7 +36,6 @@ impl SettingsTab {
             SettingsTab::Contents => "Contents",
             SettingsTab::Appearance => "Appearance",
             SettingsTab::Media => "Media",
-            SettingsTab::Shelf => "Shelf",
         }
     }
 }
@@ -62,8 +59,8 @@ pub enum UiAction {
     ToggleMediaCore,
     ToggleToolsSlice,
     ToggleSystemSlice,
-    ToggleShelfSlice,
     SelectTheme(ThemeId),
+    SetTransparency(u8),
     TimerPreset(u64),
     TimerToggle,
     TimerReset,
@@ -78,9 +75,6 @@ pub enum UiAction {
     ClipboardPin(usize),
     NotePinToDock,
     ScreenshotCaptureRegion,
-    ShelfOpenFile(usize),
-    ShelfPinFile(usize),
-    ShelfRefresh,
     DockToggleExpand,
     DockActivateCard(u64),
     DockRemoveCard(u64),
@@ -118,6 +112,52 @@ fn draw_toggle_card(
         draw_toggle(pixmap, tog, *checked, theme.accent, theme.card_bg);
         hits.push((Rect::new(cx, ry, cw, 56.0), action.clone()));
     }
+}
+
+fn draw_tips(pixmap: &mut Pixmap, fonts: &mut FontEngine, x: f32, y: f32, tips: &[&str], theme: &Theme) {
+    for (i, tip) in tips.iter().enumerate() {
+        fonts.draw_text(pixmap, tip, x, y + i as f32 * 22.0, 11.5, theme.text_secondary, false);
+    }
+}
+
+const TRANSPARENCY_STEP: u8 = 5;
+
+/// Each step of the slider gets its own hit area, so a click works like any other control.
+fn draw_transparency_slider(
+    pixmap: &mut Pixmap,
+    fonts: &mut FontEngine,
+    hits: &mut HitList,
+    row: Rect,
+    percent: u8,
+    theme: &Theme,
+) {
+    let middle = row.y + row.h * 0.5;
+    fonts.draw_text(pixmap, "Transparency", row.x, middle + 5.0, 13.0, theme.text_primary, true);
+    fonts.draw_text(pixmap, &format!("{percent}%"), row.x + row.w - 34.0, middle + 5.0, 13.0, theme.text_secondary, false);
+
+    let track = Rect::new(row.x + 112.0, middle - 2.0, row.w - 168.0, 4.0);
+    let filled = track.w * f32::from(percent) / f32::from(MAX_TRANSPARENCY);
+    fill_rounded_rect(pixmap, track, 2.0, theme.text_muted);
+    fill_rounded_rect(pixmap, Rect::new(track.x, track.y, filled.max(4.0), track.h), 2.0, theme.accent);
+    fill_circle(pixmap, track.x + filled, middle, 8.0, theme.accent);
+
+    let steps = MAX_TRANSPARENCY / TRANSPARENCY_STEP;
+    let step_w = track.w / f32::from(steps);
+    for step in 0..=steps {
+        let x = track.x + (f32::from(step) - 0.5) * step_w;
+        hits.push((Rect::new(x, row.y, step_w, row.h), UiAction::SetTransparency(step * TRANSPARENCY_STEP)));
+    }
+}
+
+/// The slider value nearest to `x`, for a drag that has left the slider itself.
+pub fn transparency_at(hits: &HitList, x: f32) -> Option<u8> {
+    hits.iter()
+        .filter_map(|(area, action)| match action {
+            UiAction::SetTransparency(percent) => Some(((area.x + area.w * 0.5 - x).abs(), *percent)),
+            _ => None,
+        })
+        .min_by(|a, b| a.0.total_cmp(&b.0))
+        .map(|(_, percent)| percent)
 }
 
 pub fn render_settings(
@@ -209,7 +249,6 @@ pub fn render_settings(
                 ("Media core in hub", "Show active playback controls and volume ring", config.show_media_core, UiAction::ToggleMediaCore),
                 ("Quick tools slice", "Timer, calculator, color picker, clipboard, notes, screenshot, caffeine", config.show_tools_slice, UiAction::ToggleToolsSlice),
                 ("System controls slice", "Lock, Power, Display, Sound, Bluetooth, Wi-Fi, System settings", config.show_system_slice, UiAction::ToggleSystemSlice),
-                ("Shelf slice", "Open the 7-day incoming file shelf from the wheel", config.show_shelf_slice, UiAction::ToggleShelfSlice),
             ];
             draw_toggle_card(pixmap, fonts, &mut hits, cx, 102.0, cw, &rows, theme);
         }
@@ -240,26 +279,61 @@ pub fn render_settings(
                 fonts.draw_text(pixmap, tid.label(), r.x + 48.0, r.y + 36.0, 13.0, sample.text_primary, selected);
                 hits.push((r, UiAction::SelectTheme(*tid)));
             }
+            let row = Rect::new(cx, 424.0, cw, 36.0);
+            draw_transparency_slider(pixmap, fonts, &mut hits, row, config.transparency.min(MAX_TRANSPARENCY), theme);
         }
         SettingsTab::Media => {
-            let card = Rect::new(cx, 102.0, cw, 118.0);
-            fill_rounded_rect(pixmap, card, 10.0, theme.panel_bg);
-            stroke_rounded_rect(pixmap, card, 10.0, 1.0, theme.border_subtle);
-            fonts.draw_text(pixmap, "Windows SMTC Media Core", cx + 16.0, 130.0, 13.5, theme.text_primary, true);
-            fonts.draw_text(pixmap, "Automatically tracks Spotify, browsers, and native players.", cx + 16.0, 152.0, 11.5, theme.text_secondary, false);
-            fonts.draw_text(pixmap, "Scroll or drag the hub perimeter for volume; click top icon to mute.", cx + 16.0, 174.0, 11.5, theme.text_secondary, false);
-            fonts.draw_text(pixmap, "Space toggles play/pause; Left/Right skips tracks.", cx + 16.0, 196.0, 11.5, theme.text_secondary, false);
-        }
-        SettingsTab::Shelf => {
-            let card = Rect::new(cx, 102.0, cw, 118.0);
-            fill_rounded_rect(pixmap, card, 10.0, theme.panel_bg);
-            stroke_rounded_rect(pixmap, card, 10.0, 1.0, theme.border_subtle);
-            fonts.draw_text(pixmap, "7-Day Incoming File Shelf", cx + 16.0, 130.0, 13.5, theme.text_primary, true);
-            fonts.draw_text(pixmap, "Watches Downloads and Desktop for files modified in the last 7 days.", cx + 16.0, 152.0, 11.5, theme.text_secondary, false);
-            fonts.draw_text(pixmap, "Drop files onto Shelf or Side Dock to collect them; click to open.", cx + 16.0, 174.0, 11.5, theme.text_secondary, false);
-            fonts.draw_text(pixmap, "Thumbnails are released automatically when Shelf closes.", cx + 16.0, 196.0, 11.5, theme.text_secondary, false);
+            let rows = [
+                ("Media controls in the wheel", "Show what is playing in the middle of the wheel", config.show_media_core, UiAction::ToggleMediaCore),
+            ];
+            draw_toggle_card(pixmap, fonts, &mut hits, cx, 102.0, cw, &rows, theme);
+            let tips = [
+                "Works with Spotify, browsers and most Windows players.",
+                "Scroll, or drag the ring around the middle, to change the volume.",
+                "While the wheel is open, Space plays or pauses. Left and Right skip tracks.",
+            ];
+            draw_tips(pixmap, fonts, cx, 188.0, &tips, theme);
         }
     }
 
     hits
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_settings_page_has_something_to_click() {
+        let config = Config::default();
+        let mut fonts = FontEngine::load_system();
+        for tab in SettingsTab::ALL {
+            let mut pixmap = Pixmap::new(680, 480).expect("pixmap");
+            let hits = render_settings(&mut pixmap, &mut fonts, &config, tab, &config.active_theme());
+            let controls = hits
+                .iter()
+                .filter(|(_, action)| !matches!(action, UiAction::Close | UiAction::SelectSettingsTab(_)))
+                .count();
+            assert!(controls > 0, "{tab:?} has no controls");
+        }
+    }
+
+    #[test]
+    fn the_transparency_slider_covers_its_range_and_follows_a_drag_past_its_ends() {
+        let config = Config::default();
+        let mut pixmap = Pixmap::new(680, 480).expect("pixmap");
+        let mut fonts = FontEngine::load_system();
+        let hits = render_settings(&mut pixmap, &mut fonts, &config, SettingsTab::Appearance, &config.active_theme());
+
+        let steps: Vec<&Rect> = hits
+            .iter()
+            .filter(|(_, action)| matches!(action, UiAction::SetTransparency(_)))
+            .map(|(area, _)| area)
+            .collect();
+        let (first, last) = (steps[0], steps[steps.len() - 1]);
+        assert_eq!(transparency_at(&hits, first.x - 500.0), Some(0));
+        assert_eq!(transparency_at(&hits, last.x + 500.0), Some(MAX_TRANSPARENCY));
+        assert!(last.x + last.w < 680.0 && last.y + last.h < 480.0);
+        assert_eq!(transparency_at(&Vec::new(), 10.0), None);
+    }
 }

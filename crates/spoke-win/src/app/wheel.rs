@@ -41,7 +41,7 @@ impl SpokeApp {
     }
 
     pub fn redraw_wheel(&mut self) {
-        let theme = self.config.theme.theme();
+        let theme = self.config.active_theme();
         let pm = self.wheel_win.pixmap_mut();
         render_wheel(
             pm,
@@ -165,7 +165,6 @@ impl SpokeApp {
                     self.win_mgr.activate_window(win.id);
                 }
             }
-            SliceKind::Shelf => self.toggle_shelf(),
             SliceKind::System => self
                 .sys_backend
                 .run_system_action(spoke_core::platform::SystemAction::SystemSettings),

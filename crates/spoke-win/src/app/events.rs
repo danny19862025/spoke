@@ -5,13 +5,11 @@ use crate::platform::hooks::{
     WM_SPOKE_WHEEL_DIGIT, WM_SPOKE_WHEEL_LUP, WM_SPOKE_WHEEL_MOVE, WM_SPOKE_WHEEL_OPEN,
 };
 use crate::ui::tray::{
-    TRAY_CMD_DOCK, TRAY_CMD_OPEN_WHEEL, TRAY_CMD_QUIT, TRAY_CMD_SETTINGS, TRAY_CMD_SHELF,
+    TRAY_CMD_DOCK, TRAY_CMD_OPEN_WHEEL, TRAY_CMD_QUIT, TRAY_CMD_SETTINGS,
     WM_SPOKE_TRAY,
 };
 use spoke_core::platform::{MediaAudioBackend, QuickToolId, SystemBackend};
-use std::path::PathBuf;
 use windows::Win32::Foundation::HWND;
-use windows::Win32::UI::Shell::{DragFinish, DragQueryFileW, HDROP};
 use windows::Win32::UI::WindowsAndMessaging::{PostQuitMessage, WM_LBUTTONUP, WM_RBUTTONUP};
 
 impl SpokeApp {
@@ -72,7 +70,6 @@ impl SpokeApp {
                 GlobalHooks::set_wheel_open(true);
                 self.open_wheel();
             }
-            TRAY_CMD_SHELF => self.toggle_shelf(),
             TRAY_CMD_DOCK => {
                 self.dock.expanded = !self.dock.expanded;
                 self.redraw_dock();
@@ -92,11 +89,6 @@ impl SpokeApp {
         }
         let action = if hwnd == self.settings_win.hwnd {
             self.settings_hits
-                .iter()
-                .find(|(r, _)| r.contains(lx, ly))
-                .map(|(_, a)| a.clone())
-        } else if hwnd == self.shelf_win.hwnd {
-            self.shelf_hits
                 .iter()
                 .find(|(r, _)| r.contains(lx, ly))
                 .map(|(_, a)| a.clone())
@@ -121,14 +113,7 @@ impl SpokeApp {
     }
 
     pub fn handle_char_input(&mut self, hwnd: HWND, ch: char) {
-        if hwnd == self.shelf_win.hwnd {
-            if ch == '\u{8}' {
-                self.shelf.search_query.pop();
-            } else if !ch.is_control() {
-                self.shelf.search_query.push(ch);
-            }
-            self.redraw_shelf();
-        } else if hwnd == self.tool_win.hwnd {
+        if hwnd == self.tool_win.hwnd {
             match self.active_tool {
                 Some(QuickToolId::QuickNote) => {
                     if ch == '\u{8}' {
@@ -175,29 +160,6 @@ impl SpokeApp {
                     self.trim_memory_if_idle();
                 }
             }
-        }
-    }
-
-    pub fn handle_drop_files(&mut self, hwnd: HWND, hdrop: HDROP) {
-        unsafe {
-            let count = DragQueryFileW(hdrop, u32::MAX, None);
-            for i in 0..count {
-                let len = DragQueryFileW(hdrop, i, None);
-                if len > 0 {
-                    let mut buf = vec![0u16; (len + 1) as usize];
-                    DragQueryFileW(hdrop, i, Some(&mut buf));
-                    let path = PathBuf::from(String::from_utf16_lossy(&buf[..len as usize]));
-                    self.shelf.add_dropped_file(path);
-                }
-            }
-            DragFinish(hdrop);
-        }
-        if hwnd == self.dock_win.hwnd {
-            self.dock.expanded = true;
-            self.redraw_dock();
-        }
-        if self.shelf_win.visible {
-            self.redraw_shelf();
         }
     }
 

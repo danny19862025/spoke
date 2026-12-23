@@ -2,7 +2,6 @@ use crate::app::SpokeApp;
 use std::cell::RefCell;
 use std::collections::VecDeque;
 use windows::Win32::Foundation::HWND;
-use windows::Win32::UI::Shell::HDROP;
 
 pub enum Event {
     Custom { msg: u32, wparam: usize, lparam: isize },
@@ -12,7 +11,6 @@ pub enum Event {
     ButtonReleased,
     Char { hwnd: HWND, ch: char },
     Deactivated(HWND),
-    FilesDropped { hwnd: HWND, hdrop: HDROP },
     ClipboardChanged,
     SecondTick,
 }
@@ -58,10 +56,10 @@ fn handle(app: &mut SpokeApp, event: Event) {
         Event::ButtonReleased => {
             app.wheel_state.dragging_volume = false;
             app.end_panel_drag();
+            app.end_transparency_drag();
         }
         Event::Char { hwnd, ch } => app.handle_char_input(hwnd, ch),
         Event::Deactivated(hwnd) => app.handle_window_deactivate(hwnd),
-        Event::FilesDropped { hwnd, hdrop } => app.handle_drop_files(hwnd, hdrop),
         Event::ClipboardChanged => app.handle_clipboard_update(),
         Event::SecondTick => app.handle_second_tick(),
     }

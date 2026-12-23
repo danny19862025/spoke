@@ -1,17 +1,18 @@
 use windows::core::PCWSTR;
 use windows::Win32::Foundation::{HWND, POINT};
+use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Shell::{
     Shell_NotifyIconW, NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NOTIFYICONDATAW,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    AppendMenuW, CreatePopupMenu, DestroyMenu, GetCursorPos, LoadIconW, SetForegroundWindow,
-    TrackPopupMenu, IDI_APPLICATION, MF_SEPARATOR, MF_STRING, TPM_BOTTOMALIGN, TPM_LEFTALIGN,
+    AppendMenuW, CreatePopupMenu, DestroyMenu, GetCursorPos, GetSystemMetrics, LoadImageW,
+    SetForegroundWindow, TrackPopupMenu, HICON, IMAGE_ICON, LR_SHARED, MF_SEPARATOR, MF_STRING, SM_CXSMICON, TPM_BOTTOMALIGN, TPM_LEFTALIGN,
     WM_APP,
 };
 
 pub const WM_SPOKE_TRAY: u32 = WM_APP + 50;
+const APP_ICON_ID: usize = 1;
 pub const TRAY_CMD_OPEN_WHEEL: usize = 1001;
-pub const TRAY_CMD_SHELF: usize = 1002;
 pub const TRAY_CMD_DOCK: usize = 1003;
 pub const TRAY_CMD_SETTINGS: usize = 1004;
 pub const TRAY_CMD_QUIT: usize = 1005;
@@ -44,7 +45,7 @@ impl TrayIcon {
                 uID: 1,
                 uFlags: NIF_MESSAGE | NIF_ICON | NIF_TIP,
                 uCallbackMessage: WM_SPOKE_TRAY,
-                hIcon: LoadIconW(None, IDI_APPLICATION).unwrap_or_default(),
+                hIcon: load_app_icon(),
                 ..Default::default()
             };
             let tip: Vec<u16> = "Spoke — Radial Launcher\0".encode_utf16().collect();
@@ -87,7 +88,6 @@ pub fn show_context_menu(hwnd: HWND) {
             let _ = AppendMenuW(menu, MF_STRING, id, PCWSTR(wide.as_ptr()));
         };
         add(TRAY_CMD_OPEN_WHEEL, "Open Wheel");
-        add(TRAY_CMD_SHELF, "Shelf (Last 7 days)");
         add(TRAY_CMD_DOCK, "Toggle Side Dock");
         add(TRAY_CMD_SETTINGS, "Spoke Settings");
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
@@ -106,6 +106,18 @@ pub fn show_context_menu(hwnd: HWND) {
             None,
         );
         let _ = DestroyMenu(menu);
+    }
+}
+
+/// Loads the icon that `build.rs` embeds, in the size the taskbar uses. The shared handle stays valid
+/// for as long as Spoke runs.
+fn load_app_icon() -> HICON {
+    unsafe {
+        let module = GetModuleHandleW(None).ok().map(Into::into);
+        let size = GetSystemMetrics(SM_CXSMICON);
+        LoadImageW(module, PCWSTR(APP_ICON_ID as *const u16), IMAGE_ICON, size, size, LR_SHARED)
+            .map(|handle| HICON(handle.0))
+            .unwrap_or_default()
     }
 }
 

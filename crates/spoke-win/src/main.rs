@@ -12,11 +12,10 @@ use windows::core::PCWSTR;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::System::Com::{CoInitializeEx, CoUninitialize, COINIT_APARTMENTTHREADED};
 use windows::Win32::System::SystemServices::MK_LBUTTON;
-use windows::Win32::UI::Shell::HDROP;
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DispatchMessageW, GetMessageW, LoadCursorW, RegisterClassW,
     TranslateMessage, IDC_ARROW, MSG, WA_INACTIVE, WINDOW_EX_STYLE, WM_ACTIVATE, WM_APP, WM_CHAR,
-    WM_CLIPBOARDUPDATE, WM_COMMAND, WM_DROPFILES, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE,
+    WM_CLIPBOARDUPDATE, WM_COMMAND, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE,
     WM_RBUTTONUP, WM_TIMER, WNDCLASSW, WS_POPUP,
 };
 
@@ -103,10 +102,6 @@ unsafe extern "system" fn wnd_proc(
         },
         WM_ACTIVATE if (wparam.0 & 0xFFFF) as u32 == WA_INACTIVE => Event::Deactivated(hwnd),
         WM_ACTIVATE => return LRESULT(0),
-        WM_DROPFILES => Event::FilesDropped {
-            hwnd,
-            hdrop: HDROP(wparam.0 as *mut std::ffi::c_void),
-        },
         WM_CLIPBOARDUPDATE => Event::ClipboardChanged,
         WM_TIMER if wparam.0 == TIMER_SECOND_ID => Event::SecondTick,
         _ => return unsafe { DefWindowProcW(hwnd, msg, wparam, lparam) },

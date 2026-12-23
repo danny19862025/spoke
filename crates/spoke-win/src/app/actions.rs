@@ -13,9 +13,6 @@ impl SpokeApp {
             UiAction::Close => {
                 if hwnd == self.settings_win.hwnd {
                     self.settings_win.hide();
-                } else if hwnd == self.shelf_win.hwnd {
-                    self.shelf_win.hide();
-                    self.shelf.release_thumbnails();
                 } else if hwnd == self.tool_win.hwnd {
                     self.tool_win.hide();
                     self.active_tool = None;
@@ -98,15 +95,14 @@ impl SpokeApp {
                 self.save_config();
                 self.redraw_settings();
             }
-            UiAction::ToggleShelfSlice => {
-                self.config.show_shelf_slice = !self.config.show_shelf_slice;
-                self.save_config();
-                self.redraw_settings();
-            }
             UiAction::SelectTheme(tid) => {
                 self.config.theme = tid;
                 self.save_config();
                 self.redraw_all_visible();
+            }
+            UiAction::SetTransparency(percent) => {
+                self.start_transparency_drag(hwnd);
+                self.preview_transparency(percent);
             }
             UiAction::TimerPreset(mins) => {
                 self.tools.timer.set_minutes(mins);
@@ -172,30 +168,12 @@ impl SpokeApp {
                         .file_name()
                         .map(|s| s.to_string_lossy().to_string())
                         .unwrap_or_else(|| "Screenshot".to_string());
-                    self.shelf.add_dropped_file(path.clone());
                     self.dock.add_screenshot(path, label);
                     self.dock.expanded = true;
                     self.redraw_dock();
                 }
                 self.active_tool = None;
                 self.trim_memory_if_idle();
-            }
-            UiAction::ShelfOpenFile(idx) => {
-                if let Some(path) = self.shelf.filtered().get(idx).map(|i| i.path.clone()) {
-                    WinSystemBackend::open_path(&path);
-                }
-            }
-            UiAction::ShelfPinFile(idx) => {
-                if let Some(path) = self.shelf.filtered().get(idx).map(|i| i.path.clone()) {
-                    self.shelf.toggle_pin(&path);
-                    self.config.pinned_shelf_paths = self.shelf.pinned_list();
-                    self.save_config();
-                    self.redraw_shelf();
-                }
-            }
-            UiAction::ShelfRefresh => {
-                self.shelf.refresh();
-                self.redraw_shelf();
             }
             UiAction::DockToggleExpand => {
                 self.dock.expanded = !self.dock.expanded;
