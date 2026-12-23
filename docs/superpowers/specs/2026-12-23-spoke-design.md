@@ -1,11 +1,11 @@
-# Gola — Low-Memory Cross-Platform Radial Launcher (Windows Implementation)
+# Spoke — Low-Memory Cross-Platform Radial Launcher (Windows Implementation)
 
 ## 1. Intent & Architecture
-Gola is a fast, daily-driver radial launcher built around the windows already open on the desktop. Holding a configurable modifier chord (`Ctrl+Alt` by default, or any combination of `Ctrl`, `Alt`, `Shift`, `Win`) or a mouse thumb button opens a frosted circular wheel centered under the cursor. Sliding to a slice and releasing activates that target.
+Spoke is a fast, daily-driver radial launcher built around the windows already open on the desktop. Holding a configurable modifier chord (`Ctrl+Alt` by default, or any combination of `Ctrl`, `Alt`, `Shift`, `Win`) or a mouse thumb button opens a frosted circular wheel centered under the cursor. Sliding to a slice and releasing activates that target.
 
 To keep memory usage minimal (~8–15 MB idle) and enable straightforward Linux and macOS ports next, the codebase is split into a Cargo workspace:
-- `crates/gola-core`: 100% OS-agnostic Rust library containing domain models, radial geometry, state machines, 8 curated themes, pure-Rust `tiny-skia` + `swash` vector/text rendering, Quick Tools engines, Shelf & Side Dock models, and platform abstraction traits (`WindowManager`, `MediaController`, `AudioController`, `SystemController`, `ClipboardBackend`, `FileDragDrop`).
-- `crates/gola-win`: Thin Windows binary implementing the platform traits via the official `windows` crate (Win32 hooks, `EnumWindows`, DWM thumbnails, WinRT SMTC, Core Audio, OLE `DoDragDrop`, `SetThreadExecutionState`, system tray) and blitting `gola-core` RGBA surfaces to per-pixel-alpha `WS_EX_LAYERED` windows, dropping off-screen pixel buffers whenever overlays are hidden.
+- `crates/spoke-core`: 100% OS-agnostic Rust library containing domain models, radial geometry, state machines, 8 curated themes, pure-Rust `tiny-skia` + `swash` vector/text rendering, Quick Tools engines, Shelf & Side Dock models, and platform abstraction traits (`WindowManager`, `MediaController`, `AudioController`, `SystemController`, `ClipboardBackend`, `FileDragDrop`).
+- `crates/spoke-win`: Thin Windows binary implementing the platform traits via the official `windows` crate (Win32 hooks, `EnumWindows`, DWM thumbnails, WinRT SMTC, Core Audio, OLE `DoDragDrop`, `SetThreadExecutionState`, system tray) and blitting `spoke-core` RGBA surfaces to per-pixel-alpha `WS_EX_LAYERED` windows, dropping off-screen pixel buffers whenever overlays are hidden.
 
 ## 2. Design Direction (DesignScout Reference-Backed)
 Grounded in live design research on dark-native desktop utilities (Raycast, Linear, Minimal Gallery):
@@ -16,7 +16,7 @@ Grounded in live design research on dark-native desktop utilities (Raycast, Line
   - One restrained accent color per theme with >= 4.5:1 text contrast on interactive labels.
   - System sans-serif (`Segoe UI` on Windows, font fallback chain on Linux/macOS) at weights 400–600 with tabular numbers for timers/calculator/badges; geometric vector stroke icons at uniform 1.75px stroke weight.
 - **8 Built-In Themes:**
-  1. `Obsidian Glass` (default, matching Gola dark slate-blue frosted aesthetic)
+  1. `Obsidian Glass` (default, matching Spoke dark slate-blue frosted aesthetic)
   2. `Linear Carbon` (achromatic `#08090A` / `#161718` with restrained periwinkle accent)
   3. `Raycast Ember` (deep charcoal `#090A0C` with crisp coral-red accent)
   4. `Nordic Slate` (cool polar slate with muted ice-blue accent)
@@ -36,7 +36,7 @@ Grounded in live design research on dark-native desktop utilities (Raycast, Line
    - App slices show live open-window green dot indicator and window count badge when >= 2 windows are open.
    - Hovering an app slice with open windows fans out a `+ New window` node and live window preview cards (using DWM thumbnails on Windows) to pick a specific window.
    - Hovering **System** fans out: `System settings`, `Lock`, `Power`, `Display`, `Sound`, `Bluetooth`, `Wi-Fi`.
-   - Hovering **Tools** fans out: `Gola settings`, `Caffeine`, `Timer`, `Calculator`, `Color picker`, `Clipboard`, `Quick note`, `Screenshot`.
+   - Hovering **Tools** fans out: `Spoke settings`, `Caffeine`, `Timer`, `Calculator`, `Color picker`, `Clipboard`, `Quick note`, `Screenshot`.
    - Dedicated **Shelf** slice opens/toggles the 7-day file shelf.
 3. **Media Core (Center Hub):**
    - Binds to the active OS media session (Windows SMTC: Spotify, browsers, native players).

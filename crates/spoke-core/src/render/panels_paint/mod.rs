@@ -1,0 +1,265 @@
+pub mod shelf_dock;
+pub mod tools_paint;
+
+pub use shelf_dock::{render_shelf, render_side_dock};
+pub use tools_paint::render_tool_popover;
+
+use crate::config::{Config, MouseTrigger};
+use crate::render::font::FontEngine;
+use crate::render::icons::{draw_icon, VectorIcon};
+use crate::render::{draw_toggle, fill_circle, fill_rounded_rect, stroke_rounded_rect, Rect};
+use crate::theme::{ColorRgba, Theme, ThemeId};
+use tiny_skia::Pixmap;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SettingsTab {
+    General,
+    Controls,
+    Contents,
+    Appearance,
+    Media,
+    Shelf,
+}
+
+impl SettingsTab {
+    pub const ALL: [SettingsTab; 6] = [
+        SettingsTab::General,
+        SettingsTab::Controls,
+        SettingsTab::Contents,
+        SettingsTab::Appearance,
+        SettingsTab::Media,
+        SettingsTab::Shelf,
+    ];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            SettingsTab::General => "General",
+            SettingsTab::Controls => "Controls",
+            SettingsTab::Contents => "Contents",
+            SettingsTab::Appearance => "Appearance",
+            SettingsTab::Media => "Media",
+            SettingsTab::Shelf => "Shelf",
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum UiAction {
+    Close,
+    TogglePin,
+    SelectSettingsTab(SettingsTab),
+    ToggleLaunchOnStartup,
+    ToggleTrayIcon,
+    ToggleSoundEffects,
+    ToggleTipsCard,
+    ToggleAlwaysShowDock,
+    ToggleFocusNoteOnOpen,
+    ToggleChordCtrl,
+    ToggleChordAlt,
+    ToggleChordShift,
+    ToggleChordWin,
+    SelectMouseTrigger(MouseTrigger),
+    ToggleMediaCore,
+    ToggleToolsSlice,
+    ToggleSystemSlice,
+    ToggleShelfSlice,
+    SelectTheme(ThemeId),
+    TimerPreset(u64),
+    TimerToggle,
+    TimerReset,
+    CalcKey(char),
+    CalcBackspace,
+    CalcClear,
+    CalcEquals,
+    ColorPickStart,
+    ColorCopyHex,
+    ColorCopyRgb,
+    ClipboardSelect(usize),
+    ClipboardPin(usize),
+    NotePinToDock,
+    ScreenshotCaptureRegion,
+    ShelfOpenFile(usize),
+    ShelfPinFile(usize),
+    ShelfRefresh,
+    DockToggleExpand,
+    DockActivateCard(u64),
+    DockRemoveCard(u64),
+    DockParkForeground,
+}
+
+pub type HitList = Vec<(Rect, UiAction)>;
+
+pub fn accent_fg(theme: &Theme) -> ColorRgba {
+    if theme.is_light {
+        ColorRgba::rgb(255, 255, 255)
+    } else {
+        ColorRgba::rgb(16, 18, 22)
+    }
+}
+
+fn draw_toggle_card(
+    pixmap: &mut Pixmap,
+    fonts: &mut FontEngine,
+    hits: &mut HitList,
+    cx: f32,
+    y: f32,
+    cw: f32,
+    rows: &[(&str, &str, bool, UiAction)],
+    theme: &Theme,
+) {
+    let card = Rect::new(cx, y, cw, rows.len() as f32 * 56.0);
+    fill_rounded_rect(pixmap, card, 10.0, theme.panel_bg);
+    stroke_rounded_rect(pixmap, card, 10.0, 1.0, theme.border_subtle);
+    for (i, (title, sub, checked, action)) in rows.iter().enumerate() {
+        let ry = card.y + i as f32 * 56.0;
+        fonts.draw_text(pixmap, title, cx + 16.0, ry + 24.0, 13.5, theme.text_primary, true);
+        fonts.draw_text(pixmap, sub, cx + 16.0, ry + 42.0, 11.0, theme.text_secondary, false);
+        let tog = Rect::new(cx + cw - 56.0, ry + 17.0, 40.0, 22.0);
+        draw_toggle(pixmap, tog, *checked, theme.accent, theme.card_bg);
+        hits.push((Rect::new(cx, ry, cw, 56.0), action.clone()));
+    }
+}
+
+pub fn render_settings(
+    pixmap: &mut Pixmap,
+    fonts: &mut FontEngine,
+    config: &Config,
+    active_tab: SettingsTab,
+    theme: &Theme,
+) -> HitList {
+    let mut hits = Vec::new();
+    let w = pixmap.width() as f32;
+    let h = pixmap.height() as f32;
+    pixmap.fill(tiny_skia::Color::TRANSPARENT);
+
+    let frame = Rect::new(0.0, 0.0, w, h);
+    fill_rounded_rect(pixmap, frame, 14.0, theme.window_canvas);
+    stroke_rounded_rect(pixmap, Rect::new(0.5, 0.5, w - 1.0, h - 1.0), 14.0, 1.0, theme.border_subtle);
+
+    draw_icon(pixmap, VectorIcon::SpokeLogo, 28.0, 26.0, 18.0, theme.text_primary);
+    fonts.draw_text(pixmap, "Settings", 46.0, 31.0, 14.0, theme.text_primary, true);
+    let close_r = Rect::new(w - 38.0, 12.0, 26.0, 26.0);
+    fonts.draw_text_centered(pixmap, "x", close_r.x + 13.0, close_r.y + 18.0, 14.0, theme.text_secondary, false);
+    hits.push((close_r, UiAction::Close));
+
+    let sidebar_w = 176.0;
+    for (i, tab) in SettingsTab::ALL.iter().enumerate() {
+        let y = 58.0 + i as f32 * 38.0;
+        let r = Rect::new(14.0, y, sidebar_w - 24.0, 32.0);
+        if *tab == active_tab {
+            fill_rounded_rect(pixmap, r, 8.0, theme.card_bg);
+        }
+        fonts.draw_text(
+            pixmap,
+            tab.label(),
+            r.x + 14.0,
+            r.y + 21.0,
+            13.0,
+            if *tab == active_tab { theme.text_primary } else { theme.text_secondary },
+            *tab == active_tab,
+        );
+        hits.push((r, UiAction::SelectSettingsTab(*tab)));
+    }
+
+    let cx = sidebar_w + 16.0;
+    let cw = w - cx - 24.0;
+    fonts.draw_text(pixmap, active_tab.label(), cx, 84.0, 22.0, theme.text_primary, true);
+
+    match active_tab {
+        SettingsTab::General => {
+            let rows = [
+                ("Launch on startup", "Start Spoke when Windows starts", config.launch_on_startup, UiAction::ToggleLaunchOnStartup),
+                ("Show tray icon", "Keep Spoke in the system tray for quick access to Settings", config.show_tray_icon, UiAction::ToggleTrayIcon),
+                ("Play sound effects", "A soft chime when a timer finishes", config.play_sound_effects, UiAction::ToggleSoundEffects),
+                ("Show tips card", "Open Settings on launch as a quick reminder", config.show_tips_card, UiAction::ToggleTipsCard),
+                ("Always show the dock", "Off keeps the right-edge rail collapsed to a slim lip", config.always_show_dock, UiAction::ToggleAlwaysShowDock),
+                ("Focus the note when it opens", "Start typing immediately when Quick note pops open", config.focus_note_on_open, UiAction::ToggleFocusNoteOnOpen),
+            ];
+            draw_toggle_card(pixmap, fonts, &mut hits, cx, 102.0, cw, &rows, theme);
+        }
+        SettingsTab::Controls => {
+            fonts.draw_text(pixmap, &format!("Hold chord: {}", config.chord.label()), cx, 118.0, 13.5, theme.text_primary, true);
+            let mods = [
+                ("Ctrl", config.chord.ctrl, UiAction::ToggleChordCtrl),
+                ("Alt", config.chord.alt, UiAction::ToggleChordAlt),
+                ("Shift", config.chord.shift, UiAction::ToggleChordShift),
+                ("Win", config.chord.win, UiAction::ToggleChordWin),
+            ];
+            for (i, (label, on, act)) in mods.into_iter().enumerate() {
+                let r = Rect::new(cx + i as f32 * 96.0, 134.0, 86.0, 34.0);
+                fill_rounded_rect(pixmap, r, 8.0, if on { theme.accent } else { theme.card_bg });
+                let text_col = if on { accent_fg(theme) } else { theme.text_primary };
+                fonts.draw_text_centered(pixmap, label, r.x + r.w * 0.5, r.y + 22.0, 13.0, text_col, true);
+                hits.push((r, act));
+            }
+
+            fonts.draw_text(pixmap, "Mouse thumb trigger", cx, 204.0, 13.5, theme.text_primary, true);
+            for (i, opt) in [MouseTrigger::ThumbBack, MouseTrigger::ThumbForward, MouseTrigger::None].into_iter().enumerate() {
+                let r = Rect::new(cx, 220.0 + i as f32 * 44.0, cw, 36.0);
+                let active = config.mouse_trigger == opt;
+                fill_rounded_rect(pixmap, r, 8.0, if active { theme.card_bg } else { theme.panel_bg });
+                stroke_rounded_rect(pixmap, r, 8.0, 1.0, if active { theme.accent } else { theme.border_subtle });
+                fonts.draw_text(pixmap, opt.label(), r.x + 14.0, r.y + 23.0, 13.0, theme.text_primary, active);
+                hits.push((r, UiAction::SelectMouseTrigger(opt)));
+            }
+            fonts.draw_text(pixmap, "While wheel is open: 1-9 picks slices, Space play/pause, Arrows skip/volume.", cx, 376.0, 11.5, theme.text_secondary, false);
+        }
+        SettingsTab::Contents => {
+            let rows = [
+                ("Media core in hub", "Show active playback controls and volume ring", config.show_media_core, UiAction::ToggleMediaCore),
+                ("Quick tools slice", "Timer, calculator, color picker, clipboard, notes, screenshot, caffeine", config.show_tools_slice, UiAction::ToggleToolsSlice),
+                ("System controls slice", "Lock, Power, Display, Sound, Bluetooth, Wi-Fi, System settings", config.show_system_slice, UiAction::ToggleSystemSlice),
+                ("Shelf slice", "Open the 7-day incoming file shelf from the wheel", config.show_shelf_slice, UiAction::ToggleShelfSlice),
+            ];
+            draw_toggle_card(pixmap, fonts, &mut hits, cx, 102.0, cw, &rows, theme);
+        }
+        SettingsTab::Appearance => {
+            fonts.draw_text(pixmap, "Built-in themes (8)", cx, 112.0, 13.0, theme.text_secondary, false);
+            let gap = 12.0;
+            let tile_w = (cw - gap) * 0.5;
+            let tile_h = 62.0;
+            for (i, tid) in ThemeId::ALL.iter().enumerate() {
+                let r = Rect::new(
+                    cx + (i % 2) as f32 * (tile_w + gap),
+                    128.0 + (i / 2) as f32 * (tile_h + gap),
+                    tile_w,
+                    tile_h,
+                );
+                let sample = tid.theme();
+                let selected = config.theme == *tid;
+                fill_rounded_rect(pixmap, r, 10.0, sample.panel_bg);
+                stroke_rounded_rect(
+                    pixmap,
+                    r,
+                    10.0,
+                    if selected { 2.0 } else { 1.0 },
+                    if selected { theme.accent } else { sample.border_subtle },
+                );
+                fill_circle(pixmap, r.x + 26.0, r.y + tile_h * 0.5, 12.0, sample.wheel_ring_bg);
+                fill_circle(pixmap, r.x + 26.0, r.y + tile_h * 0.5, 5.0, sample.accent);
+                fonts.draw_text(pixmap, tid.label(), r.x + 48.0, r.y + 36.0, 13.0, sample.text_primary, selected);
+                hits.push((r, UiAction::SelectTheme(*tid)));
+            }
+        }
+        SettingsTab::Media => {
+            let card = Rect::new(cx, 102.0, cw, 118.0);
+            fill_rounded_rect(pixmap, card, 10.0, theme.panel_bg);
+            stroke_rounded_rect(pixmap, card, 10.0, 1.0, theme.border_subtle);
+            fonts.draw_text(pixmap, "Windows SMTC Media Core", cx + 16.0, 130.0, 13.5, theme.text_primary, true);
+            fonts.draw_text(pixmap, "Automatically tracks Spotify, browsers, and native players.", cx + 16.0, 152.0, 11.5, theme.text_secondary, false);
+            fonts.draw_text(pixmap, "Scroll or drag the hub perimeter for volume; click top icon to mute.", cx + 16.0, 174.0, 11.5, theme.text_secondary, false);
+            fonts.draw_text(pixmap, "Space toggles play/pause; Left/Right skips tracks.", cx + 16.0, 196.0, 11.5, theme.text_secondary, false);
+        }
+        SettingsTab::Shelf => {
+            let card = Rect::new(cx, 102.0, cw, 118.0);
+            fill_rounded_rect(pixmap, card, 10.0, theme.panel_bg);
+            stroke_rounded_rect(pixmap, card, 10.0, 1.0, theme.border_subtle);
+            fonts.draw_text(pixmap, "7-Day Incoming File Shelf", cx + 16.0, 130.0, 13.5, theme.text_primary, true);
+            fonts.draw_text(pixmap, "Watches Downloads and Desktop for files modified in the last 7 days.", cx + 16.0, 152.0, 11.5, theme.text_secondary, false);
+            fonts.draw_text(pixmap, "Drop files onto Shelf or Side Dock to collect them; click to open.", cx + 16.0, 174.0, 11.5, theme.text_secondary, false);
+            fonts.draw_text(pixmap, "Thumbnails are released automatically when Shelf closes.", cx + 16.0, 196.0, 11.5, theme.text_secondary, false);
+        }
+    }
+
+    hits
+}

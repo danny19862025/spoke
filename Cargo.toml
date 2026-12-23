@@ -1,15 +1,14 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/gola-core",
-    "crates/gola-win",
+    "crates/spoke-core",
+    "crates/spoke-win",
 ]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
-authors = ["Gola Contributors"]
 
 [workspace.dependencies]
 serde = { version = "1.0.230", features = ["derive"] }

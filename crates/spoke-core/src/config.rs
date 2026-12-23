@@ -1,0 +1,193 @@
+use crate::theme::ThemeId;
+use serde::{Deserialize, Serialize};
+use std::fs;
+use std::path::{Path, PathBuf};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ModifierChord {
+    pub ctrl: bool,
+    pub alt: bool,
+    pub shift: bool,
+    pub win: bool,
+}
+
+impl Default for ModifierChord {
+    fn default() -> Self {
+        Self {
+            ctrl: true,
+            alt: true,
+            shift: false,
+            win: false,
+        }
+    }
+}
+
+impl ModifierChord {
+    pub fn is_valid(&self) -> bool {
+        self.ctrl || self.alt || self.shift || self.win
+    }
+
+    pub fn matches(&self, ctrl: bool, alt: bool, shift: bool, win: bool) -> bool {
+        self.is_valid()
+            && ctrl == self.ctrl
+            && alt == self.alt
+            && shift == self.shift
+            && win == self.win
+    }
+
+    pub fn is_held(&self, ctrl: bool, alt: bool, shift: bool, win: bool) -> bool {
+        if !self.is_valid() {
+            return false;
+        }
+        (!self.ctrl || ctrl) && (!self.alt || alt) && (!self.shift || shift) && (!self.win || win)
+    }
+
+    pub fn label(&self) -> String {
+        let mut parts = Vec::with_capacity(4);
+        if self.ctrl {
+            parts.push("Ctrl");
+        }
+        if self.alt {
+            parts.push("Alt");
+        }
+        if self.shift {
+            parts.push("Shift");
+        }
+        if self.win {
+            parts.push("Win");
+        }
+        if parts.is_empty() {
+            "None".to_string()
+        } else {
+            parts.join("+")
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "kebab-case")]
+pub enum MouseTrigger {
+    None,
+    #[default]
+    ThumbBack,
+    ThumbForward,
+}
+
+impl MouseTrigger {
+    pub fn label(self) -> &'static str {
+        match self {
+            MouseTrigger::None => "Disabled",
+            MouseTrigger::ThumbBack => "Mouse Thumb 1 (Back)",
+            MouseTrigger::ThumbForward => "Mouse Thumb 2 (Forward)",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Config {
+    pub launch_on_startup: bool,
+    pub show_tray_icon: bool,
+    pub play_sound_effects: bool,
+    pub show_tips_card: bool,
+    pub always_show_dock: bool,
+    pub focus_note_on_open: bool,
+    pub chord: ModifierChord,
+    pub mouse_trigger: MouseTrigger,
+    pub theme: ThemeId,
+    pub show_media_core: bool,
+    pub show_tools_slice: bool,
+    pub show_system_slice: bool,
+    pub show_shelf_slice: bool,
+    pub max_app_slices: usize,
+    pub shelf_days: u64,
+    pub pinned_shelf_paths: Vec<PathBuf>,
+    pub quick_note_text: String,
+}
+
+impl Default for Config {
+    fn default() -> Self {
+        Self {
+            launch_on_startup: false,
+            show_tray_icon: true,
+            play_sound_effects: true,
+            show_tips_card: true,
+            always_show_dock: false,
+            focus_note_on_open: true,
+            chord: ModifierChord::default(),
+            mouse_trigger: MouseTrigger::ThumbBack,
+            theme: ThemeId::ObsidianGlass,
+            show_media_core: true,
+            show_tools_slice: true,
+            show_system_slice: true,
+            show_shelf_slice: true,
+            max_app_slices: 6,
+            shelf_days: 7,
+            pinned_shelf_paths: Vec::new(),
+            quick_note_text: String::new(),
+        }
+    }
+}
+
+impl Config {
+    pub fn default_path() -> PathBuf {
+        dirs::config_dir()
+            .unwrap_or_else(|| PathBuf::from("."))
+            .join("spoke")
+            .join("config.json")
+    }
+
+    pub fn load_or_default(path: &Path) -> Self {
+        match fs::read_to_string(path) {
+            Ok(raw) => serde_json::from_str(&raw).unwrap_or_default(),
+            Err(_) => Self::default(),
+        }
+    }
+
+    pub fn save(&self, path: &Path) -> std::io::Result<()> {
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        let json = serde_json::to_string_pretty(self)
+            .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))?;
+        fs::write(path, json)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn chord_matching_works_for_any_modifier_combination() {
+        let default_chord = ModifierChord::default();
+        assert_eq!(default_chord.label(), "Ctrl+Alt");
+        assert!(default_chord.matches(true, true, false, false));
+        assert!(!default_chord.matches(true, false, false, false));
+        assert!(!default_chord.matches(true, true, true, false));
+
+        let custom = ModifierChord {
+            ctrl: false,
+            alt: true,
+            shift: true,
+            win: true,
+        };
+        assert_eq!(custom.label(), "Alt+Shift+Win");
+        assert!(custom.matches(false, true, true, true));
+        assert!(custom.is_held(true, true, true, true));
+    }
+
+    #[test]
+    fn config_round_trips_through_json() {
+        let cfg = Config {
+            theme: ThemeId::LinearCarbon,
+            always_show_dock: true,
+            quick_note_text: "Ship v1".to_string(),
+            ..Config::default()
+        };
+        let json = serde_json::to_string(&cfg).expect("serialize");
+        let parsed: Config = serde_json::from_str(&json).expect("deserialize");
+        assert_eq!(parsed.theme, ThemeId::LinearCarbon);
+        assert!(parsed.always_show_dock);
+        assert_eq!(parsed.quick_note_text, "Ship v1");
+    }
+}
