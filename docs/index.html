@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spoke — Radial window launcher for Windows and Linux</title>
+  <meta name="description" content="A small, fast radial launcher written in Rust for the windows you already have open. Hold a shortcut, glide to a slice, let go, and control media from the hub.">
+  <meta name="theme-color" content="#090A0D">
+  <link rel="icon" type="image/svg+xml" href="assets/spoke.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600&family=Archivo:wdth,wght@100..125,300..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <nav class="nav capsule" aria-label="Primary">
+    <a href="#top" class="brand">
+      <svg class="brand-mark" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="44" stroke-linecap="round" aria-hidden="true">
+        <path d="M128 105V42M172 182l55 32M84 182l-55 32"/>
+      </svg>
+      <span>Spoke</span>
+    </a>
+
+    <div class="nav-links">
+      <a href="#architecture">Architecture</a>
+      <a href="#workspace">Workspace</a>
+      <a href="#themes">Themes</a>
+      <a href="#install">Install</a>
+    </div>
+
+    <div class="nav-right">
+      <a href="#install" class="btn btn-primary btn-nav">
+        Download
+        <svg class="ico-sm arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3.5 8h9M8.75 4.25 12.5 8l-3.75 3.75"/>
+        </svg>
+      </a>
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="mobileNav">
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="mobile-nav" id="mobileNav" hidden>
+    <a href="#architecture">Architecture</a>
+    <a href="#workspace">Workspace</a>
+    <a href="#themes">Themes</a>
+    <a href="#install">Install</a>
+    <a href="https://github.com/danny19862025/spoke" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+
+  <main id="main">
+    <header class="hero" id="hero">
+      <div class="hero-wrap">
+        <div class="hero-copy">
+          <p class="hero-meta reveal">
+            <span class="meta-dot" aria-hidden="true"></span>
+            <span>v0.1.0 · Rust · Windows 10/11 &amp; Wayland</span>
+          </p>
+
+          <h1 class="hero-title reveal" style="--d:.06s">
+            Your open windows,<br>
+            <span class="title-soft">under the pointer.</span>
+          </h1>
+
+          <p class="lede reveal" style="--d:.12s">
+            Hold a shortcut and a wheel opens beneath your cursor. Move to a slice, let go, and you are in that window — with album art and playback controls in the center hub.
+          </p>
+
+          <div class="cta-row reveal" style="--d:.18s">
+            <a href="https://github.com/danny19862025/spoke/releases/latest/download/SpokeSetup.exe" class="btn btn-primary btn-lg">
+              Download for Windows
+              <svg class="ico-sm arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 2.5v8.25M4.75 7.5 8 10.75 11.25 7.5M2.75 13.25h10.5"/>
+              </svg>
+            </a>
+            <a href="#install" class="btn btn-ghost btn-lg">
+              Linux &amp; NixOS
+            </a>
+            <a href="https://github.com/danny19862025/spoke" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-lg">
+              Source on GitHub
+            </a>
+          </div>
+
+          <div class="chips reveal" style="--d:.24s" id="heroChips" role="tablist" aria-label="Interactive hero focus">
+            <button type="button" class="chip active" role="tab" aria-selected="true" data-mode="wheel">
+              <span class="chip-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.8"/><path d="M12 4v5.2M18.9 16l-4.5-2.6M5.1 16l4.5-2.6"/></svg>
+              </span>
+              <span class="chip-text">
+                <strong>Window wheel</strong>
+                <small>Hold, glide, release</small>
+              </span>
+              <span class="chip-bar" aria-hidden="true"></span>
+            </button>
+
+            <button type="button" class="chip" role="tab" aria-selected="false" data-mode="media">
+              <span class="chip-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><polygon points="10.2,8.8 15.8,12 10.2,15.2"/></svg>
+              </span>
+              <span class="chip-text">
+                <strong>Media hub</strong>
+                <small>Scroll volume, scrub ring</small>
+              </span>
+              <span class="chip-bar" aria-hidden="true"></span>
+            </button>
+
+            <button type="button" class="chip" role="tab" aria-selected="false" data-mode="dock">
+              <span class="chip-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M14.5 4v16"/></svg>
+              </span>
+              <span class="chip-text">
+                <strong>Side dock</strong>
+                <small>Park windows &amp; notes</small>
+              </span>
+              <span class="chip-bar" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-scene reveal" style="--d:.14s" id="heroScene">
+          <div class="scene3d">
+            <div class="world" id="heroWorld">
+              <div class="floor" aria-hidden="true"></div>
+
+              <div class="plate plate-top-left" aria-hidden="true">
+                <i class="tick tl">+</i><i class="tick br">+</i>
+                <span class="plate-k">Trigger</span>
+                <div class="kbd-row"><kbd>Ctrl</kbd><span>+</span><kbd>Alt</kbd></div>
+                <span class="plate-sub">or mouse back button</span>
+              </div>
+
+              <div class="plate plate-bottom-left" aria-hidden="true">
+                <i class="tick tl">+</i><i class="tick tr">+</i><i class="tick bl">+</i><i class="tick br">+</i>
+                <span class="plate-k">Active surface</span>
+                <span class="plate-v" id="heroReadout">Edge · 3 windows</span>
+                <span class="plate-sub" id="heroReadoutSub">Release to focus Edge 2</span>
+              </div>
+
+              <div class="plate plate-right" id="heroDockCard" aria-label="Side dock preview">
+                <i class="tick tl">+</i><i class="tick tr">+</i><i class="tick bl">+</i><i class="tick br">+</i>
+                <div class="dock-head">
+                  <span>Dock</span>
+                  <span class="dock-btn">+ Park</span>
+                </div>
+                <div class="dock-list">
+                  <div class="dock-item"><strong>Explorer</strong><span>Holiday photos</span></div>
+                  <div class="dock-item"><strong>Notepad</strong><span>Shopping list.txt</span></div>
+                  <div class="dock-item"><strong>Screenshot</strong><span>10-24-05.png</span></div>
+                  <div class="dock-item"><strong>Quick note</strong><span>Call the bank before 4</span></div>
+                </div>
+              </div>
+
+              <div class="pedestal" aria-hidden="true">
+                <div class="ped-face ped-top"></div>
+                <div class="ped-face ped-front"></div>
+                <div class="ped-face ped-side"></div>
+              </div>
+
+              <div class="wheel-mount" id="heroWheelMount">
+                <div class="subnode-fan" id="heroSubnodes" aria-label="Window instances">
+                  <button type="button" class="subnode" data-win="Edge 1">Edge 1</button>
+                  <button type="button" class="subnode active" data-win="Edge 2">Edge 2</button>
+                  <button type="button" class="subnode" data-win="Edge 3">Edge 3</button>
+                </div>
+
+                <div class="wheel-shell" id="heroWheel" aria-label="Interactive Spoke radial wheel preview">
+                  <svg class="wheel-svg" viewBox="0 0 320 320" role="img" aria-label="Six-slice Spoke wheel">
+                    <circle cx="160" cy="160" r="154" class="w-ring-bg"/>
+                    <g id="heroSlices"></g>
+                    <circle cx="160" cy="160" r="154" class="w-rim"/>
+                    <circle cx="160" cy="160" r="72" class="w-hub-ring"/>
+                    <circle cx="160" cy="160" r="72" class="w-volume-arc" id="heroVolArc" stroke-dasharray="452.4" stroke-dashoffset="130"/>
+                  </svg>
+
+                  <div class="wheel-hub" id="heroHub">
+                    <span class="hub-vol" id="heroVolLabel">72%</span>
+                    <strong class="hub-track" id="heroTrack">Night Drive</strong>
+                    <span class="hub-artist">Demo Artist</span>
+                    <div class="hub-controls">
+                      <button type="button" class="hub-btn" id="heroPrev" aria-label="Previous track">
+                        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3.5 3.5h1.5v9H3.5zM12.5 3.8v8.4L6.2 8z"/></svg>
+                      </button>
+                      <button type="button" class="hub-btn hub-play" id="heroPlay" aria-label="Play or pause" aria-pressed="true">
+                        <svg class="ico-pause" viewBox="0 0 16 16" fill="currentColor"><rect x="4" y="3" width="2.8" height="10" rx=".8"/><rect x="9.2" y="3" width="2.8" height="10" rx=".8"/></svg>
+                        <svg class="ico-play" viewBox="0 0 16 16" fill="currentColor"><path d="M4.8 3.2 12.6 8l-7.8 4.8z"/></svg>
+                      </button>
+                      <button type="button" class="hub-btn" id="heroNext" aria-label="Next track">
+                        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M11 3.5h1.5v9H11zM3.5 3.8v8.4L9.8 8z"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="scene-hint">Hover slices, click play, or scroll on the wheel to adjust volume.</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="spec-strip" aria-label="Technical summary">
+      <div class="wrap spec-grid">
+        <div class="spec-cell">
+          <span class="spec-label">Core</span>
+          <strong>Rust + tiny-skia</strong>
+        </div>
+        <div class="spec-cell">
+          <span class="spec-label">Windows</span>
+          <strong>Win10 &amp; Win11 x64</strong>
+        </div>
+        <div class="spec-cell">
+          <span class="spec-label">Linux</span>
+          <strong>Wayland · Hyprland · Sway</strong>
+        </div>
+        <div class="spec-cell">
+          <span class="spec-label">License</span>
+          <strong>MIT · Free &amp; Open Source</strong>
+        </div>
+      </div>
+    </div>
+
+    <section class="stack-band" id="architecture" aria-label="Five layers of Spoke">
+      <div class="sf" id="stackRoot" data-theme="dark">
+        <div class="sf-panel">
+          <div class="sf-slot" id="stackSlot"></div>
+          <div class="sf-list" id="stackList">
+            <span class="sf-rail" aria-hidden="true"></span>
+            <span class="sf-fill" id="stackFill" aria-hidden="true"></span>
+            <span class="sf-cap" aria-hidden="true"></span>
+            <ol id="stackSteps"></ol>
+          </div>
+        </div>
+
+        <div class="sf-stage-wrap">
+          <div class="sf-stage" id="stackStage">
+            <svg class="sf-grain" aria-hidden="true">
+              <filter id="sfGrain" x="0" y="0" width="100%" height="100%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>
+                <feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.65 0"/>
+              </filter>
+              <rect width="100%" height="100%" filter="url(#sfGrain)"/>
+            </svg>
+            <div class="sf-glow" aria-hidden="true"></div>
+
+            <button type="button" class="sf-mode mono-narrow" id="stackMode" aria-label="Switch architecture stage to light mode" aria-pressed="false">
+              <svg width="20" height="20" viewBox="0 0 22 22" aria-hidden="true">
+                <path class="pa" d="M11 3 L19 7 L11 11 L3 7 Z"/>
+                <path class="pb" d="M11 11 L19 15 L11 19 L3 15 Z"/>
+              </svg>
+              <span class="sf-mode-word" id="stackModeWord">Dark</span>
+            </button>
+
+            <canvas id="stackCanvas" role="img" aria-label="Interactive exploded 3D diagram of Spoke's 5 layers: Trigger, Window Wheel, Media Hub, Quick Tools, and Side Dock"></canvas>
+          </div>
+        </div>
+
+        <div class="sf-bars">
+          <div class="sf-bars-row"><ol id="stackBars"></ol></div>
+          <div class="sf-now" id="stackNow" aria-hidden="true">
+            <span class="n mono-narrow"></span>
+            <span class="t"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="workspace">
+      <div class="wrap">
+        <div class="ws-head reveal">
+          <div class="section-head ws-title-block">
+            <p class="eyebrow">Workspace views</p>
+            <h2 class="h2" data-reveal-words>Built for the apps already open.</h2>
+            <p class="lede">Spoke renders straight to a native layered surface with <code>spoke-core</code> shared across Windows and Wayland. No browser runtime, no taskbar scanning.</p>
+          </div>
+
+          <div class="ws-controls" aria-label="Workspace slide controls">
+            <span class="ws-counter mono-narrow" id="wsCounter" aria-live="polite">01 / 04</span>
+            <div class="ws-arrows">
+              <button type="button" class="ws-arrow" id="wsPrev" aria-label="Previous workspace view">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 3.5 5.5 8 10 12.5"/>
+                </svg>
+              </button>
+              <button type="button" class="ws-arrow" id="wsNext" aria-label="Next workspace view">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 3.5 10.5 8 6 12.5"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ws-tabs reveal" style="--d:.08s" id="wsTabs" role="tablist" aria-label="Workspace feature slides">
+          <span class="ws-tab-indicator" id="wsIndicator" aria-hidden="true"></span>
+          <button type="button" class="ws-tab active" role="tab" aria-selected="true" aria-controls="wsSlide0" data-slide="0">
+            <span class="mono-narrow">01</span>
+            <span>Wheel + Dock</span>
+          </button>
+          <button type="button" class="ws-tab" role="tab" aria-selected="false" aria-controls="wsSlide1" data-slide="1">
+            <span class="mono-narrow">02</span>
+            <span>Quick Tools</span>
+          </button>
+          <button type="button" class="ws-tab" role="tab" aria-selected="false" aria-controls="wsSlide2" data-slide="2">
+            <span class="mono-narrow">03</span>
+            <span>Wayland Native</span>
+          </button>
+          <button type="button" class="ws-tab" role="tab" aria-selected="false" aria-controls="wsSlide3" data-slide="3">
+            <span class="mono-narrow">04</span>
+            <span>Controls</span>
+          </button>
+        </div>
+
+        <div class="ws-viewport reveal reveal-wipe" style="--d:.14s" id="wsViewport" aria-roledescription="carousel" aria-label="Spoke workspace features">
+          <div class="ws-track" id="wsTrack">
+            <article class="card ws-slide active" id="wsSlide0" role="tabpanel" aria-label="01 Wheel and Dock">
+              <div class="card-copy ws-slide-copy">
+                <span class="card-index mono-narrow">01 · Wheel + Dock</span>
+                <h3>Every open app is a slice.</h3>
+                <p>Apps with multiple open windows fan out into outer subnodes so you pick the exact document or open a new window in one motion. Click the quiet right-edge lip to park windows, quick notes, and screenshots.</p>
+                <ul class="detail-list">
+                  <li>Hold <code>Ctrl + Alt</code> or mouse back button on Windows</li>
+                  <li>Bind <code>spoke wheel</code> in Hyprland or Sway</li>
+                  <li>Scroll wheel to change volume, drag ring to seek</li>
+                </ul>
+              </div>
+              <figure class="shot-frame ws-slide-media">
+                <img src="assets/wheel.png" alt="Spoke radial wheel with Edge fanning out into three window subnodes, Night Drive playing in the hub, and the Side Dock open on the right" width="1280" height="800" loading="eager" decoding="async">
+              </figure>
+            </article>
+
+            <article class="card ws-slide" id="wsSlide1" role="tabpanel" aria-label="02 Quick Tools">
+              <div class="card-copy ws-slide-copy">
+                <span class="card-index mono-narrow">02 · Quick Tools</span>
+                <h3>Six floating panels and Caffeine.</h3>
+                <p>Timer, calculator, screen color picker, clipboard history, quick note, screenshot capture, and a Caffeine toggle to keep the screen awake. Every panel drags cleanly and stays out of your way.</p>
+                <ul class="detail-list">
+                  <li>Built-in timer, calculator, and HEX/RGB screen color picker</li>
+                  <li>Searchable clipboard history with one-click copy</li>
+                  <li>Pin quick notes or desktop screenshots straight to the Side Dock</li>
+                </ul>
+              </div>
+              <figure class="shot-frame ws-slide-media">
+                <img src="assets/tools.png" alt="Spoke Quick Tools panels showing Timer, Calculator, Color picker, Clipboard history, Quick note, and Screenshot" width="1200" height="900" loading="eager" decoding="async">
+              </figure>
+            </article>
+
+            <article class="card ws-slide" id="wsSlide2" role="tabpanel" aria-label="03 Wayland Native">
+              <div class="card-copy ws-slide-copy">
+                <span class="card-index mono-narrow">03 · Wayland Native</span>
+                <h3>First-class on Hyprland and Sway.</h3>
+                <p>A dedicated <code>spoke-linux</code> crate speaks <code>wlr-layer-shell</code> directly with static x86_64 musl binaries and a Nix flake. Media controls, notifications, and Caffeine integrate via systemd.</p>
+                <ul class="detail-list">
+                  <li>Zero external runtime library dependencies on x86_64 Linux</li>
+                  <li>Native Hyprland and Sway window listing and focus switching</li>
+                  <li>Try immediately with <code>nix run github:danny19862025/spoke</code></li>
+                </ul>
+              </div>
+              <figure class="shot-frame ws-slide-media">
+                <img src="assets/hyprland.png" alt="Spoke radial wheel open on Hyprland beside a terminal and calculator window" width="1280" height="800" loading="eager" decoding="async">
+              </figure>
+            </article>
+
+            <article class="card ws-slide" id="wsSlide3" role="tabpanel" aria-label="04 Controls">
+              <div class="card-copy ws-slide-copy" id="shortcuts">
+                <span class="card-index mono-narrow">04 · Controls</span>
+                <h3>Keyboard speed while the wheel is open.</h3>
+                <p>Keep your hand on the mouse or drive the wheel entirely from the keyboard. Every key maps directly to a slice or playback action.</p>
+                <div class="key-table" role="table" aria-label="Wheel keyboard controls">
+                  <div class="key-row" role="row"><span role="cell"><kbd>1</kbd>–<kbd>9</kbd></span><span role="cell">Choose that slice</span></div>
+                  <div class="key-row" role="row"><span role="cell"><kbd>Space</kbd></span><span role="cell">Play or pause media</span></div>
+                  <div class="key-row" role="row"><span role="cell"><kbd>←</kbd> <kbd>→</kbd></span><span role="cell">Previous or next track</span></div>
+                  <div class="key-row" role="row"><span role="cell"><kbd>↑</kbd> <kbd>↓</kbd></span><span role="cell">Adjust system volume</span></div>
+                  <div class="key-row" role="row"><span role="cell"><kbd>Esc</kbd></span><span role="cell">Close the wheel</span></div>
+                </div>
+              </div>
+
+              <div class="code-stack ws-slide-media">
+                <div class="code-tabs" role="tablist" aria-label="Wayland shortcut configs">
+                  <button type="button" class="code-tab active" role="tab" aria-selected="true" data-cfg="hypr">hyprland.conf</button>
+                  <button type="button" class="code-tab" role="tab" aria-selected="false" data-cfg="lua">hyprland.lua</button>
+                  <button type="button" class="code-tab" role="tab" aria-selected="false" data-cfg="sway">sway/config</button>
+                </div>
+                <div class="code-panel">
+                  <button type="button" class="copy-btn" data-copy-target="shortcutCode">Copy</button>
+                  <pre class="code-block" id="shortcutCode"><code>exec-once = spoke
+bind = SUPER, TAB, exec, spoke wheel
+
+# Optional mouse back button (click slice to pick)
+bind = , mouse:275, exec, spoke wheel</code></pre>
+                </div>
+                <p class="code-note"><code>spoke wheel</code> starts Spoke if it is not yet running. Keeping <code>exec-once = spoke</code> ensures clipboard history records from login.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="themes">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="eyebrow">Appearance lab</p>
+          <h2 class="h2" data-reveal-words>Eight themes. Solid text at any opacity.</h2>
+          <p class="lede">Every palette in <code>crates/spoke-core/src/theme.rs</code> is tested for WCAG AA contrast. Transparency fades only the surface backgrounds — icons, labels, and highlights stay crisp.</p>
+        </div>
+
+        <div class="lab">
+          <div class="surface lab-stage reveal reveal-wipe">
+            <div class="lab-backdrop" id="labBackdrop">
+              <div class="lab-desktop-grid" aria-hidden="true"></div>
+              <div class="lab-wheel" id="labWheel" aria-label="Live theme preview of Spoke wheel">
+                <svg viewBox="0 0 280 280" class="lab-wheel-svg" id="labWheelSvg" role="img" aria-label="Themed radial wheel preview"></svg>
+                <div class="lab-hub" id="labHub">
+                  <strong id="labThemeTitle">Obsidian Glass</strong>
+                  <span id="labTrackMeta">Night Drive · 01:42</span>
+                  <div class="lab-progress"><i id="labProgressFill"></i></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lab-tokens reveal reveal-stagger" aria-label="Active theme tokens">
+              <div class="tok"><span class="tok-k">Ring</span><code id="tokRing">#222E42</code></div>
+              <div class="tok"><span class="tok-k">Accent</span><code id="tokAccent">#8AB4F8</code></div>
+              <div class="tok"><span class="tok-k">Canvas</span><code id="tokCanvas">#181A1F</code></div>
+              <div class="tok"><span class="tok-k">Polarity</span><code id="tokPolarity">Dark</code></div>
+            </div>
+          </div>
+
+          <div class="surface lab-controls reveal" style="--d:.1s">
+            <div class="lab-controls-head">
+              <span class="mono-narrow">Built-in themes (8)</span>
+              <span class="mono-narrow" id="labAlphaSummary">0% transparency</span>
+            </div>
+
+            <div class="theme-grid reveal reveal-stagger" id="themeGrid" role="radiogroup" aria-label="Select Spoke theme"></div>
+
+            <div class="slider-block">
+              <label for="transparencyRange">
+                <span>Background transparency</span>
+                <output id="transparencyOut" class="mono-narrow">0%</output>
+              </label>
+              <input type="range" id="transparencyRange" min="0" max="70" step="5" value="0">
+              <p class="slider-note">Matches <code>Theme::with_transparency(percent)</code> — background alpha scales down while primary text and active accents stay at 100%.</p>
+            </div>
+
+            <figure class="shot-mini reveal reveal-wipe" style="--d:.12s">
+              <img src="assets/themes.png" alt="All eight built-in Spoke wheel themes side by side" width="1280" height="640" loading="lazy" decoding="async">
+              <figcaption>Captured directly from Spoke's native renderer across all eight palettes.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="terminus" id="install">
+      <div class="wrap">
+        <div class="term reveal" id="terminusCard">
+          <div class="term-glow" aria-hidden="true"></div>
+
+          <div class="term-top">
+            <div class="term-copy reveal">
+              <p class="eyebrow">Install</p>
+              <h2 class="h2" data-reveal-words>Install in under a minute.</h2>
+              <p class="lede">User-level install on Windows with no administrator prompt. Zero-dependency static binary or Nix flake on Wayland.</p>
+
+              <div class="install-tabs" role="tablist" aria-label="Platform install instructions">
+                <button type="button" class="install-tab active" role="tab" aria-selected="true" data-os="windows">Windows 10/11</button>
+                <button type="button" class="install-tab" role="tab" aria-selected="false" data-os="linux">Linux x86_64</button>
+                <button type="button" class="install-tab" role="tab" aria-selected="false" data-os="nixos">NixOS</button>
+                <button type="button" class="install-tab" role="tab" aria-selected="false" data-os="source">Build from source</button>
+              </div>
+            </div>
+
+            <div class="term-downloads reveal reveal-stagger" style="--d:.08s">
+              <a href="https://github.com/danny19862025/spoke/releases/latest/download/SpokeSetup.exe" class="dl-row">
+                <div>
+                  <strong>SpokeSetup.exe</strong>
+                  <span>Windows 10 / 11 · 64-bit user installer</span>
+                </div>
+                <span class="dl-action">Download</span>
+              </a>
+              <a href="https://github.com/danny19862025/spoke/releases/latest/download/spoke-linux-x86_64.tar.gz" class="dl-row">
+                <div>
+                  <strong>spoke-linux-x86_64.tar.gz</strong>
+                  <span>Static musl binary · <em class="dl-highlight">Hyprland &amp; Sway only</em></span>
+                </div>
+                <span class="dl-action">Download</span>
+              </a>
+              <a href="https://github.com/danny19862025/spoke/releases/latest" target="_blank" rel="noopener noreferrer" class="dl-row dl-row-quiet">
+                <div>
+                  <strong>All releases &amp; checksums</strong>
+                  <span>github.com/danny19862025/spoke</span>
+                </div>
+                <span class="dl-action">GitHub →</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="install-body reveal" style="--d:.12s" id="installBody">
+            <div class="install-pane" data-pane="windows">
+              <ol class="step-list">
+                <li>Download <code>SpokeSetup.exe</code> and open it. Because the installer is unsigned, Windows SmartScreen may ask — pick <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+                <li>Leave <strong>Start Spoke</strong> ticked at the end of setup. No administrator rights are required.</li>
+                <li>Hold <code>Ctrl + Alt</code> (or your mouse back button) to open the wheel. Turn on auto-start in <strong>Settings → General → Launch on startup</strong>.</li>
+              </ol>
+              <p class="pane-meta">Settings stored in <code>%APPDATA%\spoke</code>. Updating keeps your configuration intact.</p>
+            </div>
+
+            <div class="install-pane" data-pane="linux" hidden>
+              <div class="install-notice" role="note">
+                <svg class="notice-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="10" cy="10" r="8"/>
+                  <path d="M10 9.2v4.3M10 6.5h.01"/>
+                </svg>
+                <p><strong>Install on Hyprland and Sway only.</strong> Linux requires a Wayland compositor with <code>wlr-layer-shell</code> — GNOME and X11 are not supported.</p>
+              </div>
+              <div class="code-panel">
+                <button type="button" class="copy-btn" data-copy-target="linuxInstallCode">Copy</button>
+                <pre class="code-block" id="linuxInstallCode"><code>curl -LO https://github.com/danny19862025/spoke/releases/latest/download/spoke-linux-x86_64.tar.gz
+tar xf spoke-linux-x86_64.tar.gz
+./spoke-linux-x86_64/install.sh
+
+# Optional helper tools (Arch example)
+sudo pacman -S --needed wl-clipboard grim slurp wireplumber curl</code></pre>
+              </div>
+              <p class="pane-meta">Settings live in <code>~/.config/spoke</code>. After installing, bind <code>spoke wheel</code> in your Hyprland or Sway config.</p>
+            </div>
+
+            <div class="install-pane" data-pane="nixos" hidden>
+              <div class="install-notice" role="note">
+                <svg class="notice-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="10" cy="10" r="8"/>
+                  <path d="M10 9.2v4.3M10 6.5h.01"/>
+                </svg>
+                <p><strong>Install on Hyprland and Sway only.</strong> Requires Wayland with <code>wlr-layer-shell</code> — GNOME and X11 are not supported.</p>
+              </div>
+              <div class="code-panel">
+                <button type="button" class="copy-btn" data-copy-target="nixInstallCode">Copy</button>
+                <pre class="code-block" id="nixInstallCode"><code># Try without installing
+nix run github:danny19862025/spoke
+
+# Or add to flake.nix inputs
+spoke = {
+  url = "github:danny19862025/spoke";
+  inputs.nixpkgs.follows = "nixpkgs";
+};
+# environment.systemPackages = [ spoke.packages.x86_64-linux.default ];</code></pre>
+              </div>
+              <p class="pane-meta">The Nix package bundles <code>wl-clipboard</code>, <code>grim</code>, <code>slurp</code>, <code>wireplumber</code>, and <code>curl</code> automatically.</p>
+            </div>
+
+            <div class="install-pane" data-pane="source" hidden>
+              <div class="code-panel">
+                <button type="button" class="copy-btn" data-copy-target="sourceInstallCode">Copy</button>
+                <pre class="code-block" id="sourceInstallCode"><code>git clone https://github.com/danny19862025/spoke.git
+cd spoke
+cargo test --workspace
+cargo build --release</code></pre>
+              </div>
+              <p class="pane-meta">Workspace crates: <code>crates/spoke-core</code> (rendering, themes, tools, wheel), <code>crates/spoke-win</code> (Windows), <code>crates/spoke-linux</code> (Wayland).</p>
+            </div>
+          </div>
+
+          <div class="term-faq reveal" id="faq">
+            <h3 class="faq-heading">Questions &amp; troubleshooting</h3>
+            <div class="faq-list reveal reveal-stagger">
+              <div class="q">
+                <button type="button" aria-expanded="false">
+                  <span>Why does Windows say "Windows protected your PC"?</span>
+                  <span class="plus" aria-hidden="true"></span>
+                </button>
+                <div class="a"><div><p>The open-source installer is not code-signed yet. Choose <strong>More info</strong> and then <strong>Run anyway</strong>, or inspect and build the source directly with <code>cargo build --release</code>.</p></div></div>
+              </div>
+              <div class="q">
+                <button type="button" aria-expanded="false">
+                  <span>The wheel does not open on Windows or Linux.</span>
+                  <span class="plus" aria-hidden="true"></span>
+                </button>
+                <div class="a"><div><p>On Windows, verify the Spoke icon is in the system tray (including hidden icons) and check <strong>Settings → Controls</strong> if another app owns <code>Ctrl + Alt</code>. On Linux, run <code>spoke wheel</code> in a terminal to see the exact diagnostic output.</p></div></div>
+              </div>
+              <div class="q">
+                <button type="button" aria-expanded="false">
+                  <span>Does Spoke work on GNOME or X11?</span>
+                  <span class="plus" aria-hidden="true"></span>
+                </button>
+                <div class="a"><div><p>No. On Linux, Spoke relies on the Wayland <code>wlr-layer-shell</code> protocol supported by compositors like Hyprland and Sway. GNOME does not implement it, and X11 is not supported.</p></div></div>
+              </div>
+              <div class="q">
+                <button type="button" aria-expanded="false">
+                  <span>Where are my settings and themes saved?</span>
+                  <span class="plus" aria-hidden="true"></span>
+                </button>
+                <div class="a"><div><p>Configuration is stored locally in <code>%APPDATA%\spoke</code> on Windows and <code>~/.config/spoke</code> on Linux. Running a newer installer keeps your existing settings.</p></div></div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="term-footer">
+            <div class="footer-brand">
+              <svg class="brand-mark" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="44" stroke-linecap="round" aria-hidden="true">
+                <path d="M128 105V42M172 182l55 32M84 182l-55 32"/>
+              </svg>
+              <span>Spoke · MIT License</span>
+            </div>
+
+            <div class="footer-links">
+              <a href="https://github.com/danny19862025/spoke" target="_blank" rel="noopener noreferrer">Repository</a>
+              <a href="https://github.com/danny19862025/spoke/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+              <a href="https://github.com/danny19862025/spoke/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+            </div>
+
+            <a href="#top" class="to-top" aria-label="Back to top">
+              <span class="to-top-dot" aria-hidden="true">↑</span>
+              <span>Top</span>
+            </a>
+          </footer>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="stack.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
