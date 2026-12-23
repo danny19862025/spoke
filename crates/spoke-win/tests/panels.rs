@@ -24,11 +24,9 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 
 const TRAY_MESSAGE: u32 = WM_APP + 50;
-const CMD_SHELF: usize = 1002;
 const CMD_SETTINGS: usize = 1004;
 const CMD_QUIT: usize = 1005;
 const CONTROLLER: (i32, i32) = (1, 1);
-const SHELF: (i32, i32) = (440, 520);
 const SETTINGS: (i32, i32) = (680, 480);
 const WHEEL: (i32, i32) = (560, 560);
 const TAB_IN_SETTINGS: (i32, i32) = (60, 112);
@@ -202,18 +200,16 @@ impl Spoke {
 
 #[test]
 #[ignore = "shows windows on screen"]
-fn focused_panels_can_be_closed_repeatedly() {
+fn a_focused_panel_can_be_closed_repeatedly() {
     let mut spoke = Spoke::start();
     for round in 0..10 {
-        for (name, size, command) in [("settings", SETTINGS, CMD_SETTINGS), ("shelf", SHELF, CMD_SHELF)] {
-            if !spoke.is_visible(size) {
-                spoke.post(CONTROLLER, WM_COMMAND, command, 0);
-                spoke.wait_for(name, |s| s.is_visible(size));
-            }
-            spoke.focus(size);
-            spoke.click_close(size);
-            spoke.wait_for(&format!("{name} to close in round {round}"), |s| !s.is_visible(size));
+        if !spoke.is_visible(SETTINGS) {
+            spoke.post(CONTROLLER, WM_COMMAND, CMD_SETTINGS, 0);
+            spoke.wait_for("settings", |s| s.is_visible(SETTINGS));
         }
+        spoke.focus(SETTINGS);
+        spoke.click_close(SETTINGS);
+        spoke.wait_for(&format!("settings to close in round {round}"), |s| !s.is_visible(SETTINGS));
     }
     spoke.quit();
 }
@@ -234,7 +230,7 @@ fn messages_arriving_while_the_tray_menu_is_open_are_safe() {
 #[ignore = "shows windows on screen"]
 fn a_busy_window_does_not_hold_up_the_mouse() {
     let mut spoke = Spoke::start();
-    spoke.wait_for("startup", |s| s.is_visible(SETTINGS) || s.window(SHELF).is_some());
+    spoke.wait_for("startup", |s| s.window(SETTINGS).is_some());
     sleep(Duration::from_millis(500));
 
     let mi = MOUSEINPUT { dwFlags: MOUSEEVENTF_MOVE, ..Default::default() };

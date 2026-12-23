@@ -196,7 +196,7 @@ pub fn render_tool_popover(
         }
         QuickToolId::Screenshot => {
             fonts.draw_text(pixmap, "Capture desktop snapshot to PNG", 16.0, 68.0, 12.5, theme.text_primary, false);
-            fonts.draw_text(pixmap, "Saves to Shelf & pins to Side Dock.", 16.0, 88.0, 11.5, theme.text_secondary, false);
+            fonts.draw_text(pixmap, "Saves to Pictures and pins to the side dock.", 16.0, 88.0, 11.5, theme.text_secondary, false);
             let cap_r = Rect::new(16.0, 114.0, w - 32.0, 36.0);
             fill_rounded_rect(pixmap, cap_r, 8.0, theme.accent);
             fonts.draw_text_centered(pixmap, "Capture Screen Now", cap_r.x + cap_r.w * 0.5, cap_r.y + 23.0, 13.0, accent_fg(theme), true);

@@ -152,9 +152,6 @@ pub fn render_wheel(
                 };
                 draw_icon(pixmap, VectorIcon::Wrench, ix, iy, 22.0, icon_col);
             }
-            SliceKind::Shelf => {
-                draw_icon(pixmap, VectorIcon::Shelf, ix, iy, 22.0, theme.text_primary);
-            }
         }
     }
 

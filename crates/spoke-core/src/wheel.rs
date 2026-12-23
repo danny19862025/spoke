@@ -5,7 +5,6 @@ use std::f32::consts::{PI, TAU};
 #[derive(Debug, Clone)]
 pub enum SliceKind {
     App(AppGroup),
-    Shelf,
     Tools,
     System,
 }
@@ -127,9 +126,6 @@ impl WheelState {
         }
         if config.show_tools_slice {
             items.push(("Tools".to_string(), SliceKind::Tools));
-        }
-        if config.show_shelf_slice {
-            items.push(("Shelf".to_string(), SliceKind::Shelf));
         }
 
         for (index, (label, kind)) in items.into_iter().enumerate() {
@@ -311,7 +307,6 @@ impl WheelState {
                 }
                 list
             }
-            SliceKind::Shelf => Vec::new(),
         };
 
         if entries.is_empty() {
@@ -395,7 +390,7 @@ mod tests {
     fn wheel_hits_top_slice_and_fans_out_subnodes() {
         let mut wheel = WheelState::new();
         wheel.populate(sample_groups(), &Config::default());
-        assert_eq!(wheel.slices.len(), 5); // 2 apps + System + Tools + Shelf
+        assert_eq!(wheel.slices.len(), 4); // 2 apps + System + Tools
 
         // Top (12 o'clock) hits slice 0
         let hit = wheel.update_hover(wheel.geom.center_x, wheel.geom.center_y - 115.0, false);
@@ -403,10 +398,10 @@ mod tests {
         assert_eq!(wheel.hovered_slice, Some(0));
         assert_eq!(wheel.subnodes.len(), 1);
 
-        // Digit 1..=5 maps directly
+        // Digit 1..=4 maps directly
         assert_eq!(wheel.slice_for_digit(1), Some(0));
-        assert_eq!(wheel.slice_for_digit(5), Some(4));
-        assert_eq!(wheel.slice_for_digit(6), None);
+        assert_eq!(wheel.slice_for_digit(4), Some(3));
+        assert_eq!(wheel.slice_for_digit(5), None);
     }
 
     #[test]
