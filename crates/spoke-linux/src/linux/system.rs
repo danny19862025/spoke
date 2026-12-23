@@ -5,6 +5,7 @@ use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::time::Duration;
 
+const GNOME_SETTINGS: &str = "gnome-control-center";
 const PPM_DEPTH_FIELD: &str = "255\n";
 const HELPER_START_TIME: Duration = Duration::from_millis(100);
 const OVERLAY_FADE_TIME: Duration = Duration::from_millis(80);
@@ -12,14 +13,24 @@ const OVERLAY_FADE_TIME: Duration = Duration::from_millis(80);
 /// The programs that can do each job, best first. Each is a command and its arguments.
 fn candidates(action: SystemAction) -> &'static [&'static [&'static str]] {
     match action {
-        SystemAction::SystemSettings => &[&["gnome-control-center"], &["systemsettings"], &["cosmic-settings"], &["nwg-look"]],
+        SystemAction::SystemSettings => &[&[GNOME_SETTINGS], &["systemsettings"], &["cosmic-settings"], &["nwg-look"]],
         SystemAction::Lock => &[&["hyprlock"], &["swaylock"], &["loginctl", "lock-session"]],
         SystemAction::PowerSleep => &[&["wlogout"], &["nwg-bar"], &["wleave"]],
         SystemAction::Display => &[&["nwg-displays"], &["wdisplays"], &["hyprmon"]],
         SystemAction::Sound => &[&["pavucontrol"], &["pwvucontrol"], &["pavucontrol-qt"]],
         SystemAction::Bluetooth => &[&["blueman-manager"], &["overskride"], &["blueberry"]],
-        SystemAction::Wifi => &[&["nm-connection-editor"], &["iwgtk"], &["networkmanager_dmenu"]],
+        SystemAction::Wifi => &[&["nm-connection-editor"], &["iwgtk"], &["networkmanager_dmenu"], &[GNOME_SETTINGS, "wifi"]],
     }
+}
+
+fn settings_command(command: &[&str]) -> Command {
+    let mut process = Command::new(command[0]);
+    process.args(&command[1..]);
+    if command[0] == GNOME_SETTINGS {
+        // It quits at once on any other desktop, although most of its pages work there.
+        process.env("XDG_CURRENT_DESKTOP", "GNOME");
+    }
+    process
 }
 
 pub fn notify(title: &str, body: &str) {
@@ -37,7 +48,7 @@ pub fn run_action(action: SystemAction) {
     let installed = options.iter().find(|command| commands::find_program(command[0]).is_some());
     match installed {
         Some(command) => {
-            commands::start(Command::new(command[0]).args(&command[1..]));
+            commands::start(&mut settings_command(command));
         }
         None => {
             let names: Vec<&str> = options.iter().map(|command| command[0]).collect();
@@ -146,6 +157,16 @@ pub fn capture_area() -> Option<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn gnome_settings_is_told_it_runs_on_gnome() {
+        let desktop = |command: &[&str]| {
+            let process = settings_command(command);
+            process.get_envs().find(|(name, _)| *name == "XDG_CURRENT_DESKTOP").and_then(|(_, value)| value.map(|v| v.to_owned()))
+        };
+        assert_eq!(desktop(&["gnome-control-center", "wifi"]), Some("GNOME".into()));
+        assert_eq!(desktop(&["systemsettings"]), None);
+    }
 
     #[test]
     fn reads_a_ppm_even_when_a_pixel_looks_like_whitespace() {

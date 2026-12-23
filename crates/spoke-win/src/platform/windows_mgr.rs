@@ -247,7 +247,7 @@ unsafe fn hicon_to_rgba(hicon: HICON) -> Option<IconBitmap> {
         let _ = unsafe { DeleteDC(hdc) };
         if lines > 0 {
             // Convert BGRA -> RGBA
-            for chunk in pixels.chunks_exact_mut(4) {
+            for chunk in pixels.as_chunks_mut::<4>().0 {
                 chunk.swap(0, 2);
             }
             Some(IconBitmap {
@@ -319,7 +319,7 @@ impl WindowManager for WinWindowManager {
         }
     }
 
-    fn launch_new_window(&self, executable: &PathBuf) -> bool {
+    fn launch_new_window(&self, executable: &std::path::Path) -> bool {
         let wide_exe: Vec<u16> = OsString::from(executable)
             .encode_wide()
             .chain(std::iter::once(0))

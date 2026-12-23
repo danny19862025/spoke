@@ -225,10 +225,10 @@ impl FontEngine {
 fn load_first_existing(paths: &[&str]) -> Option<Vec<u8>> {
     for p in paths {
         let pb = PathBuf::from(p);
-        if pb.is_file() {
-            if let Ok(bytes) = fs::read(&pb) {
-                return Some(bytes);
-            }
+        if pb.is_file()
+            && let Ok(bytes) = fs::read(&pb)
+        {
+            return Some(bytes);
         }
     }
     None

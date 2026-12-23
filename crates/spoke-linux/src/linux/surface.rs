@@ -119,8 +119,8 @@ pub fn attach(surface: &WlSurface, pixmap: &Pixmap, pool: &mut Option<SlotPool>,
             return;
         }
     };
-    for (to, from) in canvas.chunks_exact_mut(4).zip(pixmap.data().chunks_exact(4)) {
-        to.copy_from_slice(&[from[2], from[1], from[0], from[3]]);
+    for (to, from) in canvas.as_chunks_mut::<4>().0.iter_mut().zip(pixmap.data().as_chunks::<4>().0) {
+        *to = [from[2], from[1], from[0], from[3]];
     }
     if buffer.attach_to(surface).is_ok() {
         surface.damage_buffer(0, 0, width, height);

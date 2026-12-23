@@ -113,7 +113,7 @@ impl WinSystemBackend {
             if lines <= 0 {
                 return None;
             }
-            for px in pixels.chunks_exact_mut(4) {
+            for px in pixels.as_chunks_mut::<4>().0 {
                 px.swap(0, 2);
                 px[3] = 255;
             }

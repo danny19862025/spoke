@@ -91,7 +91,7 @@ impl Toplevels {
             HandleEvent::AppId { app_id } => window.app_id = app_id,
             HandleEvent::State { state } => {
                 let has = |wanted: State| {
-                    state.chunks_exact(4).any(|raw| raw == u32::from(wanted).to_ne_bytes())
+                    state.as_chunks::<4>().0.contains(&u32::from(wanted).to_ne_bytes())
                 };
                 window.is_minimized = has(State::Minimized);
                 window.is_active = has(State::Activated);

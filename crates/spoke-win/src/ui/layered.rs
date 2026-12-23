@@ -137,7 +137,7 @@ impl LayeredWindow {
                     let src = pm.data();
                     let dst = std::slice::from_raw_parts_mut(bits.cast::<u8>(), src.len());
                     // tiny-skia uses premultiplied RGBA; Win32 UpdateLayeredWindow expects premultiplied BGRA.
-                    for (s, d) in src.chunks_exact(4).zip(dst.chunks_exact_mut(4)) {
+                    for (s, d) in src.as_chunks::<4>().0.iter().zip(dst.as_chunks_mut::<4>().0) {
                         d[0] = s[2];
                         d[1] = s[1];
                         d[2] = s[0];

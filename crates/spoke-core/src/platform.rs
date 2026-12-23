@@ -132,7 +132,7 @@ impl QuickToolId {
 pub trait WindowManager {
     fn list_open_app_groups(&mut self, max_groups: usize) -> Vec<AppGroup>;
     fn activate_window(&self, id: WindowId) -> bool;
-    fn launch_new_window(&self, executable: &PathBuf) -> bool;
+    fn launch_new_window(&self, executable: &std::path::Path) -> bool;
 }
 
 /// Cross-platform media transport & master audio backend.

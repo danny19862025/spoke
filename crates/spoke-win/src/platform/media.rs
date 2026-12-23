@@ -78,11 +78,11 @@ impl MediaAudioBackend for WinMediaAudio {
         if let Ok(app) = session.SourceAppUserModelId() {
             state.app_id = app.to_string_lossy();
         }
-        if let Ok(pb) = session.GetPlaybackInfo() {
-            if let Ok(status) = pb.PlaybackStatus() {
-                state.is_playing =
-                    status == GlobalSystemMediaTransportControlsSessionPlaybackStatus::Playing;
-            }
+        if let Ok(pb) = session.GetPlaybackInfo()
+            && let Ok(status) = pb.PlaybackStatus()
+        {
+            state.is_playing =
+                status == GlobalSystemMediaTransportControlsSessionPlaybackStatus::Playing;
         }
         if let Ok(tl) = session.GetTimelineProperties() {
             let start = tl.StartTime().map(|t| t.Duration).unwrap_or(0);
@@ -92,22 +92,22 @@ impl MediaAudioBackend for WinMediaAudio {
             state.duration_secs = ((end - start).max(0) as f64) / 10_000_000.0;
             state.position_secs = ((pos - start).max(0) as f64) / 10_000_000.0;
         }
-        if let Ok(props_op) = session.TryGetMediaPropertiesAsync() {
-            if let Ok(props) = props_op.join() {
-                state.title = props.Title().map(|s| s.to_string_lossy()).unwrap_or_default();
-                state.artist = props.Artist().map(|s| s.to_string_lossy()).unwrap_or_default();
+        if let Ok(props_op) = session.TryGetMediaPropertiesAsync()
+            && let Ok(props) = props_op.join()
+        {
+            state.title = props.Title().map(|s| s.to_string_lossy()).unwrap_or_default();
+            state.artist = props.Artist().map(|s| s.to_string_lossy()).unwrap_or_default();
 
-                let art_key = format!("{}|{}", state.title, state.artist);
-                if art_key == self.cached_art_key {
-                    state.album_art = self.cached_art.clone();
-                } else {
-                    self.cached_art_key = art_key;
-                    self.cached_art = props
-                        .Thumbnail()
-                        .ok()
-                        .and_then(|t| read_thumbnail_bitmap(&t));
-                    state.album_art = self.cached_art.clone();
-                }
+            let art_key = format!("{}|{}", state.title, state.artist);
+            if art_key == self.cached_art_key {
+                state.album_art = self.cached_art.clone();
+            } else {
+                self.cached_art_key = art_key;
+                self.cached_art = props
+                    .Thumbnail()
+                    .ok()
+                    .and_then(|t| read_thumbnail_bitmap(&t));
+                state.album_art = self.cached_art.clone();
             }
         }
 
@@ -115,26 +115,26 @@ impl MediaAudioBackend for WinMediaAudio {
     }
 
     fn toggle_play_pause(&self) {
-        if let Some(session) = Self::current_session() {
-            if let Ok(op) = session.TryTogglePlayPauseAsync() {
-                let _ = op.join();
-            }
+        if let Some(session) = Self::current_session()
+            && let Ok(op) = session.TryTogglePlayPauseAsync()
+        {
+            let _ = op.join();
         }
     }
 
     fn next_track(&self) {
-        if let Some(session) = Self::current_session() {
-            if let Ok(op) = session.TrySkipNextAsync() {
-                let _ = op.join();
-            }
+        if let Some(session) = Self::current_session()
+            && let Ok(op) = session.TrySkipNextAsync()
+        {
+            let _ = op.join();
         }
     }
 
     fn prev_track(&self) {
-        if let Some(session) = Self::current_session() {
-            if let Ok(op) = session.TrySkipPreviousAsync() {
-                let _ = op.join();
-            }
+        if let Some(session) = Self::current_session()
+            && let Ok(op) = session.TrySkipPreviousAsync()
+        {
+            let _ = op.join();
         }
     }
 

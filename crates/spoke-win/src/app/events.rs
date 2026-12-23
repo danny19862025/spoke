@@ -151,14 +151,14 @@ impl SpokeApp {
     }
 
     pub fn handle_window_deactivate(&mut self, hwnd: HWND) {
-        if hwnd == self.tool_win.hwnd {
-            if let Some(tool) = self.active_tool {
-                let pinned = self.tools.popover(tool).map(|p| p.pinned).unwrap_or(false);
-                if !pinned && !self.tools.color_picker.active_sampling {
-                    self.tool_win.hide();
-                    self.active_tool = None;
-                    self.trim_memory_if_idle();
-                }
+        if hwnd == self.tool_win.hwnd
+            && let Some(tool) = self.active_tool
+        {
+            let pinned = self.tools.popover(tool).map(|p| p.pinned).unwrap_or(false);
+            if !pinned && !self.tools.color_picker.active_sampling {
+                self.tool_win.hide();
+                self.active_tool = None;
+                self.trim_memory_if_idle();
             }
         }
     }

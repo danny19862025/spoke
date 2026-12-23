@@ -51,10 +51,10 @@ impl MediaAudioBackend for MediaThread {
         if let Some(late) = self.snapshots.try_iter().last() {
             self.last = late;
         }
-        if self.requests.send(Request::Snapshot).is_ok() {
-            if let Ok(state) = self.snapshots.recv_timeout(MAX_WAIT) {
-                self.last = state;
-            }
+        if self.requests.send(Request::Snapshot).is_ok()
+            && let Ok(state) = self.snapshots.recv_timeout(MAX_WAIT)
+        {
+            self.last = state;
         }
         self.last.clone()
     }

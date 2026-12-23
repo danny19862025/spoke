@@ -99,10 +99,10 @@ impl PointerHandler for App {
     fn pointer_frame(&mut self, conn: &Connection, _: &QueueHandle<Self>, _: &WlPointer, events: &[PointerEvent]) {
         for event in events {
             let position = (event.position.0 as f32, event.position.1 as f32);
-            if let (PointerEventKind::Enter { .. }, Some(pointer)) = (&event.kind, &self.pointer) {
-                if let Err(err) = pointer.set_cursor(conn, CursorIcon::Default) {
-                    eprintln!("spoke: could not show the pointer: {err}");
-                }
+            if let (PointerEventKind::Enter { .. }, Some(pointer)) = (&event.kind, &self.pointer)
+                && let Err(err) = pointer.set_cursor(conn, CursorIcon::Default)
+            {
+                eprintln!("spoke: could not show the pointer: {err}");
             }
             if self.is_wheel_overlay(&event.surface) {
                 match event.kind {

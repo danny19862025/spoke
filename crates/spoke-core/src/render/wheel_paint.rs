@@ -37,30 +37,30 @@ pub fn render_wheel(
     stroke_circle(pixmap, g.center_x, g.center_y, g.outer_radius - 0.75, 1.5, theme.wheel_rim);
 
     // Highlight hovered wedge + bright outer arc
-    if let Some(h_idx) = wheel.hovered_slice {
-        if h_idx < wheel.slices.len() {
-            let (a0, a1) = wheel.slice_angle_range(h_idx);
-            draw_annular_wedge(
-                pixmap,
-                g.center_x,
-                g.center_y,
-                g.inner_radius,
-                g.outer_radius - 1.0,
-                a0,
-                a1,
-                theme.wheel_slice_hover,
-            );
-            draw_arc(
-                pixmap,
-                g.center_x,
-                g.center_y,
-                g.outer_radius - 3.5,
-                a0 + 0.04,
-                a1 - 0.04,
-                3.2,
-                theme.accent,
-            );
-        }
+    if let Some(h_idx) = wheel.hovered_slice
+        && h_idx < wheel.slices.len()
+    {
+        let (a0, a1) = wheel.slice_angle_range(h_idx);
+        draw_annular_wedge(
+            pixmap,
+            g.center_x,
+            g.center_y,
+            g.inner_radius,
+            g.outer_radius - 1.0,
+            a0,
+            a1,
+            theme.wheel_slice_hover,
+        );
+        draw_arc(
+            pixmap,
+            g.center_x,
+            g.center_y,
+            g.outer_radius - 3.5,
+            a0 + 0.04,
+            a1 - 0.04,
+            3.2,
+            theme.accent,
+        );
     }
 
     // Subtle radial slice dividers
