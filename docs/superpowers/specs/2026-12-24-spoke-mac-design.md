@@ -1,6 +1,6 @@
 # Spoke for Mac: design
 
-Status: draft, waiting for approval.
+Status: approved 2026-12-24.
 
 ## Intent
 Let people install Spoke on a Mac and use the same wheel, media controls, side dock, quick tools, themes and Settings as on Windows, reusing `spoke-core` for drawing and behaviour.
@@ -9,7 +9,7 @@ Let people install Spoke on a Mac and use the same wheel, media controls, side d
 **Anti-goals:** changing how the Windows and Linux versions behave; needing System Integrity Protection turned off; asking for a permission without saying why.
 
 ## Approaches considered
-1. **A Rust program using Apple's own frameworks (proposed).** A new `crates/spoke-mac` using the `objc2` crates, shaped like `spoke-win`. One language, small memory use, and the shared code is called directly. The Apple calls need `unsafe` code and care with threads.
+1. **A Rust program using Apple's own frameworks (chosen).** A new `crates/spoke-mac` using the `objc2` crates, shaped like `spoke-win`. One language, small memory use, and the shared code is called directly. The Apple calls need `unsafe` code and care with threads.
 2. **A Swift app around `spoke-core`.** Apple's calls are easier to write, but the shared Rust code needs a C bridge, and the project gains a second language and build system.
 3. **A cross-platform toolkit such as Tauri or winit.** Gives ordinary windows, but the global shortcut, window switching and overlay still need Apple's frameworks, so it adds weight without removing the hard part.
 
