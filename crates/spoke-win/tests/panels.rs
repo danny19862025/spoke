@@ -289,3 +289,25 @@ fn settings_can_be_dragged_and_other_windows_can_cover_it() {
     spoke.wait_for("settings to close", |s| !s.is_visible(SETTINGS));
     spoke.quit();
 }
+
+#[test]
+#[ignore = "shows windows on screen"]
+fn opening_spoke_again_shows_the_copy_that_is_running() {
+    let mut spoke = Spoke::start();
+    spoke.wait_for("startup", |s| s.window(SETTINGS).is_some());
+    sleep(Duration::from_millis(500));
+    if spoke.is_visible(SETTINGS) {
+        spoke.click_close(SETTINGS);
+        spoke.wait_for("settings to close", |s| !s.is_visible(SETTINGS));
+    }
+
+    let second = Command::new(env!("CARGO_BIN_EXE_spoke")).spawn().expect("start spoke again");
+    let mut second = Spoke { child: second };
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while second.child.try_wait().expect("query the second copy").is_none() {
+        assert!(Instant::now() < deadline, "a second copy kept running");
+        sleep(Duration::from_millis(20));
+    }
+    spoke.wait_for("settings", |s| s.is_visible(SETTINGS));
+    spoke.quit();
+}
