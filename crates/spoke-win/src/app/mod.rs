@@ -4,6 +4,7 @@ mod wheel;
 
 use crate::platform::hooks::GlobalHooks;
 use crate::platform::media::WinMediaAudio;
+use crate::platform::media_thread::MediaThread;
 use crate::platform::system::WinSystemBackend;
 use crate::platform::windows_mgr::WinWindowManager;
 use crate::ui::layered::LayeredWindow;
@@ -34,7 +35,7 @@ pub struct SpokeApp {
     pub config: Config,
     pub fonts: FontEngine,
     pub win_mgr: WinWindowManager,
-    pub media_backend: WinMediaAudio,
+    pub media_backend: MediaThread,
     pub sys_backend: WinSystemBackend,
     pub media_state: MediaState,
     pub wheel_state: WheelState,
@@ -94,7 +95,7 @@ impl SpokeApp {
             config,
             fonts: FontEngine::load_system(),
             win_mgr: WinWindowManager::new(),
-            media_backend: WinMediaAudio::new(),
+            media_backend: MediaThread::new(WinMediaAudio::new),
             sys_backend: WinSystemBackend,
             media_state: MediaState::default(),
             wheel_state: WheelState::new(),

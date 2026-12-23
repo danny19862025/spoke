@@ -37,7 +37,6 @@ impl SpokeApp {
     pub fn close_wheel(&mut self) {
         self.wheel_state.dragging_volume = false;
         self.wheel_win.hide();
-        GlobalHooks::set_wheel_open(false);
         self.trim_memory_if_idle();
     }
 
@@ -114,7 +113,12 @@ impl SpokeApp {
                 self.media_state.is_muted = false;
                 self.redraw_wheel();
             }
-            WheelHit::Slice(_) | WheelHit::SubNode(_) => self.commit_wheel_selection(),
+            WheelHit::Slice(_) | WheelHit::SubNode(_) => {
+                // Other ways of closing start in the hook, which has already cleared this. Clearing
+                // it again there would cancel a wheel that was reopened in the meantime.
+                GlobalHooks::set_wheel_open(false);
+                self.commit_wheel_selection();
+            }
             _ => {}
         }
     }
