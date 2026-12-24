@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy — Spoke</title>
+  <meta name="description" content="What Spoke reads, what it saves on your computer, and when it goes online.">
+  <meta name="theme-color" content="#090A0D">
+  <link rel="icon" type="image/svg+xml" href="assets/spoke.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600&family=Archivo:wdth,wght@100..125,300..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <nav class="nav capsule" aria-label="Primary">
+    <a href="./" class="brand">
+      <svg class="brand-mark" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="44" stroke-linecap="round" aria-hidden="true">
+        <path d="M128 105V42M172 182l55 32M84 182l-55 32"/>
+      </svg>
+      <span>Spoke</span>
+    </a>
+    <div class="nav-right">
+      <a href="./" class="btn btn-ghost btn-nav">Back to Spoke</a>
+    </div>
+  </nav>
+
+  <main id="main" class="legal">
+    <h1 class="h2">Privacy</h1>
+    <p class="legal-date">Last changed on 24 December 2026</p>
+
+    <p>This page covers Spoke for Windows and Linux, and Spoke Wheel, which is the same app in the Microsoft Store.</p>
+    <p><strong>Spoke does not collect your data.</strong> It has no account, no ads and no tracking. Nothing it reads or saves is sent to its developer.</p>
+
+    <h2>What Spoke reads while it runs</h2>
+    <ul>
+      <li><strong>Open windows:</strong> their titles, apps and icons, to draw the wheel and the side dock.</li>
+      <li><strong>Text you copy:</strong> up to 40 recent items, for the clipboard history. This is any text, so it can include passwords. It is kept in memory only, and is gone when you quit Spoke.</li>
+      <li><strong>What is playing:</strong> the song, artist and album art, to show the music controls.</li>
+      <li><strong>Keys and mouse buttons:</strong> on Windows, to notice your shortcut. Spoke does not record what you type.</li>
+      <li><strong>Your screen:</strong> only when you take a screenshot or pick a color.</li>
+    </ul>
+
+    <h2>What Spoke saves on your computer</h2>
+    <ul>
+      <li><strong>Settings and your quick note,</strong> in <code>%APPDATA%\spoke</code> on Windows and <code>~/.config/spoke</code> on Linux. For the Microsoft Store version, Windows may keep them in the app's own folder instead.</li>
+      <li><strong>Screenshots you take,</strong> in a folder called Spoke Screenshots inside Pictures.</li>
+      <li><strong>Start with your computer:</strong> an entry in Windows if you turn it on. On Hyprland, your shortcut and the start at login are in your Hyprland config.</li>
+    </ul>
+    <p>You can delete these files at any time.</p>
+
+    <h2>When Spoke goes online</h2>
+    <ul>
+      <li><strong>Checking for updates:</strong> only when you click the button in Settings → About. Spoke then asks GitHub for the latest version. GitHub sees your IP address, as it does when you visit its website. The Microsoft Store version does not have this.</li>
+      <li><strong>Album art on Linux:</strong> some players give a web address for the picture, and Spoke downloads it from there. The server that has the picture sees your IP address.</li>
+      <li><strong>Links in Settings → About</strong> open in your browser, where that website's own privacy policy applies.</li>
+    </ul>
+
+    <h2>Other services</h2>
+    <p>If you get Spoke from the Microsoft Store, Microsoft handles the download and updates under the <a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener noreferrer">Microsoft Privacy Statement</a>. Microsoft may show the developer download numbers and crash reports.</p>
+    <p>This website does not use cookies or analytics. It is hosted by <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub</a> and loads its fonts from <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google</a>, so both see the IP address of visitors.</p>
+
+    <h2>Changes and questions</h2>
+    <p>If this changes, this page and its date will too. Spoke is open source, so you can <a href="https://github.com/danny19862025/spoke" target="_blank" rel="noopener noreferrer">check what it does</a>. For questions, <a href="https://github.com/danny19862025/spoke/issues" target="_blank" rel="noopener noreferrer">open an issue on GitHub</a>. Issues are public, so please leave out personal details.</p>
+  </main>
+</body>
+</html>
