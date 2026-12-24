@@ -106,6 +106,15 @@ code {
 }
 
 .section { padding: 112px 0; }
+.section-video { padding-bottom: 0; }
+.demo-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border-hairline);
+  border-radius: 16px;
+  background: var(--bg-surface);
+}
 section[id],
 article[id],
 div[id] { scroll-margin-top: 84px; }
@@ -1811,8 +1820,8 @@ input[type="range"]::-moz-range-thumb {
   color: var(--ink-muted);
 }
 .footer-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink-secondary); }
-.footer-links { display: flex; gap: 20px; }
-.footer-links a { transition: color 180ms var(--ease); }
+.footer-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.footer-links a { white-space: nowrap; transition: color 180ms var(--ease); }
 .footer-links a:hover { color: var(--ink-primary); }
 
 .to-top {

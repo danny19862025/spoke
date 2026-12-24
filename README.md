@@ -219,6 +219,12 @@ The program is `target\release\spoke.exe`. To make the installer, install [Inno 
 ```
 This writes `target\installer\SpokeSetup.exe`.
 
+**Microsoft Store**, with the Windows SDK installed:
+```powershell
+pwsh installer\store\build.ps1
+```
+This writes `target\installer\Spoke.msix`. The Store updates Spoke itself, so this version has no update check.
+
 **Linux**
 ```sh
 rustup target add x86_64-unknown-linux-musl
