@@ -96,6 +96,10 @@ You need a 64-bit Intel or AMD computer. The program has no library requirements
    ```sh
    sudo apt install wl-clipboard grim slurp wireplumber curl
    ```
+   Gentoo:
+   ```sh
+   sudo emerge --ask --noreplace gui-apps/wl-clipboard gui-apps/grim gui-apps/slurp media-video/wireplumber net-misc/curl
+   ```
    Media controls, notifications and Caffeine use systemd.
 
 To use other keys, see [Set a shortcut](#set-a-shortcut).
