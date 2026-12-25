@@ -1,0 +1,195 @@
+1 | Spoke — Lançador radial de janelas para Windows e Linux
+2 | Um lançador radial pequeno e rápido em Rust para as janelas que você já tem abertas. Segure um atalho, deslize até uma fatia, solte e controle a música pelo centro.
+3 | Pular para o conteúdo
+5 | Arquitetura
+6 | Espaço
+7 | Temas
+8 | Instalar
+9 | Baixar <1/>
+10 | Abrir ou fechar o menu
+11 | Navegação principal
+13 | v0.3.1 · Rust · Windows 10/11 e Wayland
+14 | Suas janelas abertas,<1/> <2>sob o ponteiro.</2>
+15 | Segure um atalho e uma roda se abre sob o cursor. Vá até uma fatia, solte e você já está naquela janela, com capa do álbum e controles de música no centro.
+16 | Baixar para Windows <1/>
+17 | Linux e NixOS
+18 | Código no GitHub
+19 | <1/> Me pague um café
+20 | Roda de janelas
+21 | Segure, deslize, solte
+22 | Central de mídia
+23 | Anel de volume, barra de progresso
+24 | Dock lateral
+25 | Estacione janelas e notas
+26 | Foco da demo interativa
+27 | Passe pelas fatias, clique em reproduzir ou role sobre a roda para ajustar o volume.
+28 | Núcleo
+31 | Windows 10 e 11 x64
+34 | Licença
+35 | MIT · Grátis e de código aberto
+36 | Resumo técnico
+37 | Demo
+38 | Spoke em 15 segundos.
+39 | Baixar o vídeo
+40 | Demo: segure Ctrl e Alt, vá até uma janela e solte. Depois, controles de música, ferramentas rápidas, o dock lateral e oito temas.
+41 | Escuro
+42 | Mudar a cena de arquitetura para o modo claro
+43 | Diagrama 3D interativo das 5 camadas do Spoke: gatilho, roda de janelas, central de mídia, ferramentas rápidas e dock lateral
+44 | As cinco camadas do Spoke
+45 | Visões do espaço
+46 | Feito para os apps que já estão abertos.
+47 | O Spoke desenha direto em uma superfície nativa em camadas, com o <1>spoke-core</1> compartilhado entre Windows e Wayland. Sem motor de navegador e sem procurar na barra de tarefas.
+48 | Visão anterior
+49 | Próxima visão
+50 | Controles dos slides
+51 | Roda + dock
+52 | Ferramentas rápidas
+53 | Wayland nativo
+54 | Controles
+55 | Slides de recursos
+56 | 01 · Roda + dock
+57 | Cada app aberto é uma fatia.
+58 | Apps com várias janelas se abrem em ramos externos para você escolher o documento exato ou abrir uma janela nova em um só gesto. Clique na aba discreta à direita para estacionar janelas, notas e capturas.
+59 | Segure <1>Ctrl + Alt</1> ou o botão voltar do mouse no Windows
+60 | No Hyprland, o instalador escolhe um atalho livre para você
+61 | Role ou arraste o anel para o volume; clique na barra para avançar
+62 | Roda do Spoke com o Edge aberto em três janelas, Night Drive tocando no centro e o dock lateral aberto à direita
+63 | 01 Roda e dock
+64 | 02 · Ferramentas rápidas
+65 | Seis painéis flutuantes e o Caffeine.
+66 | Timer, calculadora, conta-gotas de cor, histórico da área de transferência, nota rápida, captura de tela e o Caffeine para manter a tela ligada. Cada painel se arrasta fácil e não atrapalha.
+67 | Timer, calculadora e conta-gotas HEX/RGB integrados
+68 | Histórico da área de transferência com busca e cópia em um clique
+69 | Fixe notas ou capturas direto no dock lateral
+70 | Painéis do Spoke: timer, calculadora, conta-gotas, área de transferência, nota rápida e captura
+71 | 02 Ferramentas rápidas
+72 | 03 · Wayland nativo
+73 | Em casa no Hyprland e no Sway.
+74 | O crate <1>spoke-linux</1> fala direto com <2>wlr-layer-shell</2>, com binários estáticos x86_64 musl e um flake Nix. Controles de mídia, notificações e Caffeine se integram via systemd.
+75 | Nenhuma biblioteca externa necessária no Linux x86_64
+76 | Lista de janelas e troca de foco nativas no Hyprland e no Sway
+77 | Teste agora com <1>nix run github:danny19862025/spoke</1>
+78 | Roda do Spoke aberta no Hyprland ao lado de um terminal e uma calculadora
+79 | 03 Wayland nativo
+80 | 04 · Controles
+81 | Velocidade de teclado com a roda aberta.
+82 | Fique no mouse ou comande a roda só pelo teclado. Cada tecla corresponde a uma fatia ou ação de reprodução.
+83 | Escolher aquela fatia
+84 | Reproduzir ou pausar
+85 | Faixa anterior ou próxima
+86 | Ajustar o volume do sistema
+87 | Fechar a roda
+88 | Teclas da roda
+92 | Configuração de atalhos no Wayland
+93 | Copiar
+94 | No Hyprland você também pode pressionar as novas teclas em <1>Settings → Controls</1>. O Spoke avisa se algo já as usa.
+95 | 04 Controles
+96 | Recursos do Spoke
+97 | Laboratório de aparência
+98 | Oito temas. Texto nítido em qualquer opacidade.
+99 | Cada paleta em <1>crates/spoke-core/src/theme.rs</1> é testada com contraste WCAG AA. A transparência só suaviza os fundos: ícones, rótulos e destaques continuam nítidos.
+100 | Prévia da roda com tema
+103 | Prévia ao vivo do tema da roda
+104 | Anel
+105 | Destaque
+106 | Fundo
+107 | Polaridade
+108 | Valores do tema ativo
+109 | Temas incluídos (8)
+110 | 0% de transparência
+111 | Escolher tema do Spoke
+112 | Transparência do fundo
+113 | Equivale a <1>Theme::with_transparency(percent)</1>: o alfa do fundo diminui enquanto o texto e os destaques ficam em 100%.
+114 | Os oito temas da roda do Spoke lado a lado
+115 | Capturado direto do renderizador nativo do Spoke nas oito paletas.
+116 | Instale em menos de um minuto.
+117 | No Windows, instalação por usuário sem pedir administrador. No Wayland, binário estático sem dependências ou flake Nix.
+121 | Compilar do código
+122 | Instruções por plataforma
+124 | Versão 0.3.1 · Windows 10 / 11 · Instalador de usuário de 64 bits
+125 | Baixar
+127 | Versão 0.3.1 · Binário musl estático · <1>Só Hyprland e Sway</1>
+128 | Todas as versões e checksums
+130 | GitHub →
+131 | Baixe o <1>SpokeSetup.exe</1> e abra. Como o instalador não é assinado, o Windows SmartScreen pode perguntar: escolha <2>Mais informações</2> e depois <3>Executar assim mesmo</3>.
+132 | Deixe <1>Start Spoke</1> marcado no final. Não precisa de direitos de administrador.
+133 | Segure <1>Ctrl + Alt</1> (ou o botão voltar do mouse) para abrir a roda. Ligue o início automático em <2>Settings → General → Launch on startup</2>.
+134 | As configurações ficam em <1>%APPDATA%\spoke</1>. Atualizar mantém tudo.
+135 | <1>Instale só no Hyprland e no Sway.</1> No Linux é preciso um compositor Wayland com <2>wlr-layer-shell</2>; GNOME e X11 não são compatíveis.
+136 | As configurações ficam em <1>~/.config/spoke</1>. No Hyprland, o instalador adiciona um atalho e inicia o Spoke ao entrar. No Sway, <2>adicione o atalho você mesmo</2>.
+137 | <1>Instale só no Hyprland e no Sway.</1> Requer Wayland com <2>wlr-layer-shell</2>; GNOME e X11 não são compatíveis.
+138 | O pacote Nix já traz <1>wl-clipboard</1>, <2>grim</2>, <3>slurp</3>, <4>wireplumber</4> e <5>curl</5>. Depois de reconstruir, rode <6>spoke setup</6> para adicionar o atalho e iniciar o Spoke ao entrar no Hyprland.
+139 | Crates do projeto: <1>crates/spoke-core</1> (desenho, temas, ferramentas, roda), <2>crates/spoke-win</2> (Windows), <3>crates/spoke-linux</3> (Wayland).
+140 | Perguntas e solução de problemas
+141 | Por que o Windows diz que protegeu o meu PC?
+142 | O instalador de código aberto ainda não é assinado. Escolha <1>Mais informações</1> e depois <2>Executar assim mesmo</2>, ou confira o código e compile com <3>cargo build --release</3>.
+143 | A roda não abre no Windows ou no Linux.
+144 | No Windows, veja se o ícone do Spoke está na bandeja (inclusive nos ocultos) e confira <1>Settings → Controls</1> se outro app usa <2>Ctrl + Alt</2>. No Linux, rode <3>spoke wheel</3> em um terminal para ver o diagnóstico exato. No Hyprland, <4>spoke shortcut</4> mostra as teclas usadas.
+145 | Como mudo o atalho?
+146 | No Windows e no Hyprland, abra <1>Settings → Controls</1>. No Hyprland você também pode rodar <2>spoke shortcut "ALT + grave"</2>. No Sway, mude a linha na sua configuração.
+147 | O Spoke funciona no GNOME ou no X11?
+148 | Não. No Linux, o Spoke depende do protocolo Wayland <1>wlr-layer-shell</1>, aceito por compositores como Hyprland e Sway. O GNOME não o implementa e o X11 não é compatível.
+149 | Onde ficam minhas configurações e temas?
+150 | No seu computador: em <1>%APPDATA%\spoke</1> no Windows e <2>~/.config/spoke</2> no Linux. Um instalador mais novo mantém suas configurações.
+151 | Como removo o Spoke?
+152 | No Windows, use <1>Settings → Apps → Installed apps</1>. No Linux, rode <2>./spoke-linux-x86_64/install.sh --uninstall</2> na pasta em que você extraiu. No Hyprland, isso também remove o atalho e o início automático.
+153 | Spoke · Licença MIT
+154 | Repositório
+155 | Versões
+156 | Issues
+157 | Me pague um café
+158 | Privacidade
+159 | Topo
+160 | Voltar ao topo
+161 | Privacidade — Spoke
+162 | O que o Spoke lê, o que salva no seu computador e quando acessa a internet.
+163 | Voltar ao Spoke
+164 | Última alteração: 24 de dezembro de 2026
+165 | Esta página vale para o Spoke no Windows e no Linux e para o Spoke Wheel, o mesmo app na Microsoft Store.
+166 | <1>O Spoke não coleta seus dados.</1> Não tem conta, anúncios nem rastreamento. Nada do que ele lê ou salva é enviado ao desenvolvedor.
+167 | O que o Spoke lê enquanto funciona
+168 | <1>Janelas abertas:</1> títulos, apps e ícones, para desenhar a roda e o dock lateral.
+169 | <1>Texto que você copia:</1> até 40 itens recentes, para o histórico da área de transferência. É qualquer texto, então pode incluir senhas. Fica só na memória e some quando você fecha o Spoke.
+170 | <1>O que está tocando:</1> música, artista e capa, para mostrar os controles.
+171 | <1>Teclas e botões do mouse:</1> no Windows, para perceber o seu atalho. O Spoke não registra o que você digita.
+172 | <1>Sua tela:</1> só quando você faz uma captura ou escolhe uma cor.
+173 | O que o Spoke salva no seu computador
+174 | <1>As configurações e sua nota rápida,</1> em <2>%APPDATA%\spoke</2> no Windows e <3>~/.config/spoke</3> no Linux. Na versão da Microsoft Store, o Windows pode guardá-las na pasta do próprio app.
+175 | <1>As capturas que você faz,</1> em uma pasta chamada Spoke Screenshots dentro de Pictures.
+176 | <1>Iniciar com o computador:</1> uma entrada no Windows, se você ativar. No Hyprland, o atalho e o início automático ficam na sua configuração do Hyprland.
+177 | Você pode apagar esses arquivos quando quiser.
+178 | Quando o Spoke acessa a internet
+179 | <1>Procurar atualizações:</1> só quando você clica no botão em Settings → About. O Spoke então pergunta ao GitHub qual é a versão mais recente. O GitHub vê seu endereço IP, como em qualquer visita ao site. A versão da Microsoft Store não tem isso.
+180 | <1>Capas no Linux:</1> alguns players informam um endereço web da imagem, e o Spoke a baixa de lá. O servidor que tem a imagem vê seu endereço IP.
+181 | <1>Os links em Settings → About</1> abrem no navegador, onde vale a política de privacidade daquele site.
+182 | Outros serviços
+183 | Se você obtém o Spoke pela Microsoft Store, a Microsoft cuida do download e das atualizações conforme a <1>Política de Privacidade da Microsoft</1>. A Microsoft pode mostrar ao desenvolvedor números de download e relatórios de falha.
+184 | Este site não usa cookies nem análise de uso. Ele é hospedado pelo <1>GitHub</1> e carrega as fontes do <2>Google</2>, então ambos veem o endereço IP dos visitantes.
+185 | Mudanças e dúvidas
+186 | Se isso mudar, esta página e a data também mudam. O Spoke é de código aberto, então você pode <1>conferir o que ele faz</1>. Para dúvidas, <2>abra uma issue no GitHub</2>. As issues são públicas, então não inclua dados pessoais.
+187 | Claro
+188 | {n}% de transparência
+189 | Copiado
+190 | Iniciar o tour
+191 | Pausar o tour
+192 | Mudar a cena de arquitetura para o modo escuro
+193 | O que acontece quando você *segura*.
+194 | Cinco camadas nativas em Rust levam você do atalho à janela em um só gesto. Siga a sequência, arraste para inspecionar ou fixe uma camada.
+195 | Gatilho
+196 | Abre bem *sob* o ponteiro.
+197 | Segure Ctrl + Alt ou o botão lateral do mouse no Windows, ou seu próprio atalho no Hyprland e no Sway. Sem procurar um canto.
+199 | Roda de janelas
+200 | Cada app aberto é uma *fatia*.
+201 | Apps com várias janelas se abrem em ramos externos: vá direto ao documento certo ou abra uma janela nova ao soltar.
+202 | Renderização por software com tiny-skia
+203 | Central de mídia
+204 | A música se controla no *centro*.
+205 | Capa, reproduzir e pausar, pular, avançar e volume na roda do mouse, com Spotify, navegadores e players do sistema.
+206 | Nenhuma janela extra na tela
+207 | Seis utilitários a um *gesto*.
+208 | Painéis flutuantes para timer, calculadora, conta-gotas, área de transferência, notas, capturas e Caffeine.
+209 | Sempre móveis, nunca bloqueiam
+210 | Dock lateral
+211 | Estacione janelas na *borda*.
+212 | Clique na aba discreta à direita do monitor para estacionar janelas, fixar notas e deixar capturas à mão.
+213 | Interface em camadas do Windows · wlr-layer-shell

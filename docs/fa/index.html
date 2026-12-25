@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spoke — لانچر چرخشی پنجره‌ها برای ویندوز و لینوکس</title>
+  <meta name="description" content="لانچری کوچک و سریع با Rust برای پنجره‌هایی که همین حالا باز هستند. میان‌بر را نگه دارید، روی یک برش بروید، رها کنید و موسیقی را از مرکز چرخ کنترل کنید.">
+  <meta name="theme-color" content="#090A0D">
+  <link rel="icon" type="image/svg+xml" href="../assets/spoke.svg">
+  <link rel="canonical" href="https://danny19862025.github.io/spoke/fa/">
+  <!-- hreflang -->
+  <link rel="alternate" hreflang="en" href="https://danny19862025.github.io/spoke/">
+  <link rel="alternate" hreflang="fa" href="https://danny19862025.github.io/spoke/fa/">
+  <link rel="alternate" hreflang="es" href="https://danny19862025.github.io/spoke/es/">
+  <link rel="alternate" hreflang="fr" href="https://danny19862025.github.io/spoke/fr/">
+  <link rel="alternate" hreflang="de" href="https://danny19862025.github.io/spoke/de/">
+  <link rel="alternate" hreflang="pt-BR" href="https://danny19862025.github.io/spoke/pt/">
+  <link rel="alternate" hreflang="ar" href="https://danny19862025.github.io/spoke/ar/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://danny19862025.github.io/spoke/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://danny19862025.github.io/spoke/">
+  <!-- /hreflang -->
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../lang.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">رفتن به محتوا</a>
+
+  <nav class="nav capsule" aria-label="منوی اصلی">
+    <a href="#top" class="brand">
+      <svg class="brand-mark" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="44" stroke-linecap="round" aria-hidden="true">
+        <path d="M128 105V42M172 182l55 32M84 182l-55 32"/>
+      </svg>
+      <span>Spoke</span>
+    </a>
+
+    <div class="nav-links">
+      <a href="#architecture">معماری</a>
+      <a href="#workspace">فضای کار</a>
+      <a href="#themes">پوسته‌ها</a>
+      <a href="#install">نصب</a>
+    </div>
+
+    <div class="nav-right">
+      <!-- languages --><details class="lang" translate="no"><summary aria-label="Language: فارسی"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg><span class="lang-name">فارسی</span></summary><ul><li><a href="../" lang="en" hreflang="en">English</a></li><li><a href="../fa/" lang="fa" hreflang="fa" aria-current="true">فارسی</a></li><li><a href="../es/" lang="es" hreflang="es">Español</a></li><li><a href="../fr/" lang="fr" hreflang="fr">Français</a></li><li><a href="../de/" lang="de" hreflang="de">Deutsch</a></li><li><a href="../pt/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="../ar/" lang="ar" hreflang="ar">العربية</a></li><li><a href="../zh/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li></ul></details><!-- /languages -->
+      <a href="#install" class="btn btn-primary btn-nav">
+        دانلود <svg class="ico-sm arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3.5 8h9M8.75 4.25 12.5 8l-3.75 3.75"/>
+        </svg>
+      </a>
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="باز و بسته کردن منو" aria-expanded="false" aria-controls="mobileNav">
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="mobile-nav" id="mobileNav" hidden>
+    <a href="#architecture">معماری</a>
+    <a href="#workspace">فضای کار</a>
+    <a href="#themes">پوسته‌ها</a>
+    <a href="#install">نصب</a>
+    <a href="https://github.com/danny19862025/spoke" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+
+  <main id="main">
+    <header class="hero" id="hero">
+      <div class="hero-wrap">
+        <div class="hero-copy">
+          <p class="hero-meta reveal">
+            <span class="meta-dot" aria-hidden="true"></span>
+            <span>v0.3.1 · Rust · Windows 10/11 و Wayland</span>
+          </p>
+
+          <h1 class="hero-title reveal" style="--d:.06s">
+            پنجره‌های باز شما،<br> <span class="title-soft">زیر نشانگر.</span>
+          </h1>
+
+          <p class="lede reveal" style="--d:.12s">
+            میان‌بر را نگه دارید تا چرخی زیر نشانگر باز شود. روی یک برش بروید و رها کنید؛ در همان پنجره‌اید. کاور آلبوم و کنترل پخش هم در مرکز چرخ است.
+          </p>
+
+          <div class="cta-row reveal" style="--d:.18s">
+            <a href="https://github.com/danny19862025/spoke/releases/latest/download/SpokeSetup.exe" class="btn btn-primary btn-lg">
+              دانلود برای ویندوز <svg class="ico-sm arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 2.5v8.25M4.75 7.5 8 10.75 11.25 7.5M2.75 13.25h10.5"/>
+              </svg>
+            </a>
+            <a href="#install" class="btn btn-ghost btn-lg">
+              لینوکس و NixOS
+            </a>
+            <a href="https://github.com/danny19862025/spoke" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-lg">
+              کد منبع در GitHub
+            </a>
+            <a href="https://buymeacoffee.com/danny1986" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-lg">
+              <svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6.5h7.5v4.25a2.5 2.5 0 0 1-2.5 2.5H5.5a2.5 2.5 0 0 1-2.5-2.5zM10.5 7.5h.75a1.75 1.75 0 0 1 0 3.5h-.75M5.25 2.25v1.75M8.25 2.25v1.75"/>
+              </svg> یک قهوه مهمانم کنید
+            </a>
+          </div>
+
+          <div class="chips reveal" style="--d:.24s" id="heroChips" role="tablist" aria-label="تمرکز نمایش تعاملی">
+            <button type="button" class="chip active" role="tab" aria-selected="true" data-mode="wheel">
+              <span class="chip-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.8"/><path d="M12 4v5.2M18.9 16l-4.5-2.6M5.1 16l4.5-2.6"/></svg>
+              </span>
+              <span class="chip-text">
+                <strong>چرخ پنجره‌ها</strong>
+                <small>نگه دارید، بلغزید، رها کنید</small>
+              </span>
+              <span class="chip-bar" aria-hidden="true"></span>
+            </button>
+
+            <button type="button" class="chip" role="tab" aria-selected="false" data-mode="media">
+              <span class="chip-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><polygon points="10.2,8.8 15.8,12 10.2,15.2"/></svg>
+              </span>
+              <span class="chip-text">
+                <strong>مرکز رسانه</strong>
+                <small>حلقهٔ صدا، نوار جابه‌جایی</small>
+              </span>
+              <span class="chip-bar" aria-hidden="true"></span>
+            </button>
+
+            <button type="button" class="chip" role="tab" aria-selected="false" data-mode="dock">
+              <span class="chip-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M14.5 4v16"/></svg>
+              </span>
+              <span class="chip-text">
+                <strong>داک کناری</strong>
+                <small>کنار گذاشتن پنجره و یادداشت</small>
+              </span>
+              <span class="chip-bar" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-scene reveal" style="--d:.14s" id="heroScene">
+          <div class="scene3d" translate="no">
+            <div class="world" id="heroWorld">
+              <div class="floor" aria-hidden="true"></div>
+
+              <div class="plate plate-top-left" aria-hidden="true">
+                <i class="tick tl">+</i><i class="tick br">+</i>
+                <span class="plate-k">Trigger</span>
+                <div class="kbd-row"><kbd>Ctrl</kbd><span>+</span><kbd>Alt</kbd></div>
+                <span class="plate-sub">or mouse back button</span>
+              </div>
+
+              <div class="plate plate-bottom-left" aria-hidden="true">
+                <i class="tick tl">+</i><i class="tick tr">+</i><i class="tick bl">+</i><i class="tick br">+</i>
+                <span class="plate-k">Active surface</span>
+                <span class="plate-v" id="heroReadout">Edge · 3 windows</span>
+                <span class="plate-sub" id="heroReadoutSub">Release to focus Edge 2</span>
+              </div>
+
+              <div class="plate plate-right" id="heroDockCard" aria-label="Side dock preview">
+                <i class="tick tl">+</i><i class="tick tr">+</i><i class="tick bl">+</i><i class="tick br">+</i>
+                <div class="dock-head">
+                  <span>Dock</span>
+                  <span class="dock-btn">+ Park</span>
+                </div>
+                <div class="dock-list">
+                  <div class="dock-item"><strong>Explorer</strong><span>Holiday photos</span></div>
+                  <div class="dock-item"><strong>Notepad</strong><span>Shopping list.txt</span></div>
+                  <div class="dock-item"><strong>Screenshot</strong><span>10-24-05.png</span></div>
+                  <div class="dock-item"><strong>Quick note</strong><span>Call the bank before 4</span></div>
+                </div>
+              </div>
+
+              <div class="pedestal" aria-hidden="true">
+                <div class="ped-face ped-top"></div>
+                <div class="ped-face ped-front"></div>
+                <div class="ped-face ped-side"></div>
+              </div>
+
+              <div class="wheel-mount" id="heroWheelMount">
+                <div class="subnode-fan" id="heroSubnodes" aria-label="Window instances">
+                  <button type="button" class="subnode" data-win="Edge 1">Edge 1</button>
+                  <button type="button" class="subnode active" data-win="Edge 2">Edge 2</button>
+                  <button type="button" class="subnode" data-win="Edge 3">Edge 3</button>
+                </div>
+
+                <div class="wheel-shell" id="heroWheel" aria-label="Interactive Spoke radial wheel preview">
+                  <svg class="wheel-svg" viewBox="0 0 320 320" role="img" aria-label="Six-slice Spoke wheel">
+                    <circle cx="160" cy="160" r="154" class="w-ring-bg"/>
+                    <g id="heroSlices"></g>
+                    <circle cx="160" cy="160" r="154" class="w-rim"/>
+                    <circle cx="160" cy="160" r="72" class="w-hub-ring"/>
+                    <circle cx="160" cy="160" r="72" class="w-volume-arc" id="heroVolArc" stroke-dasharray="452.4" stroke-dashoffset="130"/>
+                  </svg>
+
+                  <div class="wheel-hub" id="heroHub">
+                    <span class="hub-vol" id="heroVolLabel">72%</span>
+                    <strong class="hub-track" id="heroTrack">Night Drive</strong>
+                    <span class="hub-artist">Demo Artist</span>
+                    <div class="hub-controls">
+                      <button type="button" class="hub-btn" id="heroPrev" aria-label="Previous track">
+                        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3.5 3.5h1.5v9H3.5zM12.5 3.8v8.4L6.2 8z"/></svg>
+                      </button>
+                      <button type="button" class="hub-btn hub-play" id="heroPlay" aria-label="Play or pause" aria-pressed="true">
+                        <svg class="ico-pause" viewBox="0 0 16 16" fill="currentColor"><rect x="4" y="3" width="2.8" height="10" rx=".8"/><rect x="9.2" y="3" width="2.8" height="10" rx=".8"/></svg>
+                        <svg class="ico-play" viewBox="0 0 16 16" fill="currentColor"><path d="M4.8 3.2 12.6 8l-7.8 4.8z"/></svg>
+                      </button>
+                      <button type="button" class="hub-btn" id="heroNext" aria-label="Next track">
+                        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M11 3.5h1.5v9H11zM3.5 3.8v8.4L9.8 8z"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="scene-hint">روی برش‌ها بروید، پخش را بزنید یا روی چرخ اسکرول کنید تا صدا تنظیم شود.</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="spec-strip" aria-label="خلاصهٔ فنی">
+      <div class="wrap spec-grid">
+        <div class="spec-cell">
+          <span class="spec-label">هسته</span>
+          <strong>Rust + tiny-skia</strong>
+        </div>
+        <div class="spec-cell">
+          <span class="spec-label">Windows</span>
+          <strong>ویندوز 10 و 11 x64</strong>
+        </div>
+        <div class="spec-cell">
+          <span class="spec-label">Linux</span>
+          <strong>Wayland · Hyprland · Sway</strong>
+        </div>
+        <div class="spec-cell">
+          <span class="spec-label">مجوز</span>
+          <strong>MIT · رایگان و متن‌باز</strong>
+        </div>
+      </div>
+    </div>
+
+    <section class="section section-video" id="video">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="eyebrow">نمایش</p>
+          <h2 class="h2" data-reveal-words>Spoke در 15 ثانیه.</h2>
+        </div>
+        <video class="demo-video" controls playsinline preload="none" width="1920" height="1080" poster="../assets/spoke-demo.jpg" aria-label="نمایش: Ctrl و Alt را نگه دارید، روی یک پنجره بروید و رها کنید. سپس کنترل موسیقی، ابزارهای سریع، داک کناری و هشت پوسته.">
+          <source src="../assets/spoke-demo.mp4" type="video/mp4">
+          <a href="../assets/spoke-demo.mp4">دانلود ویدیو</a>
+        </video>
+      </div>
+    </section>
+
+    <section class="stack-band" id="architecture" aria-label="پنج لایهٔ Spoke">
+      <div class="sf" id="stackRoot" data-theme="dark">
+        <div class="sf-panel">
+          <div class="sf-slot" id="stackSlot"></div>
+          <div class="sf-list" id="stackList">
+            <span class="sf-rail" aria-hidden="true"></span>
+            <span class="sf-fill" id="stackFill" aria-hidden="true"></span>
+            <span class="sf-cap" aria-hidden="true"></span>
+            <ol id="stackSteps"></ol>
+          </div>
+        </div>
+
+        <div class="sf-stage-wrap">
+          <div class="sf-stage" id="stackStage">
+            <svg class="sf-grain" aria-hidden="true">
+              <filter id="sfGrain" x="0" y="0" width="100%" height="100%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>
+                <feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.65 0"/>
+              </filter>
+              <rect width="100%" height="100%" filter="url(#sfGrain)"/>
+            </svg>
+            <div class="sf-glow" aria-hidden="true"></div>
+
+            <button type="button" class="sf-mode mono-narrow" id="stackMode" aria-label="روشن کردن صحنهٔ معماری" aria-pressed="false">
+              <svg width="20" height="20" viewBox="0 0 22 22" aria-hidden="true">
+                <path class="pa" d="M11 3 L19 7 L11 11 L3 7 Z"/>
+                <path class="pb" d="M11 11 L19 15 L11 19 L3 15 Z"/>
+              </svg>
+              <span class="sf-mode-word" id="stackModeWord">تیره</span>
+            </button>
+
+            <canvas id="stackCanvas" role="img" aria-label="نمودار سه‌بعدی و تعاملی 5 لایهٔ Spoke: ماشه، چرخ پنجره‌ها، مرکز رسانه، ابزارهای سریع و داک کناری"></canvas>
+          </div>
+        </div>
+
+        <div class="sf-bars">
+          <div class="sf-bars-row"><ol id="stackBars"></ol></div>
+          <div class="sf-now" id="stackNow" aria-hidden="true">
+            <span class="n mono-narrow"></span>
+            <span class="t"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="workspace">
+      <div class="wrap">
+        <div class="ws-head reveal">
+          <div class="section-head ws-title-block">
+            <p class="eyebrow">نماهای فضای کار</p>
+            <h2 class="h2" data-reveal-words>برای برنامه‌هایی که همین حالا بازند.</h2>
+            <p class="lede">Spoke مستقیم روی یک سطح لایه‌ای بومی رسم می‌شود و <code>spoke-core</code> بین ویندوز و Wayland مشترک است. نه موتور مرورگر، نه گشتن در نوار وظیفه.</p>
+          </div>
+
+          <div class="ws-controls" aria-label="کنترل اسلایدها">
+            <span class="ws-counter mono-narrow" id="wsCounter" aria-live="polite">01 / 04</span>
+            <div class="ws-arrows">
+              <button type="button" class="ws-arrow" id="wsPrev" aria-label="نمای قبلی">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 3.5 5.5 8 10 12.5"/>
+                </svg>
+              </button>
+              <button type="button" class="ws-arrow" id="wsNext" aria-label="نمای بعدی">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 3.5 10.5 8 6 12.5"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ws-tabs reveal" style="--d:.08s" id="wsTabs" role="tablist" aria-label="اسلایدهای امکانات">
+          <span class="ws-tab-indicator" id="wsIndicator" aria-hidden="true"></span>
+          <button type="button" class="ws-tab active" role="tab" aria-selected="true" aria-controls="wsSlide0" data-slide="0">
+            <span class="mono-narrow">01</span>
+            <span>چرخ + داک</span>
+          </button>
+          <button type="button" class="ws-tab" role="tab" aria-selected="false" aria-controls="wsSlide1" data-slide="1">
+            <span class="mono-narrow">02</span>
+            <span>ابزارهای سریع</span>
+          </button>
+          <button type="button" class="ws-tab" role="tab" aria-selected="false" aria-controls="wsSlide2" data-slide="2">
+            <span class="mono-narrow">03</span>
+            <span>بومی Wayland</span>
+          </button>
+          <button type="button" class="ws-tab" role="tab" aria-selected="false" aria-controls="wsSlide3" data-slide="3">
+            <span class="mono-narrow">04</span>
+            <span>کنترل‌ها</span>
+          </button>
+        </div>
+
+        <div class="ws-viewport reveal reveal-wipe" style="--d:.14s" id="wsViewport" aria-roledescription="carousel" aria-label="امکانات فضای کار Spoke">
+          <div class="ws-track" id="wsTrack">
+            <article class="card ws-slide active" id="wsSlide0" role="tabpanel" aria-label="01 چرخ و داک">
+              <div class="card-copy ws-slide-copy">
+                <span class="card-index mono-narrow">01 · چرخ + داک</span>
+                <h3>هر برنامهٔ باز یک برش است.</h3>
+                <p>برنامه‌هایی که چند پنجره دارند به شاخه‌های بیرونی باز می‌شوند تا سند دقیق را انتخاب کنید یا با یک حرکت پنجرهٔ تازه باز کنید. روی لبهٔ آرام سمت راست کلیک کنید تا پنجره، یادداشت سریع و عکس صفحه را کنار بگذارید.</p>
+                <ul class="detail-list">
+                  <li>در ویندوز <code>Ctrl + Alt</code> یا دکمهٔ بازگشت موس را نگه دارید</li>
+                  <li>در Hyprland نصب‌کننده یک میان‌بر آزاد برایتان انتخاب می‌کند</li>
+                  <li>برای صدا اسکرول کنید یا حلقه را بکشید؛ برای جابه‌جایی روی نوار کلیک کنید</li>
+                </ul>
+              </div>
+              <figure class="shot-frame ws-slide-media">
+                <img src="../assets/wheel.png" alt="چرخ Spoke که Edge در آن به سه پنجره باز شده، Night Drive در مرکز پخش می‌شود و داک کناری سمت راست باز است" width="1280" height="800" loading="eager" decoding="async">
+              </figure>
+            </article>
+
+            <article class="card ws-slide" id="wsSlide1" role="tabpanel" aria-label="02 ابزارهای سریع">
+              <div class="card-copy ws-slide-copy">
+                <span class="card-index mono-narrow">02 · ابزارهای سریع</span>
+                <h3>شش پنل شناور و Caffeine.</h3>
+                <p>تایمر، ماشین‌حساب، انتخابگر رنگ صفحه، تاریخچهٔ کلیپ‌بورد، یادداشت سریع، عکس صفحه و کلید Caffeine برای روشن ماندن نمایشگر. هر پنل راحت جابه‌جا می‌شود و مزاحم نیست.</p>
+                <ul class="detail-list">
+                  <li>تایمر، ماشین‌حساب و انتخابگر رنگ HEX/RGB داخلی</li>
+                  <li>تاریخچهٔ کلیپ‌بورد قابل جستجو با کپی یک‌کلیکی</li>
+                  <li>سنجاق کردن یادداشت یا عکس صفحه مستقیم به داک کناری</li>
+                </ul>
+              </div>
+              <figure class="shot-frame ws-slide-media">
+                <img src="../assets/tools.png" alt="پنل‌های ابزار سریع Spoke: تایمر، ماشین‌حساب، انتخابگر رنگ، تاریخچهٔ کلیپ‌بورد، یادداشت سریع و عکس صفحه" width="1200" height="900" loading="eager" decoding="async">
+              </figure>
+            </article>
+
+            <article class="card ws-slide" id="wsSlide2" role="tabpanel" aria-label="03 بومی Wayland">
+              <div class="card-copy ws-slide-copy">
+                <span class="card-index mono-narrow">03 · بومی Wayland</span>
+                <h3>پشتیبانی کامل از Hyprland و Sway.</h3>
+                <p>بستهٔ جداگانهٔ <code>spoke-linux</code> مستقیم با <code>wlr-layer-shell</code> کار می‌کند؛ با فایل‌های ایستای x86_64 musl و یک flake برای Nix. کنترل رسانه، اعلان‌ها و Caffeine از طریق systemd یکپارچه‌اند.</p>
+                <ul class="detail-list">
+                  <li>بدون هیچ کتابخانهٔ خارجی هنگام اجرا روی لینوکس x86_64</li>
+                  <li>فهرست پنجره‌ها و جابه‌جایی فوکوس بومی در Hyprland و Sway</li>
+                  <li>همین حالا با <code>nix run github:danny19862025/spoke</code> امتحان کنید</li>
+                </ul>
+              </div>
+              <figure class="shot-frame ws-slide-media">
+                <img src="../assets/hyprland.png" alt="چرخ Spoke باز روی Hyprland، کنار ترمینال و ماشین‌حساب" width="1280" height="800" loading="eager" decoding="async">
+              </figure>
+            </article>
+
+            <article class="card ws-slide" id="wsSlide3" role="tabpanel" aria-label="04 کنترل‌ها">
+              <div class="card-copy ws-slide-copy" id="shortcuts">
+                <span class="card-index mono-narrow">04 · کنترل‌ها</span>
+                <h3>سرعت صفحه‌کلید وقتی چرخ باز است.</h3>
+                <p>دستتان روی موس بماند یا چرخ را کامل با صفحه‌کلید برانید. هر کلید مستقیم به یک برش یا کار پخش وصل است.</p>
+                <div class="key-table" role="table" aria-label="کلیدهای کنترل چرخ">
+                  <div class="key-row" role="row"><span role="cell"><kbd>1</kbd>–<kbd>9</kbd></span><span role="cell">انتخاب آن برش</span></div>
+                  <div class="key-row" role="row"><span role="cell"><kbd>Space</kbd></span><span role="cell">پخش یا توقف</span></div>
+                  <div class="key-row" role="row"><span role="cell"><kbd>←</kbd> <kbd>→</kbd></span><span role="cell">آهنگ قبلی یا بعدی</span></div>
+                  <div class="key-row" role="row"><span role="cell"><kbd>↑</kbd> <kbd>↓</kbd></span><span role="cell">تنظیم صدای سیستم</span></div>
+                  <div class="key-row" role="row"><span role="cell"><kbd>Esc</kbd></span><span role="cell">بستن چرخ</span></div>
+                </div>
+              </div>
+
+              <div class="code-stack ws-slide-media">
+                <div class="code-tabs" role="tablist" aria-label="پیکربندی میان‌بر در Wayland">
+                  <button type="button" class="code-tab active" role="tab" aria-selected="true" data-cfg="hypr">Hyprland</button>
+                  <button type="button" class="code-tab" role="tab" aria-selected="false" data-cfg="lua">hyprland.lua</button>
+                  <button type="button" class="code-tab" role="tab" aria-selected="false" data-cfg="sway">sway/config</button>
+                </div>
+                <div class="code-panel">
+                  <button type="button" class="copy-btn" data-copy-target="shortcutCode">کپی</button>
+                  <pre class="code-block" id="shortcutCode"><code># The installer adds a shortcut. To change it:
+spoke shortcut "ALT + grave"
+
+# Or use the mouse back button (click a slice to pick)
+spoke shortcut "mouse:275"</code></pre>
+                </div>
+                <p class="code-note">در Hyprland می‌توانید کلیدهای تازه را در <strong>Settings → Controls</strong> هم بزنید. اگر برنامهٔ دیگری از آن‌ها استفاده کند، Spoke می‌گوید.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="themes">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="eyebrow">آزمایشگاه ظاهر</p>
+          <h2 class="h2" data-reveal-words>هشت پوسته. متن خوانا در هر شفافیتی.</h2>
+          <p class="lede">کنتراست WCAG AA همهٔ رنگ‌بندی‌های <code>crates/spoke-core/src/theme.rs</code> آزموده شده است. شفافیت فقط پس‌زمینه‌ها را محو می‌کند؛ آیکون‌ها، برچسب‌ها و برجسته‌سازی‌ها واضح می‌مانند.</p>
+        </div>
+
+        <div class="lab">
+          <div class="surface lab-stage reveal reveal-wipe">
+            <div class="lab-backdrop" id="labBackdrop">
+              <div class="lab-desktop-grid" aria-hidden="true"></div>
+              <div class="lab-wheel" id="labWheel" aria-label="پیش‌نمایش زندهٔ پوستهٔ چرخ Spoke">
+                <svg viewBox="0 0 280 280" class="lab-wheel-svg" id="labWheelSvg" role="img" aria-label="پیش‌نمایش چرخ با پوسته"></svg>
+                <div class="lab-hub" id="labHub">
+                  <strong id="labThemeTitle">Obsidian Glass</strong>
+                  <span id="labTrackMeta">Night Drive · 01:42</span>
+                  <div class="lab-progress"><i id="labProgressFill"></i></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lab-tokens reveal reveal-stagger" aria-label="مقادیر پوستهٔ فعال">
+              <div class="tok"><span class="tok-k">حلقه</span><code id="tokRing">#222E42</code></div>
+              <div class="tok"><span class="tok-k">رنگ تأکیدی</span><code id="tokAccent">#8AB4F8</code></div>
+              <div class="tok"><span class="tok-k">زمینه</span><code id="tokCanvas">#181A1F</code></div>
+              <div class="tok"><span class="tok-k">روشنی</span><code id="tokPolarity">Dark</code></div>
+            </div>
+          </div>
+
+          <div class="surface lab-controls reveal" style="--d:.1s">
+            <div class="lab-controls-head">
+              <span class="mono-narrow">پوسته‌های داخلی (8)</span>
+              <span class="mono-narrow" id="labAlphaSummary">شفافیت 0٪</span>
+            </div>
+
+            <div class="theme-grid reveal reveal-stagger" id="themeGrid" role="radiogroup" aria-label="انتخاب پوستهٔ Spoke"></div>
+
+            <div class="slider-block">
+              <label for="transparencyRange">
+                <span>شفافیت پس‌زمینه</span>
+                <output id="transparencyOut" class="mono-narrow">0%</output>
+              </label>
+              <input type="range" id="transparencyRange" min="0" max="70" step="5" value="0">
+              <p class="slider-note">برابر با <code>Theme::with_transparency(percent)</code>؛ آلفای پس‌زمینه کم می‌شود ولی متن اصلی و رنگ‌های فعال روی 100٪ می‌مانند.</p>
+            </div>
+
+            <figure class="shot-mini reveal reveal-wipe" style="--d:.12s">
+              <img src="../assets/themes.png" alt="هر هشت پوستهٔ داخلی چرخ Spoke کنار هم" width="1280" height="640" loading="lazy" decoding="async">
+              <figcaption>گرفته‌شده مستقیم از موتور رسم بومی Spoke با هر هشت رنگ‌بندی.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="terminus" id="install">
+      <div class="wrap">
+        <div class="term reveal" id="terminusCard">
+          <div class="term-glow" aria-hidden="true"></div>
+
+          <div class="term-top">
+            <div class="term-copy reveal">
+              <p class="eyebrow">نصب</p>
+              <h2 class="h2" data-reveal-words>نصب در کمتر از یک دقیقه.</h2>
+              <p class="lede">در ویندوز نصب برای کاربر و بدون درخواست مدیر. در Wayland فایل ایستای بدون وابستگی یا flake برای Nix.</p>
+
+              <div class="install-tabs" role="tablist" aria-label="راهنمای نصب هر سیستم">
+                <button type="button" class="install-tab active" role="tab" aria-selected="true" data-os="windows">Windows 10/11</button>
+                <button type="button" class="install-tab" role="tab" aria-selected="false" data-os="linux">Linux x86_64</button>
+                <button type="button" class="install-tab" role="tab" aria-selected="false" data-os="nixos">NixOS</button>
+                <button type="button" class="install-tab" role="tab" aria-selected="false" data-os="source">ساخت از کد منبع</button>
+              </div>
+            </div>
+
+            <div class="term-downloads reveal reveal-stagger" style="--d:.08s">
+              <a href="https://github.com/danny19862025/spoke/releases/latest/download/SpokeSetup.exe" class="dl-row">
+                <div>
+                  <strong>SpokeSetup.exe</strong>
+                  <span>نسخهٔ 0.3.1 · Windows 10 / 11 · نصب‌کنندهٔ 64 بیتی کاربر</span>
+                </div>
+                <span class="dl-action">دانلود</span>
+              </a>
+              <a href="https://github.com/danny19862025/spoke/releases/latest/download/spoke-linux-x86_64.tar.gz" class="dl-row">
+                <div>
+                  <strong>spoke-linux-x86_64.tar.gz</strong>
+                  <span>نسخهٔ 0.3.1 · فایل ایستای musl · <em class="dl-highlight">فقط Hyprland و Sway</em></span>
+                </div>
+                <span class="dl-action">دانلود</span>
+              </a>
+              <a href="https://github.com/danny19862025/spoke/releases/latest" target="_blank" rel="noopener noreferrer" class="dl-row dl-row-quiet">
+                <div>
+                  <strong>همهٔ نسخه‌ها و checksumها</strong>
+                  <span>github.com/danny19862025/spoke</span>
+                </div>
+                <span class="dl-action">GitHub ←</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="install-body reveal" style="--d:.12s" id="installBody">
+            <div class="install-pane" data-pane="windows">
+              <ol class="step-list">
+                <li><code>SpokeSetup.exe</code> را دانلود و باز کنید. چون نصب‌کننده امضا ندارد، شاید Windows SmartScreen بپرسد؛ <strong>More info</strong> و سپس <strong>Run anyway</strong> را بزنید.</li>
+                <li>در پایان نصب تیک <strong>Start Spoke</strong> را نگه دارید. به دسترسی مدیر نیازی نیست.</li>
+                <li><code>Ctrl + Alt</code> (یا دکمهٔ بازگشت موس) را نگه دارید تا چرخ باز شود. اجرای خودکار را از <strong>Settings → General → Launch on startup</strong> روشن کنید.</li>
+              </ol>
+              <p class="pane-meta">تنظیمات در <code>%APPDATA%\spoke</code> ذخیره می‌شود. به‌روزرسانی پیکربندی شما را حفظ می‌کند.</p>
+            </div>
+
+            <div class="install-pane" data-pane="linux" hidden>
+              <div class="install-notice" role="note">
+                <svg class="notice-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="10" cy="10" r="8"/>
+                  <path d="M10 9.2v4.3M10 6.5h.01"/>
+                </svg>
+                <p><strong>فقط روی Hyprland و Sway نصب کنید.</strong> لینوکس به یک compositor از نوع Wayland با <code>wlr-layer-shell</code> نیاز دارد؛ GNOME و X11 پشتیبانی نمی‌شوند.</p>
+              </div>
+              <div class="code-panel">
+                <button type="button" class="copy-btn" data-copy-target="linuxInstallCode">کپی</button>
+                <pre class="code-block" id="linuxInstallCode"><code>curl -LO https://github.com/danny19862025/spoke/releases/latest/download/spoke-linux-x86_64.tar.gz
+tar xf spoke-linux-x86_64.tar.gz
+./spoke-linux-x86_64/install.sh
+
+# Optional helper tools (Arch example)
+sudo pacman -S --needed wl-clipboard grim slurp wireplumber curl</code></pre>
+              </div>
+              <p class="pane-meta">تنظیمات در <code>~/.config/spoke</code> است. در Hyprland نصب‌کننده میان‌بر را اضافه و Spoke را هنگام ورود اجرا می‌کند. در Sway <a href="https://github.com/danny19862025/spoke#sway">خودتان میان‌بر را اضافه کنید</a>.</p>
+            </div>
+
+            <div class="install-pane" data-pane="nixos" hidden>
+              <div class="install-notice" role="note">
+                <svg class="notice-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="10" cy="10" r="8"/>
+                  <path d="M10 9.2v4.3M10 6.5h.01"/>
+                </svg>
+                <p><strong>فقط روی Hyprland و Sway نصب کنید.</strong> به Wayland با <code>wlr-layer-shell</code> نیاز دارد؛ GNOME و X11 پشتیبانی نمی‌شوند.</p>
+              </div>
+              <div class="code-panel">
+                <button type="button" class="copy-btn" data-copy-target="nixInstallCode">کپی</button>
+                <pre class="code-block" id="nixInstallCode"><code># Try without installing
+nix run github:danny19862025/spoke
+
+# Or add to flake.nix inputs
+spoke = {
+  url = "github:danny19862025/spoke";
+  inputs.nixpkgs.follows = "nixpkgs";
+};
+# environment.systemPackages = [ spoke.packages.x86_64-linux.default ];</code></pre>
+              </div>
+              <p class="pane-meta">بستهٔ Nix خودش <code>wl-clipboard</code>، <code>grim</code>، <code>slurp</code>، <code>wireplumber</code> و <code>curl</code> را همراه دارد. پس از rebuild، ‏<code>spoke setup</code> را اجرا کنید تا در Hyprland میان‌بر اضافه و Spoke هنگام ورود اجرا شود.</p>
+            </div>
+
+            <div class="install-pane" data-pane="source" hidden>
+              <div class="code-panel">
+                <button type="button" class="copy-btn" data-copy-target="sourceInstallCode">کپی</button>
+                <pre class="code-block" id="sourceInstallCode"><code>git clone https://github.com/danny19862025/spoke.git
+cd spoke
+
+# On Windows
+cargo build --release -p spoke-win
+
+# On Linux
+cargo build --release -p spoke-linux</code></pre>
+              </div>
+              <p class="pane-meta">بسته‌های فضای کار: <code>crates/spoke-core</code> (رسم، پوسته، ابزار، چرخ)، <code>crates/spoke-win</code> (ویندوز)، <code>crates/spoke-linux</code> ‏(Wayland).</p>
+            </div>
+          </div>
+
+          <div class="term-faq reveal" id="faq">
+            <h3 class="faq-heading">پرسش‌ها و رفع اشکال</h3>
+            <div class="faq-list reveal reveal-stagger">
+              <div class="q">
+                <button type="button" aria-expanded="false">
+                  <span>چرا ویندوز می‌گوید «Windows protected your PC»؟</span>
+                  <span class="plus" aria-hidden="true"></span>
+                </button>
+                <div class="a"><div><p>نصب‌کنندهٔ متن‌باز هنوز امضای کد ندارد. <strong>More info</strong> و سپس <strong>Run anyway</strong> را بزنید، یا کد را بررسی کنید و خودتان با <code>cargo build --release</code> بسازید.</p></div></div>
+              </div>
+              <div class="q">
+                <button type="button" aria-expanded="false">
+                  <span>چرخ در ویندوز یا لینوکس باز نمی‌شود.</span>
+                  <span class="plus" aria-hidden="true"></span>
+                </button>
+                <div class="a"><div><p>در ویندوز ببینید آیکون Spoke در سینی سیستم هست (آیکون‌های پنهان را هم ببینید) و اگر برنامهٔ دیگری <code>Ctrl + Alt</code> را گرفته، <strong>Settings → Controls</strong> را بررسی کنید. در لینوکس <code>spoke wheel</code> را در ترمینال اجرا کنید تا پیام دقیق را ببینید. در Hyprland، <code>spoke shortcut</code> کلیدهای Spoke را نشان می‌دهد.</p></div></div>
+              </div>
+              <div class="q">
+                <button type="button" aria-expanded="false">
+                  <span>میان‌بر را چطور عوض کنم؟</span>
+                  <span class="plus" aria-hidden="true"></span>
+                </button>
+                <div class="a"><div><p>در ویندوز و Hyprland، <strong>Settings → Controls</strong> را باز کنید. در Hyprland می‌توانید <code>spoke shortcut "ALT + grave"</code> را هم در ترمینال اجرا کنید. در Sway خط مربوط را در پیکربندی Sway عوض کنید.</p></div></div>
+              </div>
+              <div class="q">
+                <button type="button" aria-expanded="false">
+                  <span>Spoke روی GNOME یا X11 کار می‌کند؟</span>
+                  <span class="plus" aria-hidden="true"></span>
+                </button>
+                <div class="a"><div><p>نه. در لینوکس، Spoke به پروتکل <code>wlr-layer-shell</code> در Wayland وابسته است که compositorهایی مثل Hyprland و Sway پشتیبانی می‌کنند. GNOME آن را ندارد و X11 پشتیبانی نمی‌شود.</p></div></div>
+              </div>
+              <div class="q">
+                <button type="button" aria-expanded="false">
+                  <span>تنظیمات و پوسته‌هایم کجا ذخیره می‌شوند؟</span>
+                  <span class="plus" aria-hidden="true"></span>
+                </button>
+                <div class="a"><div><p>پیکربندی به‌صورت محلی در <code>%APPDATA%\spoke</code> روی ویندوز و <code>~/.config/spoke</code> روی لینوکس است. نصب نسخهٔ تازه‌تر تنظیمات شما را نگه می‌دارد.</p></div></div>
+              </div>
+              <div class="q">
+                <button type="button" aria-expanded="false">
+                  <span>Spoke را چطور حذف کنم؟</span>
+                  <span class="plus" aria-hidden="true"></span>
+                </button>
+                <div class="a"><div><p>در ویندوز از <strong>Settings → Apps → Installed apps</strong>. در لینوکس <code>./spoke-linux-x86_64/install.sh --uninstall</code> را از پوشه‌ای که بازش کردید اجرا کنید. در Hyprland میان‌بر و اجرای هنگام ورود هم حذف می‌شود.</p></div></div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="term-footer">
+            <div class="footer-brand">
+              <svg class="brand-mark" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="44" stroke-linecap="round" aria-hidden="true">
+                <path d="M128 105V42M172 182l55 32M84 182l-55 32"/>
+              </svg>
+              <span>Spoke · مجوز MIT</span>
+            </div>
+
+            <div class="footer-links">
+              <a href="https://github.com/danny19862025/spoke" target="_blank" rel="noopener noreferrer">مخزن</a>
+              <a href="https://github.com/danny19862025/spoke/releases" target="_blank" rel="noopener noreferrer">نسخه‌ها</a>
+              <a href="https://github.com/danny19862025/spoke/issues" target="_blank" rel="noopener noreferrer">گزارش مشکل</a>
+              <a href="https://buymeacoffee.com/danny1986" target="_blank" rel="noopener noreferrer">یک قهوه مهمانم کنید</a>
+              <a href="privacy.html">حریم خصوصی</a>
+            </div>
+
+            <a href="#top" class="to-top" aria-label="برگشت به بالا">
+              <span class="to-top-dot" aria-hidden="true">↑</span>
+              <span>بالا</span>
+            </a>
+          </footer>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="application/json" id="js-text">{
+ "Light": "روشن",
+ "Dark": "تیره",
+ "{n}% transparency": "شفافیت {n}٪",
+ "Copied": "کپی شد",
+ "Play architecture tour": "پخش نمایش معماری",
+ "Pause architecture tour": "توقف نمایش معماری",
+ "Switch architecture stage to light mode": "روشن کردن صحنهٔ معماری",
+ "Switch architecture stage to dark mode": "تیره کردن صحنهٔ معماری",
+ "What happens when you *hold*.": "وقتی *نگه می‌دارید* چه می‌شود.",
+ "Five native Rust layers take you from shortcut to window switch in one motion. Follow the sequence, drag to inspect, or pin any layer.": "پنج لایهٔ بومی Rust با یک حرکت شما را از میان‌بر به پنجرهٔ تازه می‌رسانند. ترتیب را دنبال کنید، برای بررسی بکشید یا هر لایه را سنجاق کنید.",
+ "Trigger": "ماشه",
+ "Opens right *under* your pointer.": "درست *زیر* نشانگر باز می‌شود.",
+ "Hold Ctrl + Alt or the side mouse button on Windows, or your own shortcut on Hyprland and Sway. No hunting for a corner.": "در ویندوز Ctrl + Alt یا دکمهٔ کناری موس را نگه دارید؛ در Hyprland و Sway میان‌بر خودتان را. لازم نیست دنبال گوشهٔ صفحه بگردید.",
+ "spoke-win hooks · spoke-linux IPC": "spoke-win hooks · spoke-linux IPC",
+ "Window Wheel": "چرخ پنجره‌ها",
+ "Every open app is a *slice*.": "هر برنامهٔ باز یک *برش* است.",
+ "Multi-window apps fan out into outer subnodes so you glide straight to the exact document or launch a fresh window on release.": "برنامه‌های چندپنجره‌ای به شاخه‌های بیرونی باز می‌شوند تا مستقیم سراغ سند دقیق بروید یا با رها کردن، پنجرهٔ تازه باز کنید.",
+ "tiny-skia software renderer": "موتور رسم نرم‌افزاری tiny-skia",
+ "Media Hub": "مرکز رسانه",
+ "Music controls sit in the *center*.": "کنترل موسیقی در *مرکز* است.",
+ "Album art, play/pause, skip, progress scrubbing, and scroll-wheel volume work with Spotify, browsers, and system media players.": "کاور آلبوم، پخش و توقف، رد کردن، جابه‌جایی و صدا با چرخ موس، در Spotify، مرورگرها و پخش‌کننده‌های سیستم کار می‌کند.",
+ "Zero extra popup windows": "بدون پنجرهٔ بازشوندهٔ اضافه",
+ "Quick Tools": "ابزارهای سریع",
+ "Six utilities, one *flick* away.": "شش ابزار، یک *حرکت* دورتر.",
+ "Draggable floating panels for timer, calculator, screen color picker, clipboard history, quick notes, screenshots, and Caffeine.": "پنل‌های شناور و جابه‌جاشدنی برای تایمر، ماشین‌حساب، انتخاب رنگ، تاریخچهٔ کلیپ‌بورد، یادداشت، عکس صفحه و Caffeine.",
+ "Always movable, never modal": "همیشه جابه‌جاشدنی، هرگز مسدودکننده",
+ "Side Dock": "داک کناری",
+ "Park windows on the *edge*.": "پنجره‌ها را روی *لبه* بگذارید.",
+ "Click the quiet lip on the right side of the monitor to park active windows, pin notes, and keep screenshots ready to pull back.": "روی لبهٔ آرام سمت راست نمایشگر کلیک کنید تا پنجره‌ها را کنار بگذارید، یادداشت سنجاق کنید و عکس‌ها را آمادهٔ برگشت نگه دارید.",
+ "Windows layered UI · wlr-layer-shell": "رابط لایه‌ای ویندوز · wlr-layer-shell"
+}</script>
+  <script src="../i18n.js" defer></script>
+  <script src="../stack.js" defer></script>
+  <script src="../app.js" defer></script>
+</body>
+</html>

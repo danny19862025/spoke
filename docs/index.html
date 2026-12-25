@@ -10,7 +10,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600&family=Archivo:wdth,wght@100..125,300..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="canonical" href="https://danny19862025.github.io/spoke/">
+  <!-- hreflang -->
+  <link rel="alternate" hreflang="en" href="https://danny19862025.github.io/spoke/">
+  <link rel="alternate" hreflang="fa" href="https://danny19862025.github.io/spoke/fa/">
+  <link rel="alternate" hreflang="es" href="https://danny19862025.github.io/spoke/es/">
+  <link rel="alternate" hreflang="fr" href="https://danny19862025.github.io/spoke/fr/">
+  <link rel="alternate" hreflang="de" href="https://danny19862025.github.io/spoke/de/">
+  <link rel="alternate" hreflang="pt-BR" href="https://danny19862025.github.io/spoke/pt/">
+  <link rel="alternate" hreflang="ar" href="https://danny19862025.github.io/spoke/ar/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://danny19862025.github.io/spoke/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://danny19862025.github.io/spoke/">
+  <!-- /hreflang -->
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="lang.css">
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -31,6 +44,7 @@
     </div>
 
     <div class="nav-right">
+      <!-- languages --><details class="lang" translate="no"><summary aria-label="Language: English"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg><span class="lang-name">English</span></summary><ul><li><a href="./" lang="en" hreflang="en" aria-current="true">English</a></li><li><a href="fa/" lang="fa" hreflang="fa">فارسی</a></li><li><a href="es/" lang="es" hreflang="es">Español</a></li><li><a href="fr/" lang="fr" hreflang="fr">Français</a></li><li><a href="de/" lang="de" hreflang="de">Deutsch</a></li><li><a href="pt/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="ar/" lang="ar" hreflang="ar">العربية</a></li><li><a href="zh/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li></ul></details><!-- /languages -->
       <a href="#install" class="btn btn-primary btn-nav">
         Download
         <svg class="ico-sm arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -128,7 +142,7 @@
         </div>
 
         <div class="hero-scene reveal" style="--d:.14s" id="heroScene">
-          <div class="scene3d">
+          <div class="scene3d" translate="no">
             <div class="world" id="heroWorld">
               <div class="floor" aria-hidden="true"></div>
 
@@ -663,6 +677,7 @@ cargo build --release -p spoke-linux</code></pre>
     </section>
   </main>
 
+  <script src="i18n.js" defer></script>
   <script src="stack.js" defer></script>
   <script src="app.js" defer></script>
 </body>

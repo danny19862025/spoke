@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spoke — 适用于 Windows 和 Linux 的径向窗口启动器</title>
+  <meta name="description" content="用 Rust 编写的小巧快速的径向启动器，专为你已打开的窗口而做。按住快捷键，滑到一个扇区，松手即可切换，还能在中心控制音乐。">
+  <meta name="theme-color" content="#090A0D">
+  <link rel="icon" type="image/svg+xml" href="../assets/spoke.svg">
+  <link rel="canonical" href="https://danny19862025.github.io/spoke/zh/">
+  <!-- hreflang -->
+  <link rel="alternate" hreflang="en" href="https://danny19862025.github.io/spoke/">
+  <link rel="alternate" hreflang="fa" href="https://danny19862025.github.io/spoke/fa/">
+  <link rel="alternate" hreflang="es" href="https://danny19862025.github.io/spoke/es/">
+  <link rel="alternate" hreflang="fr" href="https://danny19862025.github.io/spoke/fr/">
+  <link rel="alternate" hreflang="de" href="https://danny19862025.github.io/spoke/de/">
+  <link rel="alternate" hreflang="pt-BR" href="https://danny19862025.github.io/spoke/pt/">
+  <link rel="alternate" hreflang="ar" href="https://danny19862025.github.io/spoke/ar/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://danny19862025.github.io/spoke/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://danny19862025.github.io/spoke/">
+  <!-- /hreflang -->
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../lang.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <nav class="nav capsule" aria-label="主导航">
+    <a href="#top" class="brand">
+      <svg class="brand-mark" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="44" stroke-linecap="round" aria-hidden="true">
+        <path d="M128 105V42M172 182l55 32M84 182l-55 32"/>
+      </svg>
+      <span>Spoke</span>
+    </a>
+
+    <div class="nav-links">
+      <a href="#architecture">架构</a>
+      <a href="#workspace">工作区</a>
+      <a href="#themes">主题</a>
+      <a href="#install">安装</a>
+    </div>
+
+    <div class="nav-right">
+      <!-- languages --><details class="lang" translate="no"><summary aria-label="Language: 简体中文"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg><span class="lang-name">简体中文</span></summary><ul><li><a href="../" lang="en" hreflang="en">English</a></li><li><a href="../fa/" lang="fa" hreflang="fa">فارسی</a></li><li><a href="../es/" lang="es" hreflang="es">Español</a></li><li><a href="../fr/" lang="fr" hreflang="fr">Français</a></li><li><a href="../de/" lang="de" hreflang="de">Deutsch</a></li><li><a href="../pt/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="../ar/" lang="ar" hreflang="ar">العربية</a></li><li><a href="../zh/" lang="zh-Hans" hreflang="zh-Hans" aria-current="true">简体中文</a></li></ul></details><!-- /languages -->
+      <a href="#install" class="btn btn-primary btn-nav">
+        下载 <svg class="ico-sm arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3.5 8h9M8.75 4.25 12.5 8l-3.75 3.75"/>
+        </svg>
+      </a>
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="打开或关闭菜单" aria-expanded="false" aria-controls="mobileNav">
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="mobile-nav" id="mobileNav" hidden>
+    <a href="#architecture">架构</a>
+    <a href="#workspace">工作区</a>
+    <a href="#themes">主题</a>
+    <a href="#install">安装</a>
+    <a href="https://github.com/danny19862025/spoke" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+
+  <main id="main">
+    <header class="hero" id="hero">
+      <div class="hero-wrap">
+        <div class="hero-copy">
+          <p class="hero-meta reveal">
+            <span class="meta-dot" aria-hidden="true"></span>
+            <span>v0.3.1 · Rust · Windows 10/11 和 Wayland</span>
+          </p>
+
+          <h1 class="hero-title reveal" style="--d:.06s">
+            你打开的窗口，<br> <span class="title-soft">就在指针下。</span>
+          </h1>
+
+          <p class="lede reveal" style="--d:.12s">
+            按住快捷键，转盘就在光标下打开。移到一个扇区，松手，就进入那个窗口；专辑封面和播放控制都在中心。
+          </p>
+
+          <div class="cta-row reveal" style="--d:.18s">
+            <a href="https://github.com/danny19862025/spoke/releases/latest/download/SpokeSetup.exe" class="btn btn-primary btn-lg">
+              下载 Windows 版 <svg class="ico-sm arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 2.5v8.25M4.75 7.5 8 10.75 11.25 7.5M2.75 13.25h10.5"/>
+              </svg>
+            </a>
+            <a href="#install" class="btn btn-ghost btn-lg">
+              Linux 和 NixOS
+            </a>
+            <a href="https://github.com/danny19862025/spoke" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-lg">
+              GitHub 源代码
+            </a>
+            <a href="https://buymeacoffee.com/danny1986" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-lg">
+              <svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6.5h7.5v4.25a2.5 2.5 0 0 1-2.5 2.5H5.5a2.5 2.5 0 0 1-2.5-2.5zM10.5 7.5h.75a1.75 1.75 0 0 1 0 3.5h-.75M5.25 2.25v1.75M8.25 2.25v1.75"/>
+              </svg> 请我喝杯咖啡
+            </a>
+          </div>
+
+          <div class="chips reveal" style="--d:.24s" id="heroChips" role="tablist" aria-label="互动演示焦点">
+            <button type="button" class="chip active" role="tab" aria-selected="true" data-mode="wheel">
+              <span class="chip-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.8"/><path d="M12 4v5.2M18.9 16l-4.5-2.6M5.1 16l4.5-2.6"/></svg>
+              </span>
+              <span class="chip-text">
+                <strong>窗口转盘</strong>
+                <small>按住、滑动、松手</small>
+              </span>
+              <span class="chip-bar" aria-hidden="true"></span>
+            </button>
+
+            <button type="button" class="chip" role="tab" aria-selected="false" data-mode="media">
+              <span class="chip-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><polygon points="10.2,8.8 15.8,12 10.2,15.2"/></svg>
+              </span>
+              <span class="chip-text">
+                <strong>媒体中心</strong>
+                <small>音量环、进度条</small>
+              </span>
+              <span class="chip-bar" aria-hidden="true"></span>
+            </button>
+
+            <button type="button" class="chip" role="tab" aria-selected="false" data-mode="dock">
+              <span class="chip-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M14.5 4v16"/></svg>
+              </span>
+              <span class="chip-text">
+                <strong>侧边坞</strong>
+                <small>停放窗口和便签</small>
+              </span>
+              <span class="chip-bar" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-scene reveal" style="--d:.14s" id="heroScene">
+          <div class="scene3d" translate="no">
+            <div class="world" id="heroWorld">
+              <div class="floor" aria-hidden="true"></div>
+
+              <div class="plate plate-top-left" aria-hidden="true">
+                <i class="tick tl">+</i><i class="tick br">+</i>
+                <span class="plate-k">Trigger</span>
+                <div class="kbd-row"><kbd>Ctrl</kbd><span>+</span><kbd>Alt</kbd></div>
+                <span class="plate-sub">or mouse back button</span>
+              </div>
+
+              <div class="plate plate-bottom-left" aria-hidden="true">
+                <i class="tick tl">+</i><i class="tick tr">+</i><i class="tick bl">+</i><i class="tick br">+</i>
+                <span class="plate-k">Active surface</span>
+                <span class="plate-v" id="heroReadout">Edge · 3 windows</span>
+                <span class="plate-sub" id="heroReadoutSub">Release to focus Edge 2</span>
+              </div>
+
+              <div class="plate plate-right" id="heroDockCard" aria-label="Side dock preview">
+                <i class="tick tl">+</i><i class="tick tr">+</i><i class="tick bl">+</i><i class="tick br">+</i>
+                <div class="dock-head">
+                  <span>Dock</span>
+                  <span class="dock-btn">+ Park</span>
+                </div>
+                <div class="dock-list">
+                  <div class="dock-item"><strong>Explorer</strong><span>Holiday photos</span></div>
+                  <div class="dock-item"><strong>Notepad</strong><span>Shopping list.txt</span></div>
+                  <div class="dock-item"><strong>Screenshot</strong><span>10-24-05.png</span></div>
+                  <div class="dock-item"><strong>Quick note</strong><span>Call the bank before 4</span></div>
+                </div>
+              </div>
+
+              <div class="pedestal" aria-hidden="true">
+                <div class="ped-face ped-top"></div>
+                <div class="ped-face ped-front"></div>
+                <div class="ped-face ped-side"></div>
+              </div>
+
+              <div class="wheel-mount" id="heroWheelMount">
+                <div class="subnode-fan" id="heroSubnodes" aria-label="Window instances">
+                  <button type="button" class="subnode" data-win="Edge 1">Edge 1</button>
+                  <button type="button" class="subnode active" data-win="Edge 2">Edge 2</button>
+                  <button type="button" class="subnode" data-win="Edge 3">Edge 3</button>
+                </div>
+
+                <div class="wheel-shell" id="heroWheel" aria-label="Interactive Spoke radial wheel preview">
+                  <svg class="wheel-svg" viewBox="0 0 320 320" role="img" aria-label="Six-slice Spoke wheel">
+                    <circle cx="160" cy="160" r="154" class="w-ring-bg"/>
+                    <g id="heroSlices"></g>
+                    <circle cx="160" cy="160" r="154" class="w-rim"/>
+                    <circle cx="160" cy="160" r="72" class="w-hub-ring"/>
+                    <circle cx="160" cy="160" r="72" class="w-volume-arc" id="heroVolArc" stroke-dasharray="452.4" stroke-dashoffset="130"/>
+                  </svg>
+
+                  <div class="wheel-hub" id="heroHub">
+                    <span class="hub-vol" id="heroVolLabel">72%</span>
+                    <strong class="hub-track" id="heroTrack">Night Drive</strong>
+                    <span class="hub-artist">Demo Artist</span>
+                    <div class="hub-controls">
+                      <button type="button" class="hub-btn" id="heroPrev" aria-label="Previous track">
+                        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3.5 3.5h1.5v9H3.5zM12.5 3.8v8.4L6.2 8z"/></svg>
+                      </button>
+                      <button type="button" class="hub-btn hub-play" id="heroPlay" aria-label="Play or pause" aria-pressed="true">
+                        <svg class="ico-pause" viewBox="0 0 16 16" fill="currentColor"><rect x="4" y="3" width="2.8" height="10" rx=".8"/><rect x="9.2" y="3" width="2.8" height="10" rx=".8"/></svg>
+                        <svg class="ico-play" viewBox="0 0 16 16" fill="currentColor"><path d="M4.8 3.2 12.6 8l-7.8 4.8z"/></svg>
+                      </button>
+                      <button type="button" class="hub-btn" id="heroNext" aria-label="Next track">
+                        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M11 3.5h1.5v9H11zM3.5 3.8v8.4L9.8 8z"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="scene-hint">将指针移到扇区上，点击播放，或在转盘上滚动以调节音量。</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="spec-strip" aria-label="技术概览">
+      <div class="wrap spec-grid">
+        <div class="spec-cell">
+          <span class="spec-label">核心</span>
+          <strong>Rust + tiny-skia</strong>
+        </div>
+        <div class="spec-cell">
+          <span class="spec-label">Windows</span>
+          <strong>Windows 10 和 11 x64</strong>
+        </div>
+        <div class="spec-cell">
+          <span class="spec-label">Linux</span>
+          <strong>Wayland · Hyprland · Sway</strong>
+        </div>
+        <div class="spec-cell">
+          <span class="spec-label">许可证</span>
+          <strong>MIT · 免费开源</strong>
+        </div>
+      </div>
+    </div>
+
+    <section class="section section-video" id="video">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="eyebrow">演示</p>
+          <h2 class="h2" data-reveal-words>15 秒了解 Spoke。</h2>
+        </div>
+        <video class="demo-video" controls playsinline preload="none" width="1920" height="1080" poster="../assets/spoke-demo.jpg" aria-label="演示：按住 Ctrl 和 Alt，移到一个窗口后松手。接着是音乐控制、快捷工具、侧边坞和八款主题。">
+          <source src="../assets/spoke-demo.mp4" type="video/mp4">
+          <a href="../assets/spoke-demo.mp4">下载视频</a>
+        </video>
+      </div>
+    </section>
+
+    <section class="stack-band" id="architecture" aria-label="Spoke 的五个层次">
+      <div class="sf" id="stackRoot" data-theme="dark">
+        <div class="sf-panel">
+          <div class="sf-slot" id="stackSlot"></div>
+          <div class="sf-list" id="stackList">
+            <span class="sf-rail" aria-hidden="true"></span>
+            <span class="sf-fill" id="stackFill" aria-hidden="true"></span>
+            <span class="sf-cap" aria-hidden="true"></span>
+            <ol id="stackSteps"></ol>
+          </div>
+        </div>
+
+        <div class="sf-stage-wrap">
+          <div class="sf-stage" id="stackStage">
+            <svg class="sf-grain" aria-hidden="true">
+              <filter id="sfGrain" x="0" y="0" width="100%" height="100%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>
+                <feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.65 0"/>
+              </filter>
+              <rect width="100%" height="100%" filter="url(#sfGrain)"/>
+            </svg>
+            <div class="sf-glow" aria-hidden="true"></div>
+
+            <button type="button" class="sf-mode mono-narrow" id="stackMode" aria-label="将架构展示切换为浅色模式" aria-pressed="false">
+              <svg width="20" height="20" viewBox="0 0 22 22" aria-hidden="true">
+                <path class="pa" d="M11 3 L19 7 L11 11 L3 7 Z"/>
+                <path class="pb" d="M11 11 L19 15 L11 19 L3 15 Z"/>
+              </svg>
+              <span class="sf-mode-word" id="stackModeWord">深色</span>
+            </button>
+
+            <canvas id="stackCanvas" role="img" aria-label="Spoke 五层结构的互动 3D 分解图：触发、窗口转盘、媒体中心、快捷工具和侧边坞"></canvas>
+          </div>
+        </div>
+
+        <div class="sf-bars">
+          <div class="sf-bars-row"><ol id="stackBars"></ol></div>
+          <div class="sf-now" id="stackNow" aria-hidden="true">
+            <span class="n mono-narrow"></span>
+            <span class="t"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="workspace">
+      <div class="wrap">
+        <div class="ws-head reveal">
+          <div class="section-head ws-title-block">
+            <p class="eyebrow">工作区视图</p>
+            <h2 class="h2" data-reveal-words>为已经打开的应用而做。</h2>
+            <p class="lede">Spoke 直接绘制到原生分层表面，<code>spoke-core</code> 由 Windows 和 Wayland 共用。没有浏览器运行时，也不用在任务栏里找。</p>
+          </div>
+
+          <div class="ws-controls" aria-label="幻灯片控制">
+            <span class="ws-counter mono-narrow" id="wsCounter" aria-live="polite">01 / 04</span>
+            <div class="ws-arrows">
+              <button type="button" class="ws-arrow" id="wsPrev" aria-label="上一个视图">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 3.5 5.5 8 10 12.5"/>
+                </svg>
+              </button>
+              <button type="button" class="ws-arrow" id="wsNext" aria-label="下一个视图">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 3.5 10.5 8 6 12.5"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ws-tabs reveal" style="--d:.08s" id="wsTabs" role="tablist" aria-label="功能幻灯片">
+          <span class="ws-tab-indicator" id="wsIndicator" aria-hidden="true"></span>
+          <button type="button" class="ws-tab active" role="tab" aria-selected="true" aria-controls="wsSlide0" data-slide="0">
+            <span class="mono-narrow">01</span>
+            <span>转盘 + 侧边坞</span>
+          </button>
+          <button type="button" class="ws-tab" role="tab" aria-selected="false" aria-controls="wsSlide1" data-slide="1">
+            <span class="mono-narrow">02</span>
+            <span>快捷工具</span>
+          </button>
+          <button type="button" class="ws-tab" role="tab" aria-selected="false" aria-controls="wsSlide2" data-slide="2">
+            <span class="mono-narrow">03</span>
+            <span>原生 Wayland</span>
+          </button>
+          <button type="button" class="ws-tab" role="tab" aria-selected="false" aria-controls="wsSlide3" data-slide="3">
+            <span class="mono-narrow">04</span>
+            <span>控制</span>
+          </button>
+        </div>
+
+        <div class="ws-viewport reveal reveal-wipe" style="--d:.14s" id="wsViewport" aria-roledescription="carousel" aria-label="Spoke 工作区功能">
+          <div class="ws-track" id="wsTrack">
+            <article class="card ws-slide active" id="wsSlide0" role="tabpanel" aria-label="01 转盘与侧边坞">
+              <div class="card-copy ws-slide-copy">
+                <span class="card-index mono-narrow">01 · 转盘 + 侧边坞</span>
+                <h3>每个打开的应用都是一个扇区。</h3>
+                <p>有多个窗口的应用会向外展开子节点，一个动作就能选中具体文档或打开新窗口。点击右侧边缘的小凸起，可以停放窗口、便签和截图。</p>
+                <ul class="detail-list">
+                  <li>在 Windows 上按住 <code>Ctrl + Alt</code> 或鼠标后退键</li>
+                  <li>在 Hyprland 上，安装程序会为你选一个空闲快捷键</li>
+                  <li>滚动或拖动圆环调节音量，点击进度条跳转</li>
+                </ul>
+              </div>
+              <figure class="shot-frame ws-slide-media">
+                <img src="../assets/wheel.png" alt="Spoke 转盘：Edge 展开为三个窗口，中心正在播放 Night Drive，右侧侧边坞已打开" width="1280" height="800" loading="eager" decoding="async">
+              </figure>
+            </article>
+
+            <article class="card ws-slide" id="wsSlide1" role="tabpanel" aria-label="02 快捷工具">
+              <div class="card-copy ws-slide-copy">
+                <span class="card-index mono-narrow">02 · 快捷工具</span>
+                <h3>六个悬浮面板，外加 Caffeine。</h3>
+                <p>计时器、计算器、屏幕取色器、剪贴板历史、快速便签、截图，以及让屏幕保持常亮的 Caffeine 开关。每个面板都能轻松拖动，不会碍事。</p>
+                <ul class="detail-list">
+                  <li>内置计时器、计算器和 HEX/RGB 屏幕取色器</li>
+                  <li>可搜索的剪贴板历史，一键复制</li>
+                  <li>把便签或截图直接固定到侧边坞</li>
+                </ul>
+              </div>
+              <figure class="shot-frame ws-slide-media">
+                <img src="../assets/tools.png" alt="Spoke 快捷工具面板：计时器、计算器、取色器、剪贴板历史、快速便签和截图" width="1200" height="900" loading="eager" decoding="async">
+              </figure>
+            </article>
+
+            <article class="card ws-slide" id="wsSlide2" role="tabpanel" aria-label="03 原生 Wayland">
+              <div class="card-copy ws-slide-copy">
+                <span class="card-index mono-narrow">03 · 原生 Wayland</span>
+                <h3>在 Hyprland 和 Sway 上同样出色。</h3>
+                <p>独立的 <code>spoke-linux</code> crate 直接使用 <code>wlr-layer-shell</code>，提供静态 x86_64 musl 程序和 Nix flake。媒体控制、通知和 Caffeine 通过 systemd 集成。</p>
+                <ul class="detail-list">
+                  <li>在 x86_64 Linux 上无需任何外部运行库</li>
+                  <li>在 Hyprland 和 Sway 上原生列出窗口并切换焦点</li>
+                  <li>用 <code>nix run github:danny19862025/spoke</code> 立即试用</li>
+                </ul>
+              </div>
+              <figure class="shot-frame ws-slide-media">
+                <img src="../assets/hyprland.png" alt="在 Hyprland 上打开的 Spoke 转盘，旁边是终端和计算器" width="1280" height="800" loading="eager" decoding="async">
+              </figure>
+            </article>
+
+            <article class="card ws-slide" id="wsSlide3" role="tabpanel" aria-label="04 操作">
+              <div class="card-copy ws-slide-copy" id="shortcuts">
+                <span class="card-index mono-narrow">04 · 操作</span>
+                <h3>转盘打开时，键盘一样快。</h3>
+                <p>手可以留在鼠标上，也可以完全用键盘操作转盘。每个按键都直接对应一个扇区或播放操作。</p>
+                <div class="key-table" role="table" aria-label="转盘键盘操作">
+                  <div class="key-row" role="row"><span role="cell"><kbd>1</kbd>–<kbd>9</kbd></span><span role="cell">选择该扇区</span></div>
+                  <div class="key-row" role="row"><span role="cell"><kbd>Space</kbd></span><span role="cell">播放或暂停</span></div>
+                  <div class="key-row" role="row"><span role="cell"><kbd>←</kbd> <kbd>→</kbd></span><span role="cell">上一首或下一首</span></div>
+                  <div class="key-row" role="row"><span role="cell"><kbd>↑</kbd> <kbd>↓</kbd></span><span role="cell">调节系统音量</span></div>
+                  <div class="key-row" role="row"><span role="cell"><kbd>Esc</kbd></span><span role="cell">关闭转盘</span></div>
+                </div>
+              </div>
+
+              <div class="code-stack ws-slide-media">
+                <div class="code-tabs" role="tablist" aria-label="Wayland 快捷键配置">
+                  <button type="button" class="code-tab active" role="tab" aria-selected="true" data-cfg="hypr">Hyprland</button>
+                  <button type="button" class="code-tab" role="tab" aria-selected="false" data-cfg="lua">hyprland.lua</button>
+                  <button type="button" class="code-tab" role="tab" aria-selected="false" data-cfg="sway">sway/config</button>
+                </div>
+                <div class="code-panel">
+                  <button type="button" class="copy-btn" data-copy-target="shortcutCode">复制</button>
+                  <pre class="code-block" id="shortcutCode"><code># The installer adds a shortcut. To change it:
+spoke shortcut "ALT + grave"
+
+# Or use the mouse back button (click a slice to pick)
+spoke shortcut "mouse:275"</code></pre>
+                </div>
+                <p class="code-note">在 Hyprland 上，你也可以在 <strong>Settings → Controls</strong> 中直接按下新按键。如果已被占用，Spoke 会提示你。</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="themes">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="eyebrow">外观实验室</p>
+          <h2 class="h2" data-reveal-words>八款主题，任何透明度下文字都清晰。</h2>
+          <p class="lede"><code>crates/spoke-core/src/theme.rs</code> 中的每套配色都经过 WCAG AA 对比度测试。透明度只影响背景，图标、标签和高亮始终清晰。</p>
+        </div>
+
+        <div class="lab">
+          <div class="surface lab-stage reveal reveal-wipe">
+            <div class="lab-backdrop" id="labBackdrop">
+              <div class="lab-desktop-grid" aria-hidden="true"></div>
+              <div class="lab-wheel" id="labWheel" aria-label="Spoke 转盘主题实时预览">
+                <svg viewBox="0 0 280 280" class="lab-wheel-svg" id="labWheelSvg" role="img" aria-label="主题转盘预览"></svg>
+                <div class="lab-hub" id="labHub">
+                  <strong id="labThemeTitle">Obsidian Glass</strong>
+                  <span id="labTrackMeta">Night Drive · 01:42</span>
+                  <div class="lab-progress"><i id="labProgressFill"></i></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lab-tokens reveal reveal-stagger" aria-label="当前主题数值">
+              <div class="tok"><span class="tok-k">圆环</span><code id="tokRing">#222E42</code></div>
+              <div class="tok"><span class="tok-k">强调色</span><code id="tokAccent">#8AB4F8</code></div>
+              <div class="tok"><span class="tok-k">画布</span><code id="tokCanvas">#181A1F</code></div>
+              <div class="tok"><span class="tok-k">明暗</span><code id="tokPolarity">Dark</code></div>
+            </div>
+          </div>
+
+          <div class="surface lab-controls reveal" style="--d:.1s">
+            <div class="lab-controls-head">
+              <span class="mono-narrow">内置主题（8）</span>
+              <span class="mono-narrow" id="labAlphaSummary">透明度 0%</span>
+            </div>
+
+            <div class="theme-grid reveal reveal-stagger" id="themeGrid" role="radiogroup" aria-label="选择 Spoke 主题"></div>
+
+            <div class="slider-block">
+              <label for="transparencyRange">
+                <span>背景透明度</span>
+                <output id="transparencyOut" class="mono-narrow">0%</output>
+              </label>
+              <input type="range" id="transparencyRange" min="0" max="70" step="5" value="0">
+              <p class="slider-note">对应 <code>Theme::with_transparency(percent)</code>：背景的不透明度降低，正文和强调色保持 100%。</p>
+            </div>
+
+            <figure class="shot-mini reveal reveal-wipe" style="--d:.12s">
+              <img src="../assets/themes.png" alt="Spoke 内置的八款转盘主题并排展示" width="1280" height="640" loading="lazy" decoding="async">
+              <figcaption>直接截取自 Spoke 原生渲染器的八套配色。</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="terminus" id="install">
+      <div class="wrap">
+        <div class="term reveal" id="terminusCard">
+          <div class="term-glow" aria-hidden="true"></div>
+
+          <div class="term-top">
+            <div class="term-copy reveal">
+              <p class="eyebrow">安装</p>
+              <h2 class="h2" data-reveal-words>一分钟内装好。</h2>
+              <p class="lede">Windows 上按用户安装，不会弹出管理员提示。Wayland 上可用零依赖静态程序或 Nix flake。</p>
+
+              <div class="install-tabs" role="tablist" aria-label="各平台安装说明">
+                <button type="button" class="install-tab active" role="tab" aria-selected="true" data-os="windows">Windows 10/11</button>
+                <button type="button" class="install-tab" role="tab" aria-selected="false" data-os="linux">Linux x86_64</button>
+                <button type="button" class="install-tab" role="tab" aria-selected="false" data-os="nixos">NixOS</button>
+                <button type="button" class="install-tab" role="tab" aria-selected="false" data-os="source">从源代码构建</button>
+              </div>
+            </div>
+
+            <div class="term-downloads reveal reveal-stagger" style="--d:.08s">
+              <a href="https://github.com/danny19862025/spoke/releases/latest/download/SpokeSetup.exe" class="dl-row">
+                <div>
+                  <strong>SpokeSetup.exe</strong>
+                  <span>版本 0.3.1 · Windows 10 / 11 · 64 位用户安装程序</span>
+                </div>
+                <span class="dl-action">下载</span>
+              </a>
+              <a href="https://github.com/danny19862025/spoke/releases/latest/download/spoke-linux-x86_64.tar.gz" class="dl-row">
+                <div>
+                  <strong>spoke-linux-x86_64.tar.gz</strong>
+                  <span>版本 0.3.1 · 静态 musl 程序 · <em class="dl-highlight">仅限 Hyprland 和 Sway</em></span>
+                </div>
+                <span class="dl-action">下载</span>
+              </a>
+              <a href="https://github.com/danny19862025/spoke/releases/latest" target="_blank" rel="noopener noreferrer" class="dl-row dl-row-quiet">
+                <div>
+                  <strong>所有版本与校验和</strong>
+                  <span>github.com/danny19862025/spoke</span>
+                </div>
+                <span class="dl-action">GitHub →</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="install-body reveal" style="--d:.12s" id="installBody">
+            <div class="install-pane" data-pane="windows">
+              <ol class="step-list">
+                <li>下载并打开 <code>SpokeSetup.exe</code>。安装程序未签名，Windows SmartScreen 可能会询问：选择<strong>更多信息</strong>，再选择<strong>仍要运行</strong>。</li>
+                <li>安装结束时保持勾选 <strong>Start Spoke</strong>。无需管理员权限。</li>
+                <li>按住 <code>Ctrl + Alt</code>（或鼠标后退键）打开转盘。可在 <strong>Settings → General → Launch on startup</strong> 中开启自动启动。</li>
+              </ol>
+              <p class="pane-meta">设置保存在 <code>%APPDATA%\spoke</code>。更新时会保留你的配置。</p>
+            </div>
+
+            <div class="install-pane" data-pane="linux" hidden>
+              <div class="install-notice" role="note">
+                <svg class="notice-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="10" cy="10" r="8"/>
+                  <path d="M10 9.2v4.3M10 6.5h.01"/>
+                </svg>
+                <p><strong>仅在 Hyprland 和 Sway 上安装。</strong>Linux 需要支持 <code>wlr-layer-shell</code> 的 Wayland 合成器，不支持 GNOME 和 X11。</p>
+              </div>
+              <div class="code-panel">
+                <button type="button" class="copy-btn" data-copy-target="linuxInstallCode">复制</button>
+                <pre class="code-block" id="linuxInstallCode"><code>curl -LO https://github.com/danny19862025/spoke/releases/latest/download/spoke-linux-x86_64.tar.gz
+tar xf spoke-linux-x86_64.tar.gz
+./spoke-linux-x86_64/install.sh
+
+# Optional helper tools (Arch example)
+sudo pacman -S --needed wl-clipboard grim slurp wireplumber curl</code></pre>
+              </div>
+              <p class="pane-meta">设置位于 <code>~/.config/spoke</code>。在 Hyprland 上，安装程序会添加快捷键并在登录时启动 Spoke。在 Sway 上请<a href="https://github.com/danny19862025/spoke#sway">自行添加快捷键</a>。</p>
+            </div>
+
+            <div class="install-pane" data-pane="nixos" hidden>
+              <div class="install-notice" role="note">
+                <svg class="notice-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="10" cy="10" r="8"/>
+                  <path d="M10 9.2v4.3M10 6.5h.01"/>
+                </svg>
+                <p><strong>仅在 Hyprland 和 Sway 上安装。</strong>需要支持 <code>wlr-layer-shell</code> 的 Wayland，不支持 GNOME 和 X11。</p>
+              </div>
+              <div class="code-panel">
+                <button type="button" class="copy-btn" data-copy-target="nixInstallCode">复制</button>
+                <pre class="code-block" id="nixInstallCode"><code># Try without installing
+nix run github:danny19862025/spoke
+
+# Or add to flake.nix inputs
+spoke = {
+  url = "github:danny19862025/spoke";
+  inputs.nixpkgs.follows = "nixpkgs";
+};
+# environment.systemPackages = [ spoke.packages.x86_64-linux.default ];</code></pre>
+              </div>
+              <p class="pane-meta">Nix 包已自带 <code>wl-clipboard</code>、<code>grim</code>、<code>slurp</code>、<code>wireplumber</code> 和 <code>curl</code>。重建后运行 <code>spoke setup</code>，即可在 Hyprland 上添加快捷键并在登录时启动 Spoke。</p>
+            </div>
+
+            <div class="install-pane" data-pane="source" hidden>
+              <div class="code-panel">
+                <button type="button" class="copy-btn" data-copy-target="sourceInstallCode">复制</button>
+                <pre class="code-block" id="sourceInstallCode"><code>git clone https://github.com/danny19862025/spoke.git
+cd spoke
+
+# On Windows
+cargo build --release -p spoke-win
+
+# On Linux
+cargo build --release -p spoke-linux</code></pre>
+              </div>
+              <p class="pane-meta">项目 crate：<code>crates/spoke-core</code>（渲染、主题、工具、转盘）、<code>crates/spoke-win</code>（Windows）、<code>crates/spoke-linux</code>（Wayland）。</p>
+            </div>
+          </div>
+
+          <div class="term-faq reveal" id="faq">
+            <h3 class="faq-heading">常见问题与排查</h3>
+            <div class="faq-list reveal reveal-stagger">
+              <div class="q">
+                <button type="button" aria-expanded="false">
+                  <span>为什么 Windows 提示“Windows 已保护你的电脑”？</span>
+                  <span class="plus" aria-hidden="true"></span>
+                </button>
+                <div class="a"><div><p>这个开源安装程序尚未进行代码签名。选择<strong>更多信息</strong>，再选择<strong>仍要运行</strong>；也可以查看源代码并用 <code>cargo build --release</code> 自行构建。</p></div></div>
+              </div>
+              <div class="q">
+                <button type="button" aria-expanded="false">
+                  <span>转盘在 Windows 或 Linux 上打不开。</span>
+                  <span class="plus" aria-hidden="true"></span>
+                </button>
+                <div class="a"><div><p>在 Windows 上，确认系统托盘中有 Spoke 图标（包括隐藏图标），如果其他应用占用了 <code>Ctrl + Alt</code>，请查看 <strong>Settings → Controls</strong>。在 Linux 上，在终端运行 <code>spoke wheel</code> 查看具体诊断信息。在 Hyprland 上，<code>spoke shortcut</code> 会显示 Spoke 使用的按键。</p></div></div>
+              </div>
+              <div class="q">
+                <button type="button" aria-expanded="false">
+                  <span>如何更改快捷键？</span>
+                  <span class="plus" aria-hidden="true"></span>
+                </button>
+                <div class="a"><div><p>在 Windows 和 Hyprland 上打开 <strong>Settings → Controls</strong>。在 Hyprland 上也可以在终端运行 <code>spoke shortcut "ALT + grave"</code>。在 Sway 上，请修改 Sway 配置中的对应行。</p></div></div>
+              </div>
+              <div class="q">
+                <button type="button" aria-expanded="false">
+                  <span>Spoke 能在 GNOME 或 X11 上使用吗？</span>
+                  <span class="plus" aria-hidden="true"></span>
+                </button>
+                <div class="a"><div><p>不能。在 Linux 上，Spoke 依赖 Wayland 的 <code>wlr-layer-shell</code> 协议，Hyprland 和 Sway 等合成器支持它。GNOME 没有实现该协议，X11 也不受支持。</p></div></div>
+              </div>
+              <div class="q">
+                <button type="button" aria-expanded="false">
+                  <span>我的设置和主题保存在哪里？</span>
+                  <span class="plus" aria-hidden="true"></span>
+                </button>
+                <div class="a"><div><p>配置保存在本地：Windows 上是 <code>%APPDATA%\spoke</code>，Linux 上是 <code>~/.config/spoke</code>。运行新版安装程序会保留现有设置。</p></div></div>
+              </div>
+              <div class="q">
+                <button type="button" aria-expanded="false">
+                  <span>如何卸载 Spoke？</span>
+                  <span class="plus" aria-hidden="true"></span>
+                </button>
+                <div class="a"><div><p>在 Windows 上使用 <strong>Settings → Apps → Installed apps</strong>。在 Linux 上，从解压所在的文件夹运行 <code>./spoke-linux-x86_64/install.sh --uninstall</code>。在 Hyprland 上，这也会移除快捷键和登录启动。</p></div></div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="term-footer">
+            <div class="footer-brand">
+              <svg class="brand-mark" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="44" stroke-linecap="round" aria-hidden="true">
+                <path d="M128 105V42M172 182l55 32M84 182l-55 32"/>
+              </svg>
+              <span>Spoke · MIT 许可证</span>
+            </div>
+
+            <div class="footer-links">
+              <a href="https://github.com/danny19862025/spoke" target="_blank" rel="noopener noreferrer">仓库</a>
+              <a href="https://github.com/danny19862025/spoke/releases" target="_blank" rel="noopener noreferrer">版本发布</a>
+              <a href="https://github.com/danny19862025/spoke/issues" target="_blank" rel="noopener noreferrer">问题反馈</a>
+              <a href="https://buymeacoffee.com/danny1986" target="_blank" rel="noopener noreferrer">请我喝杯咖啡</a>
+              <a href="privacy.html">隐私</a>
+            </div>
+
+            <a href="#top" class="to-top" aria-label="回到顶部">
+              <span class="to-top-dot" aria-hidden="true">↑</span>
+              <span>顶部</span>
+            </a>
+          </footer>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="application/json" id="js-text">{
+ "Light": "浅色",
+ "Dark": "深色",
+ "{n}% transparency": "透明度 {n}%",
+ "Copied": "已复制",
+ "Play architecture tour": "播放架构演示",
+ "Pause architecture tour": "暂停架构演示",
+ "Switch architecture stage to light mode": "将架构展示切换为浅色模式",
+ "Switch architecture stage to dark mode": "将架构展示切换为深色模式",
+ "What happens when you *hold*.": "*按住* 时会发生什么。",
+ "Five native Rust layers take you from shortcut to window switch in one motion. Follow the sequence, drag to inspect, or pin any layer.": "五个原生 Rust 层次，让你一个动作就从快捷键到达目标窗口。可以跟随顺序观看，拖动查看，或固定某一层。",
+ "Trigger": "触发",
+ "Opens right *under* your pointer.": "就在指针 *下方* 打开。",
+ "Hold Ctrl + Alt or the side mouse button on Windows, or your own shortcut on Hyprland and Sway. No hunting for a corner.": "在 Windows 上按住 Ctrl + Alt 或鼠标侧键，在 Hyprland 和 Sway 上用你自己的快捷键。不必去找屏幕角落。",
+ "spoke-win hooks · spoke-linux IPC": "spoke-win hooks · spoke-linux IPC",
+ "Window Wheel": "窗口转盘",
+ "Every open app is a *slice*.": "每个打开的应用都是一个 *扇区*。",
+ "Multi-window apps fan out into outer subnodes so you glide straight to the exact document or launch a fresh window on release.": "多窗口应用会向外展开子节点，你可以直接滑到具体文档，或在松手时打开新窗口。",
+ "tiny-skia software renderer": "tiny-skia 软件渲染器",
+ "Media Hub": "媒体中心",
+ "Music controls sit in the *center*.": "音乐控制就在 *中心*。",
+ "Album art, play/pause, skip, progress scrubbing, and scroll-wheel volume work with Spotify, browsers, and system media players.": "专辑封面、播放暂停、切歌、拖动进度和滚轮音量，适用于 Spotify、浏览器和系统媒体播放器。",
+ "Zero extra popup windows": "没有多余的弹出窗口",
+ "Quick Tools": "快捷工具",
+ "Six utilities, one *flick* away.": "六个小工具，一 *划* 即达。",
+ "Draggable floating panels for timer, calculator, screen color picker, clipboard history, quick notes, screenshots, and Caffeine.": "可拖动的悬浮面板：计时器、计算器、屏幕取色器、剪贴板历史、便签、截图和 Caffeine。",
+ "Always movable, never modal": "随时可移动，从不阻挡操作",
+ "Side Dock": "侧边坞",
+ "Park windows on the *edge*.": "把窗口停在 *边缘*。",
+ "Click the quiet lip on the right side of the monitor to park active windows, pin notes, and keep screenshots ready to pull back.": "点击显示器右侧的小凸起，停放窗口、固定便签，并让截图随取随用。",
+ "Windows layered UI · wlr-layer-shell": "Windows 分层界面 · wlr-layer-shell"
+}</script>
+  <script src="../i18n.js" defer></script>
+  <script src="../stack.js" defer></script>
+  <script src="../app.js" defer></script>
+</body>
+</html>

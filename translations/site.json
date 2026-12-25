@@ -1,0 +1,20 @@
+{
+  "url": "https://danny19862025.github.io/spoke/",
+  "root": "docs",
+  "pages": [
+    "index.html",
+    "privacy.html"
+  ],
+  "scripts": [
+    "app.js",
+    "stack.js"
+  ],
+  "script_keys": {
+    "stack.js": [
+      "title",
+      "head",
+      "body",
+      "metric"
+    ]
+  }
+}

@@ -449,9 +449,9 @@
     if (tokRing) tokRing.textContent = toHex(t.ring);
     if (tokAccent) tokAccent.textContent = t.accent;
     if (tokCanvas) tokCanvas.textContent = t.canvas;
-    if (tokPolarity) tokPolarity.textContent = t.light ? 'Light' : 'Dark';
+    if (tokPolarity) tokPolarity.textContent = t.light ? tr('Light') : tr('Dark');
     if (transparencyOut) transparencyOut.textContent = `${transparency}%`;
-    if (labAlphaSummary) labAlphaSummary.textContent = `${transparency}% transparency`;
+    if (labAlphaSummary) labAlphaSummary.textContent = tr('{n}% transparency').replace('{n}', transparency);
   }
 
   if (themeGrid) {
@@ -507,7 +507,7 @@
       try {
         await navigator.clipboard.writeText(target.textContent || '');
         const prev = btn.textContent;
-        btn.textContent = 'Copied';
+        btn.textContent = tr('Copied');
         setTimeout(() => { btn.textContent = prev; }, 1600);
       } catch (err) {
         void err;

@@ -1,0 +1,195 @@
+1 | Spoke — Radialer Fenster-Launcher für Windows und Linux
+2 | Ein kleiner, schneller radialer Launcher in Rust für die Fenster, die schon offen sind. Kürzel halten, zu einem Segment gleiten, loslassen und die Musik über die Mitte steuern.
+3 | Zum Inhalt springen
+5 | Architektur
+6 | Arbeitsfläche
+7 | Themes
+8 | Installieren
+9 | Download <1/>
+10 | Menü öffnen oder schließen
+11 | Hauptnavigation
+13 | v0.3.1 · Rust · Windows 10/11 und Wayland
+14 | Deine offenen Fenster,<1/> <2>direkt am Mauszeiger.</2>
+15 | Halte ein Kürzel und unter dem Zeiger öffnet sich ein Rad. Geh auf ein Segment, lass los, und du bist im Fenster, mit Albumcover und Musiksteuerung in der Mitte.
+16 | Für Windows herunterladen <1/>
+17 | Linux und NixOS
+18 | Quellcode auf GitHub
+19 | <1/> Spendier mir einen Kaffee
+20 | Fensterrad
+21 | Halten, gleiten, loslassen
+22 | Medienzentrale
+23 | Lautstärkering, Suchleiste
+24 | Seitendock
+25 | Fenster und Notizen parken
+26 | Auswahl der Demo
+27 | Fahr über die Segmente, klick auf Wiedergabe oder scrolle auf dem Rad für die Lautstärke.
+28 | Kern
+31 | Windows 10 und 11 x64
+34 | Lizenz
+35 | MIT · Kostenlos und Open Source
+36 | Technische Übersicht
+37 | Demo
+38 | Spoke in 15 Sekunden.
+39 | Video herunterladen
+40 | Demo: Ctrl und Alt halten, zu einem Fenster gehen, loslassen. Danach Musiksteuerung, Schnellwerkzeuge, Seitendock und acht Themes.
+41 | Dunkel
+42 | Architekturansicht auf hell umschalten
+43 | Interaktives 3D-Schema der 5 Ebenen von Spoke: Auslöser, Fensterrad, Medienzentrale, Schnellwerkzeuge und Seitendock
+44 | Fünf Ebenen von Spoke
+45 | Ansichten der Arbeitsfläche
+46 | Gebaut für Apps, die schon offen sind.
+47 | Spoke zeichnet direkt auf eine native, geschichtete Oberfläche; <1>spoke-core</1> teilen sich Windows und Wayland. Keine Browser-Engine, kein Suchen in der Taskleiste.
+48 | Vorherige Ansicht
+49 | Nächste Ansicht
+50 | Steuerung der Folien
+51 | Rad + Dock
+52 | Schnellwerkzeuge
+53 | Natives Wayland
+54 | Steuerung
+55 | Folien zu den Funktionen
+56 | 01 · Rad + Dock
+57 | Jede offene App ist ein Segment.
+58 | Apps mit mehreren Fenstern fächern sich nach außen auf: Wähle genau das Dokument oder öffne mit einer Bewegung ein neues Fenster. Klick auf die dezente Lasche rechts, um Fenster, Notizen und Screenshots zu parken.
+59 | <1>Ctrl + Alt</1> oder die Zurück-Taste der Maus unter Windows halten
+60 | Unter Hyprland wählt der Installer ein freies Kürzel
+61 | Scrollen oder am Ring ziehen für die Lautstärke, Klick auf die Leiste zum Springen
+62 | Spoke-Rad, in dem sich Edge in drei Fenster auffächert, Night Drive in der Mitte läuft und rechts das Seitendock offen ist
+63 | 01 Rad und Dock
+64 | 02 · Schnellwerkzeuge
+65 | Sechs schwebende Fenster und Caffeine.
+66 | Timer, Taschenrechner, Farbpipette, Verlauf der Zwischenablage, Schnellnotiz, Screenshots und Caffeine, damit der Bildschirm an bleibt. Alles lässt sich leicht verschieben und steht nicht im Weg.
+67 | Timer, Taschenrechner und HEX/RGB-Farbpipette eingebaut
+68 | Durchsuchbarer Verlauf der Zwischenablage, Kopie mit einem Klick
+69 | Notizen und Screenshots direkt ans Seitendock heften
+70 | Schnellwerkzeuge von Spoke: Timer, Taschenrechner, Farbpipette, Zwischenablage, Schnellnotiz und Screenshot
+71 | 02 Schnellwerkzeuge
+72 | 03 · Natives Wayland
+73 | Zu Hause auf Hyprland und Sway.
+74 | Das eigene Crate <1>spoke-linux</1> spricht direkt <2>wlr-layer-shell</2>, mit statischen x86_64-musl-Dateien und einem Nix-Flake. Mediensteuerung, Benachrichtigungen und Caffeine laufen über systemd.
+75 | Keine externen Bibliotheken unter Linux x86_64 nötig
+76 | Native Fensterliste und Fokuswechsel unter Hyprland und Sway
+77 | Sofort testen mit <1>nix run github:danny19862025/spoke</1>
+78 | Geöffnetes Spoke-Rad unter Hyprland neben Terminal und Taschenrechner
+79 | 03 Natives Wayland
+80 | 04 · Steuerung
+81 | Tastaturtempo, solange das Rad offen ist.
+82 | Bleib an der Maus oder bediene das Rad ganz über die Tastatur. Jede Taste gehört zu einem Segment oder einer Wiedergabeaktion.
+83 | Dieses Segment wählen
+84 | Wiedergabe oder Pause
+85 | Vorheriger oder nächster Titel
+86 | Systemlautstärke ändern
+87 | Rad schließen
+88 | Tasten für das Rad
+92 | Kürzel unter Wayland einrichten
+93 | Kopieren
+94 | Unter Hyprland kannst du die neuen Tasten auch in <1>Settings → Controls</1> drücken. Spoke sagt Bescheid, wenn sie schon belegt sind.
+95 | 04 Steuerung
+96 | Funktionen von Spoke
+97 | Design-Labor
+98 | Acht Themes. Klarer Text bei jeder Deckkraft.
+99 | Jede Palette in <1>crates/spoke-core/src/theme.rs</1> ist auf WCAG-AA-Kontrast geprüft. Transparenz blendet nur Hintergründe aus, Symbole, Beschriftungen und Hervorhebungen bleiben scharf.
+100 | Vorschau des Rads mit Theme
+103 | Live-Vorschau des Rad-Themes
+104 | Ring
+105 | Akzent
+106 | Fläche
+107 | Polarität
+108 | Werte des aktiven Themes
+109 | Eingebaute Themes (8)
+110 | 0 % Transparenz
+111 | Spoke-Theme wählen
+112 | Transparenz des Hintergrunds
+113 | Entspricht <1>Theme::with_transparency(percent)</1>: Der Hintergrund wird durchsichtiger, Text und Akzente bleiben bei 100 %.
+114 | Alle acht eingebauten Rad-Themes nebeneinander
+115 | Direkt aus dem nativen Renderer von Spoke in allen acht Paletten aufgenommen.
+116 | In unter einer Minute installiert.
+117 | Unter Windows Installation pro Benutzer ohne Administratorabfrage. Unter Wayland statische Datei ohne Abhängigkeiten oder Nix-Flake.
+121 | Aus Quellcode bauen
+122 | Anleitungen je Plattform
+124 | Version 0.3.1 · Windows 10 / 11 · 64-Bit-Benutzerinstaller
+125 | Herunterladen
+127 | Version 0.3.1 · Statische musl-Datei · <1>Nur Hyprland und Sway</1>
+128 | Alle Versionen und Prüfsummen
+130 | GitHub →
+131 | Lade <1>SpokeSetup.exe</1> herunter und öffne sie. Da der Installer nicht signiert ist, fragt Windows SmartScreen vielleicht nach: Wähle <2>Weitere Informationen</2>, dann <3>Trotzdem ausführen</3>.
+132 | Lass am Ende <1>Start Spoke</1> angekreuzt. Administratorrechte sind nicht nötig.
+133 | Halte <1>Ctrl + Alt</1> (oder die Zurück-Taste der Maus), um das Rad zu öffnen. Autostart aktivierst du unter <2>Settings → General → Launch on startup</2>.
+134 | Einstellungen liegen in <1>%APPDATA%\spoke</1>. Updates lassen sie unberührt.
+135 | <1>Nur unter Hyprland und Sway installieren.</1> Linux braucht einen Wayland-Compositor mit <2>wlr-layer-shell</2>; GNOME und X11 werden nicht unterstützt.
+136 | Einstellungen liegen in <1>~/.config/spoke</1>. Unter Hyprland legt der Installer ein Kürzel an und startet Spoke bei der Anmeldung. Unter Sway <2>legst du das Kürzel selbst an</2>.
+137 | <1>Nur unter Hyprland und Sway installieren.</1> Braucht Wayland mit <2>wlr-layer-shell</2>; GNOME und X11 werden nicht unterstützt.
+138 | Das Nix-Paket bringt <1>wl-clipboard</1>, <2>grim</2>, <3>slurp</3>, <4>wireplumber</4> und <5>curl</5> mit. Führe nach dem Neubau <6>spoke setup</6> aus, um unter Hyprland das Kürzel anzulegen und Spoke bei der Anmeldung zu starten.
+139 | Crates im Projekt: <1>crates/spoke-core</1> (Darstellung, Themes, Werkzeuge, Rad), <2>crates/spoke-win</2> (Windows), <3>crates/spoke-linux</3> (Wayland).
+140 | Fragen und Problemlösung
+141 | Warum meldet Windows, der Computer wurde geschützt?
+142 | Der Open-Source-Installer ist noch nicht signiert. Wähle <1>Weitere Informationen</1> und dann <2>Trotzdem ausführen</2>, oder prüfe den Quellcode und baue ihn mit <3>cargo build --release</3>.
+143 | Das Rad öffnet sich unter Windows oder Linux nicht.
+144 | Prüfe unter Windows, ob das Spoke-Symbol im Infobereich ist (auch ausgeblendete), und sieh in <1>Settings → Controls</1> nach, falls eine andere App <2>Ctrl + Alt</2> belegt. Starte unter Linux <3>spoke wheel</3> im Terminal für die genaue Diagnose. Unter Hyprland zeigt <4>spoke shortcut</4> die verwendeten Tasten.
+145 | Wie ändere ich das Kürzel?
+146 | Öffne unter Windows und Hyprland <1>Settings → Controls</1>. Unter Hyprland geht auch <2>spoke shortcut "ALT + grave"</2> im Terminal. Unter Sway änderst du die Zeile in deiner Sway-Konfiguration.
+147 | Läuft Spoke unter GNOME oder X11?
+148 | Nein. Unter Linux braucht Spoke das Wayland-Protokoll <1>wlr-layer-shell</1>, das Compositors wie Hyprland und Sway unterstützen. GNOME bietet es nicht, und X11 wird nicht unterstützt.
+149 | Wo werden Einstellungen und Themes gespeichert?
+150 | Lokal in <1>%APPDATA%\spoke</1> unter Windows und <2>~/.config/spoke</2> unter Linux. Ein neuerer Installer behält deine Einstellungen.
+151 | Wie entferne ich Spoke?
+152 | Unter Windows über <1>Settings → Apps → Installed apps</1>. Unter Linux führst du <2>./spoke-linux-x86_64/install.sh --uninstall</2> im entpackten Ordner aus. Unter Hyprland entfernt das auch Kürzel und Autostart.
+153 | Spoke · MIT-Lizenz
+154 | Repository
+155 | Versionen
+156 | Issues
+157 | Spendier mir einen Kaffee
+158 | Datenschutz
+159 | Nach oben
+160 | Zurück nach oben
+161 | Datenschutz — Spoke
+162 | Was Spoke liest, was es auf deinem Computer speichert und wann es online geht.
+163 | Zurück zu Spoke
+164 | Zuletzt geändert am 24. Dezember 2026
+165 | Diese Seite gilt für Spoke unter Windows und Linux sowie für Spoke Wheel, dieselbe App im Microsoft Store.
+166 | <1>Spoke sammelt deine Daten nicht.</1> Es gibt kein Konto, keine Werbung und kein Tracking. Nichts, was es liest oder speichert, geht an den Entwickler.
+167 | Was Spoke im Betrieb liest
+168 | <1>Offene Fenster:</1> Titel, Apps und Symbole, um Rad und Seitendock zu zeichnen.
+169 | <1>Kopierter Text:</1> bis zu 40 aktuelle Einträge für den Verlauf der Zwischenablage. Das ist jeder Text, also möglicherweise auch Passwörter. Er bleibt nur im Arbeitsspeicher und ist weg, sobald du Spoke beendest.
+170 | <1>Was gerade läuft:</1> Titel, Künstler und Albumcover, um die Musiksteuerung anzuzeigen.
+171 | <1>Tasten und Maustasten:</1> unter Windows, um dein Kürzel zu erkennen. Spoke zeichnet nicht auf, was du tippst.
+172 | <1>Dein Bildschirm:</1> nur wenn du einen Screenshot machst oder eine Farbe auswählst.
+173 | Was Spoke auf deinem Computer speichert
+174 | <1>Einstellungen und deine Schnellnotiz,</1> in <2>%APPDATA%\spoke</2> unter Windows und <3>~/.config/spoke</3> unter Linux. Bei der Version aus dem Microsoft Store legt Windows sie eventuell im eigenen Ordner der App ab.
+175 | <1>Deine Screenshots,</1> in einem Ordner namens Spoke Screenshots unter Pictures.
+176 | <1>Start mit dem Computer:</1> ein Eintrag in Windows, wenn du es einschaltest. Unter Hyprland stehen Kürzel und Autostart in deiner Hyprland-Konfiguration.
+177 | Du kannst diese Dateien jederzeit löschen.
+178 | Wann Spoke online geht
+179 | <1>Suche nach Updates:</1> nur wenn du in Settings → About auf die Schaltfläche klickst. Spoke fragt dann GitHub nach der neuesten Version. GitHub sieht dabei deine IP-Adresse, wie beim Besuch der Website. Die Version aus dem Microsoft Store hat das nicht.
+180 | <1>Albumcover unter Linux:</1> Manche Player nennen eine Webadresse für das Bild, und Spoke lädt es von dort. Der Server mit dem Bild sieht deine IP-Adresse.
+181 | <1>Links in Settings → About</1> öffnen sich im Browser; dort gilt die Datenschutzerklärung der jeweiligen Website.
+182 | Andere Dienste
+183 | Beziehst du Spoke aus dem Microsoft Store, übernimmt Microsoft Download und Updates nach der <1>Datenschutzerklärung von Microsoft</1>. Microsoft kann dem Entwickler Downloadzahlen und Absturzberichte zeigen.
+184 | Diese Website nutzt weder Cookies noch Analysedienste. Sie liegt bei <1>GitHub</1> und lädt Schriften von <2>Google</2>, beide sehen also die IP-Adresse der Besucher.
+185 | Änderungen und Fragen
+186 | Ändert sich etwas, ändern sich auch diese Seite und ihr Datum. Spoke ist Open Source, du kannst also <1>nachsehen, was es tut</1>. Bei Fragen <2>eröffne ein Issue auf GitHub</2>. Issues sind öffentlich, lass persönliche Angaben bitte weg.
+187 | Hell
+188 | {n} % Transparenz
+189 | Kopiert
+190 | Rundgang abspielen
+191 | Rundgang anhalten
+192 | Architekturansicht auf dunkel umschalten
+193 | Was passiert, wenn du *hältst*.
+194 | Fünf native Rust-Ebenen bringen dich in einer Bewegung vom Kürzel zum Fenster. Folge dem Ablauf, zieh zum Untersuchen oder hefte eine Ebene an.
+195 | Auslöser
+196 | Öffnet sich direkt *unter* dem Zeiger.
+197 | Halte Ctrl + Alt oder die seitliche Maustaste unter Windows, unter Hyprland und Sway dein eigenes Kürzel. Keine Ecke suchen.
+199 | Fensterrad
+200 | Jede offene App ist ein *Segment*.
+201 | Apps mit mehreren Fenstern fächern sich auf: Gleite direkt zum richtigen Dokument oder öffne beim Loslassen ein neues Fenster.
+202 | Software-Renderer tiny-skia
+203 | Medienzentrale
+204 | Musik steuerst du in der *Mitte*.
+205 | Albumcover, Wiedergabe, Überspringen, Spulen und Lautstärke per Mausrad, mit Spotify, Browsern und Playern des Systems.
+206 | Keine zusätzlichen Popup-Fenster
+207 | Sechs Werkzeuge, ein *Wisch* entfernt.
+208 | Schwebende Fenster für Timer, Taschenrechner, Farbpipette, Zwischenablage, Notizen, Screenshots und Caffeine.
+209 | Immer verschiebbar, nie blockierend
+210 | Seitendock
+211 | Parke Fenster am *Rand*.
+212 | Klick auf die dezente Lasche rechts am Monitor, um Fenster zu parken, Notizen anzuheften und Screenshots griffbereit zu halten.
+213 | Geschichtete Windows-Oberfläche · wlr-layer-shell

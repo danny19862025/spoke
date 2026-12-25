@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Confidentialité — Spoke</title>
+  <meta name="description" content="Ce que Spoke lit, ce qu’il enregistre sur votre ordinateur et quand il va en ligne.">
+  <meta name="theme-color" content="#090A0D">
+  <link rel="icon" type="image/svg+xml" href="../assets/spoke.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600&family=Archivo:wdth,wght@100..125,300..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="canonical" href="https://danny19862025.github.io/spoke/fr/privacy.html">
+  <!-- hreflang -->
+  <link rel="alternate" hreflang="en" href="https://danny19862025.github.io/spoke/privacy.html">
+  <link rel="alternate" hreflang="fa" href="https://danny19862025.github.io/spoke/fa/privacy.html">
+  <link rel="alternate" hreflang="es" href="https://danny19862025.github.io/spoke/es/privacy.html">
+  <link rel="alternate" hreflang="fr" href="https://danny19862025.github.io/spoke/fr/privacy.html">
+  <link rel="alternate" hreflang="de" href="https://danny19862025.github.io/spoke/de/privacy.html">
+  <link rel="alternate" hreflang="pt-BR" href="https://danny19862025.github.io/spoke/pt/privacy.html">
+  <link rel="alternate" hreflang="ar" href="https://danny19862025.github.io/spoke/ar/privacy.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://danny19862025.github.io/spoke/zh/privacy.html">
+  <link rel="alternate" hreflang="x-default" href="https://danny19862025.github.io/spoke/privacy.html">
+  <!-- /hreflang -->
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../lang.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Aller au contenu</a>
+
+  <nav class="nav capsule" aria-label="Navigation principale">
+    <a href="./" class="brand">
+      <svg class="brand-mark" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="44" stroke-linecap="round" aria-hidden="true">
+        <path d="M128 105V42M172 182l55 32M84 182l-55 32"/>
+      </svg>
+      <span>Spoke</span>
+    </a>
+    <div class="nav-right">
+      <!-- languages --><details class="lang" translate="no"><summary aria-label="Language: Français"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg><span class="lang-name">Français</span></summary><ul><li><a href="../privacy.html" lang="en" hreflang="en">English</a></li><li><a href="../fa/privacy.html" lang="fa" hreflang="fa">فارسی</a></li><li><a href="../es/privacy.html" lang="es" hreflang="es">Español</a></li><li><a href="../fr/privacy.html" lang="fr" hreflang="fr" aria-current="true">Français</a></li><li><a href="../de/privacy.html" lang="de" hreflang="de">Deutsch</a></li><li><a href="../pt/privacy.html" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="../ar/privacy.html" lang="ar" hreflang="ar">العربية</a></li><li><a href="../zh/privacy.html" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li></ul></details><!-- /languages -->
+      <a href="./" class="btn btn-ghost btn-nav">Retour à Spoke</a>
+    </div>
+  </nav>
+
+  <main id="main" class="legal">
+    <h1 class="h2">Confidentialité</h1>
+    <p class="legal-date">Dernière modification : 24 décembre 2026</p>
+
+    <p>Cette page concerne Spoke pour Windows et Linux, ainsi que Spoke Wheel, la même application dans le Microsoft Store.</p>
+    <p><strong>Spoke ne collecte pas vos données.</strong> Ni compte, ni publicité, ni pistage. Rien de ce qu’il lit ou enregistre n’est envoyé à son développeur.</p>
+
+    <h2>Ce que Spoke lit pendant qu’il tourne</h2>
+    <ul>
+      <li><strong>Fenêtres ouvertes :</strong> titres, applis et icônes, pour dessiner la roue et le dock latéral.</li>
+      <li><strong>Texte que vous copiez :</strong> jusqu’à 40 éléments récents, pour l’historique du presse-papiers. Il s’agit de tout texte, donc parfois de mots de passe. Il reste en mémoire seulement et disparaît quand vous quittez Spoke.</li>
+      <li><strong>Ce qui est en lecture :</strong> titre, artiste et pochette, pour afficher les commandes de musique.</li>
+      <li><strong>Touches et boutons de souris :</strong> sous Windows, pour repérer votre raccourci. Spoke n’enregistre pas ce que vous tapez.</li>
+      <li><strong>Votre écran :</strong> seulement quand vous faites une capture ou choisissez une couleur.</li>
+    </ul>
+
+    <h2>Ce que Spoke enregistre sur votre ordinateur</h2>
+    <ul>
+      <li><strong>Les réglages et votre note rapide,</strong> dans <code>%APPDATA%\spoke</code> sous Windows et <code>~/.config/spoke</code> sous Linux. Pour la version Microsoft Store, Windows peut les garder dans le dossier propre à l’application.</li>
+      <li><strong>Vos captures d’écran,</strong> dans un dossier nommé Spoke Screenshots, dans Pictures.</li>
+      <li><strong>Démarrage avec l’ordinateur :</strong> une entrée dans Windows si vous l’activez. Sous Hyprland, le raccourci et le lancement sont dans votre configuration Hyprland.</li>
+    </ul>
+    <p>Vous pouvez supprimer ces fichiers à tout moment.</p>
+
+    <h2>Quand Spoke va en ligne</h2>
+    <ul>
+      <li><strong>Recherche de mises à jour :</strong> seulement quand vous cliquez sur le bouton dans Settings → About. Spoke demande alors la dernière version à GitHub, qui voit votre adresse IP comme lors d’une visite de son site. La version Microsoft Store n’a pas cette fonction.</li>
+      <li><strong>Pochettes sous Linux :</strong> certains lecteurs donnent une adresse web pour l’image, et Spoke la télécharge de là. Le serveur qui l’héberge voit votre adresse IP.</li>
+      <li><strong>Les liens de Settings → About</strong> s’ouvrent dans votre navigateur, où s’applique la politique de confidentialité du site concerné.</li>
+    </ul>
+
+    <h2>Autres services</h2>
+    <p>Si vous obtenez Spoke par le Microsoft Store, Microsoft gère le téléchargement et les mises à jour selon la <a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener noreferrer">Déclaration de confidentialité de Microsoft</a>. Microsoft peut montrer au développeur le nombre de téléchargements et des rapports de plantage.</p>
+    <p>Ce site n’utilise ni cookies ni statistiques. Il est hébergé par <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub</a> et charge ses polices depuis <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google</a> : tous deux voient l’adresse IP des visiteurs.</p>
+
+    <h2>Modifications et questions</h2>
+    <p>Si cela change, cette page et sa date changeront aussi. Spoke est open source, vous pouvez donc <a href="https://github.com/danny19862025/spoke" target="_blank" rel="noopener noreferrer">vérifier ce qu’il fait</a>. Pour toute question, <a href="https://github.com/danny19862025/spoke/issues" target="_blank" rel="noopener noreferrer">ouvrez un ticket sur GitHub</a>. Les tickets sont publics : n’y mettez pas de données personnelles.</p>
+  </main>
+  <script type="application/json" id="js-text">{
+ "Light": "Clair",
+ "Dark": "Sombre",
+ "{n}% transparency": "Transparence {n} %",
+ "Copied": "Copié",
+ "Play architecture tour": "Lancer la visite",
+ "Pause architecture tour": "Mettre la visite en pause",
+ "Switch architecture stage to light mode": "Passer la scène d’architecture en mode clair",
+ "Switch architecture stage to dark mode": "Passer la scène d’architecture en mode sombre",
+ "What happens when you *hold*.": "Ce qui se passe quand vous *maintenez*.",
+ "Five native Rust layers take you from shortcut to window switch in one motion. Follow the sequence, drag to inspect, or pin any layer.": "Cinq couches Rust natives vous mènent du raccourci à la fenêtre d’un seul geste. Suivez la séquence, faites glisser pour inspecter, ou épinglez une couche.",
+ "Trigger": "Déclencheur",
+ "Opens right *under* your pointer.": "S’ouvre juste *sous* le pointeur.",
+ "Hold Ctrl + Alt or the side mouse button on Windows, or your own shortcut on Hyprland and Sway. No hunting for a corner.": "Maintenez Ctrl + Alt ou le bouton latéral de la souris sous Windows, ou votre propre raccourci sous Hyprland et Sway. Pas de coin à viser.",
+ "spoke-win hooks · spoke-linux IPC": "spoke-win hooks · spoke-linux IPC",
+ "Window Wheel": "Roue des fenêtres",
+ "Every open app is a *slice*.": "Chaque appli ouverte est une *part*.",
+ "Multi-window apps fan out into outer subnodes so you glide straight to the exact document or launch a fresh window on release.": "Les applis à plusieurs fenêtres se déploient en branches : filez droit au bon document ou ouvrez une fenêtre au relâchement.",
+ "tiny-skia software renderer": "Rendu logiciel tiny-skia",
+ "Media Hub": "Centre multimédia",
+ "Music controls sit in the *center*.": "La musique se pilote au *centre*.",
+ "Album art, play/pause, skip, progress scrubbing, and scroll-wheel volume work with Spotify, browsers, and system media players.": "Pochette, lecture et pause, saut, avance et volume à la molette, avec Spotify, les navigateurs et les lecteurs du système.",
+ "Zero extra popup windows": "Aucune fenêtre surgissante en plus",
+ "Quick Tools": "Outils rapides",
+ "Six utilities, one *flick* away.": "Six outils à un *geste*.",
+ "Draggable floating panels for timer, calculator, screen color picker, clipboard history, quick notes, screenshots, and Caffeine.": "Panneaux flottants pour minuteur, calculatrice, pipette, historique du presse-papiers, notes, captures et Caffeine.",
+ "Always movable, never modal": "Toujours déplaçables, jamais bloquants",
+ "Side Dock": "Dock latéral",
+ "Park windows on the *edge*.": "Garez vos fenêtres au *bord*.",
+ "Click the quiet lip on the right side of the monitor to park active windows, pin notes, and keep screenshots ready to pull back.": "Cliquez sur la discrète languette à droite de l’écran pour garer des fenêtres, épingler des notes et garder des captures à portée.",
+ "Windows layered UI · wlr-layer-shell": "Interface en couches Windows · wlr-layer-shell"
+}</script>
+  <script src="../i18n.js"></script>
+</body>
+</html>

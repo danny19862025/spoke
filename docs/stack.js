@@ -63,6 +63,12 @@
     }
   ];
 
+  for (const card of [INTRO, ...LAYERS]) {
+    for (const key of ['title', 'head', 'body', 'metric']) {
+      if (card[key]) card[key] = tr(card[key]);
+    }
+  }
+
   const N = LAYERS.length;
   const INTERVAL = 5.2;
   const CAM = { tilt: 34, rotation: 40, sway: 4.5, parallax: 2.8 };
@@ -231,7 +237,7 @@
     now.children[1].textContent = LAYERS[Math.max(0, q)].title;
     for (const b of pauses) {
       b.setAttribute('aria-pressed', String(held()));
-      b.setAttribute('aria-label', held() ? 'Play architecture tour' : 'Pause architecture tour');
+      b.setAttribute('aria-label', held() ? tr('Play architecture tour') : tr('Pause architecture tour'));
     }
   }
 
@@ -274,8 +280,8 @@
     S.theme = S.theme === 'dark' ? 'light' : 'dark';
     root.dataset.theme = S.theme;
     const dark = S.theme === 'dark';
-    modeWord.textContent = dark ? 'Dark' : 'Light';
-    modeBtn.setAttribute('aria-label', dark ? 'Switch architecture stage to light mode' : 'Switch architecture stage to dark mode');
+    modeWord.textContent = dark ? tr('Dark') : tr('Light');
+    modeBtn.setAttribute('aria-label', dark ? tr('Switch architecture stage to light mode') : tr('Switch architecture stage to dark mode'));
     modeBtn.setAttribute('aria-pressed', String(!dark));
   });
   root.addEventListener('pointerleave', () => {

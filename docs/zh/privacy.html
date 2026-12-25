@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>隐私 — Spoke</title>
+  <meta name="description" content="Spoke 会读取什么、在你的电脑上保存什么，以及何时联网。">
+  <meta name="theme-color" content="#090A0D">
+  <link rel="icon" type="image/svg+xml" href="../assets/spoke.svg">
+  <link rel="canonical" href="https://danny19862025.github.io/spoke/zh/privacy.html">
+  <!-- hreflang -->
+  <link rel="alternate" hreflang="en" href="https://danny19862025.github.io/spoke/privacy.html">
+  <link rel="alternate" hreflang="fa" href="https://danny19862025.github.io/spoke/fa/privacy.html">
+  <link rel="alternate" hreflang="es" href="https://danny19862025.github.io/spoke/es/privacy.html">
+  <link rel="alternate" hreflang="fr" href="https://danny19862025.github.io/spoke/fr/privacy.html">
+  <link rel="alternate" hreflang="de" href="https://danny19862025.github.io/spoke/de/privacy.html">
+  <link rel="alternate" hreflang="pt-BR" href="https://danny19862025.github.io/spoke/pt/privacy.html">
+  <link rel="alternate" hreflang="ar" href="https://danny19862025.github.io/spoke/ar/privacy.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://danny19862025.github.io/spoke/zh/privacy.html">
+  <link rel="alternate" hreflang="x-default" href="https://danny19862025.github.io/spoke/privacy.html">
+  <!-- /hreflang -->
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../lang.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <nav class="nav capsule" aria-label="主导航">
+    <a href="./" class="brand">
+      <svg class="brand-mark" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="44" stroke-linecap="round" aria-hidden="true">
+        <path d="M128 105V42M172 182l55 32M84 182l-55 32"/>
+      </svg>
+      <span>Spoke</span>
+    </a>
+    <div class="nav-right">
+      <!-- languages --><details class="lang" translate="no"><summary aria-label="Language: 简体中文"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg><span class="lang-name">简体中文</span></summary><ul><li><a href="../privacy.html" lang="en" hreflang="en">English</a></li><li><a href="../fa/privacy.html" lang="fa" hreflang="fa">فارسی</a></li><li><a href="../es/privacy.html" lang="es" hreflang="es">Español</a></li><li><a href="../fr/privacy.html" lang="fr" hreflang="fr">Français</a></li><li><a href="../de/privacy.html" lang="de" hreflang="de">Deutsch</a></li><li><a href="../pt/privacy.html" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="../ar/privacy.html" lang="ar" hreflang="ar">العربية</a></li><li><a href="../zh/privacy.html" lang="zh-Hans" hreflang="zh-Hans" aria-current="true">简体中文</a></li></ul></details><!-- /languages -->
+      <a href="./" class="btn btn-ghost btn-nav">返回 Spoke</a>
+    </div>
+  </nav>
+
+  <main id="main" class="legal">
+    <h1 class="h2">隐私</h1>
+    <p class="legal-date">最后更改：2026 年 12 月 24 日</p>
+
+    <p>本页适用于 Windows 和 Linux 版 Spoke，以及 Microsoft Store 中的同一应用 Spoke Wheel。</p>
+    <p><strong>Spoke 不收集你的数据。</strong>没有账号、没有广告、没有跟踪。它读取或保存的任何内容都不会发送给开发者。</p>
+
+    <h2>Spoke 运行时读取的内容</h2>
+    <ul>
+      <li><strong>打开的窗口：</strong>标题、应用和图标，用于绘制转盘和侧边坞。</li>
+      <li><strong>你复制的文本：</strong>最近最多 40 条，用于剪贴板历史。这包括任何文本，因此可能含有密码。它只保存在内存中，退出 Spoke 后即消失。</li>
+      <li><strong>正在播放的内容：</strong>歌曲、艺人和专辑封面，用于显示音乐控制。</li>
+      <li><strong>按键和鼠标按钮：</strong>在 Windows 上用于识别你的快捷键。Spoke 不会记录你输入的内容。</li>
+      <li><strong>你的屏幕：</strong>仅在你截图或取色时读取。</li>
+    </ul>
+
+    <h2>Spoke 保存在你电脑上的内容</h2>
+    <ul>
+      <li><strong>设置和你的快速便签，</strong>Windows 上位于 <code>%APPDATA%\spoke</code>，Linux 上位于 <code>~/.config/spoke</code>。对于 Microsoft Store 版本，Windows 可能会把它们放在应用自己的文件夹中。</li>
+      <li><strong>你截取的图片，</strong>保存在 Pictures 中名为 Spoke Screenshots 的文件夹里。</li>
+      <li><strong>随电脑启动：</strong>开启后会在 Windows 中添加一个条目。在 Hyprland 上，快捷键和登录启动写在你的 Hyprland 配置里。</li>
+    </ul>
+    <p>你可以随时删除这些文件。</p>
+
+    <h2>Spoke 何时联网</h2>
+    <ul>
+      <li><strong>检查更新：</strong>仅在你点击 Settings → About 中的按钮时。此时 Spoke 会向 GitHub 查询最新版本，GitHub 会看到你的 IP 地址，与访问其网站时一样。Microsoft Store 版本没有此功能。</li>
+      <li><strong>Linux 上的专辑封面：</strong>有些播放器会提供图片的网址，Spoke 会从那里下载。存放图片的服务器会看到你的 IP 地址。</li>
+      <li><strong>Settings → About 中的链接</strong>会在浏览器中打开，适用该网站自己的隐私政策。</li>
+    </ul>
+
+    <h2>其他服务</h2>
+    <p>如果你从 Microsoft Store 获取 Spoke，下载和更新由 Microsoft 依据<a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener noreferrer">《Microsoft 隐私声明》</a>处理。Microsoft 可能会向开发者显示下载量和崩溃报告。</p>
+    <p>本网站不使用 Cookie 或统计分析。它由 <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub</a> 托管，并从 <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google</a> 加载字体，因此两者都会看到访问者的 IP 地址。</p>
+
+    <h2>变更与疑问</h2>
+    <p>如有变化，本页及其日期也会更新。Spoke 是开源的，你可以<a href="https://github.com/danny19862025/spoke" target="_blank" rel="noopener noreferrer">查看它做了什么</a>。如有疑问，请<a href="https://github.com/danny19862025/spoke/issues" target="_blank" rel="noopener noreferrer">在 GitHub 上提交 issue</a>。issue 是公开的，请不要写入个人信息。</p>
+  </main>
+  <script type="application/json" id="js-text">{
+ "Light": "浅色",
+ "Dark": "深色",
+ "{n}% transparency": "透明度 {n}%",
+ "Copied": "已复制",
+ "Play architecture tour": "播放架构演示",
+ "Pause architecture tour": "暂停架构演示",
+ "Switch architecture stage to light mode": "将架构展示切换为浅色模式",
+ "Switch architecture stage to dark mode": "将架构展示切换为深色模式",
+ "What happens when you *hold*.": "*按住* 时会发生什么。",
+ "Five native Rust layers take you from shortcut to window switch in one motion. Follow the sequence, drag to inspect, or pin any layer.": "五个原生 Rust 层次，让你一个动作就从快捷键到达目标窗口。可以跟随顺序观看，拖动查看，或固定某一层。",
+ "Trigger": "触发",
+ "Opens right *under* your pointer.": "就在指针 *下方* 打开。",
+ "Hold Ctrl + Alt or the side mouse button on Windows, or your own shortcut on Hyprland and Sway. No hunting for a corner.": "在 Windows 上按住 Ctrl + Alt 或鼠标侧键，在 Hyprland 和 Sway 上用你自己的快捷键。不必去找屏幕角落。",
+ "spoke-win hooks · spoke-linux IPC": "spoke-win hooks · spoke-linux IPC",
+ "Window Wheel": "窗口转盘",
+ "Every open app is a *slice*.": "每个打开的应用都是一个 *扇区*。",
+ "Multi-window apps fan out into outer subnodes so you glide straight to the exact document or launch a fresh window on release.": "多窗口应用会向外展开子节点，你可以直接滑到具体文档，或在松手时打开新窗口。",
+ "tiny-skia software renderer": "tiny-skia 软件渲染器",
+ "Media Hub": "媒体中心",
+ "Music controls sit in the *center*.": "音乐控制就在 *中心*。",
+ "Album art, play/pause, skip, progress scrubbing, and scroll-wheel volume work with Spotify, browsers, and system media players.": "专辑封面、播放暂停、切歌、拖动进度和滚轮音量，适用于 Spotify、浏览器和系统媒体播放器。",
+ "Zero extra popup windows": "没有多余的弹出窗口",
+ "Quick Tools": "快捷工具",
+ "Six utilities, one *flick* away.": "六个小工具，一 *划* 即达。",
+ "Draggable floating panels for timer, calculator, screen color picker, clipboard history, quick notes, screenshots, and Caffeine.": "可拖动的悬浮面板：计时器、计算器、屏幕取色器、剪贴板历史、便签、截图和 Caffeine。",
+ "Always movable, never modal": "随时可移动，从不阻挡操作",
+ "Side Dock": "侧边坞",
+ "Park windows on the *edge*.": "把窗口停在 *边缘*。",
+ "Click the quiet lip on the right side of the monitor to park active windows, pin notes, and keep screenshots ready to pull back.": "点击显示器右侧的小凸起，停放窗口、固定便签，并让截图随取随用。",
+ "Windows layered UI · wlr-layer-shell": "Windows 分层界面 · wlr-layer-shell"
+}</script>
+  <script src="../i18n.js"></script>
+</body>
+</html>

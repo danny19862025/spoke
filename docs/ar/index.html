@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spoke — مُشغّل نوافذ دائري لويندوز ولينكس</title>
+  <meta name="description" content="مُشغّل دائري صغير وسريع بلغة Rust للنوافذ المفتوحة لديك أصلًا. اضغط الاختصار باستمرار، وانزلق إلى شريحة، ثم أفلِت، وتحكّم بالموسيقى من المركز.">
+  <meta name="theme-color" content="#090A0D">
+  <link rel="icon" type="image/svg+xml" href="../assets/spoke.svg">
+  <link rel="canonical" href="https://danny19862025.github.io/spoke/ar/">
+  <!-- hreflang -->
+  <link rel="alternate" hreflang="en" href="https://danny19862025.github.io/spoke/">
+  <link rel="alternate" hreflang="fa" href="https://danny19862025.github.io/spoke/fa/">
+  <link rel="alternate" hreflang="es" href="https://danny19862025.github.io/spoke/es/">
+  <link rel="alternate" hreflang="fr" href="https://danny19862025.github.io/spoke/fr/">
+  <link rel="alternate" hreflang="de" href="https://danny19862025.github.io/spoke/de/">
+  <link rel="alternate" hreflang="pt-BR" href="https://danny19862025.github.io/spoke/pt/">
+  <link rel="alternate" hreflang="ar" href="https://danny19862025.github.io/spoke/ar/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://danny19862025.github.io/spoke/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://danny19862025.github.io/spoke/">
+  <!-- /hreflang -->
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../lang.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+
+  <nav class="nav capsule" aria-label="التنقل الرئيسي">
+    <a href="#top" class="brand">
+      <svg class="brand-mark" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="44" stroke-linecap="round" aria-hidden="true">
+        <path d="M128 105V42M172 182l55 32M84 182l-55 32"/>
+      </svg>
+      <span>Spoke</span>
+    </a>
+
+    <div class="nav-links">
+      <a href="#architecture">البنية</a>
+      <a href="#workspace">مساحة العمل</a>
+      <a href="#themes">السمات</a>
+      <a href="#install">التثبيت</a>
+    </div>
+
+    <div class="nav-right">
+      <!-- languages --><details class="lang" translate="no"><summary aria-label="Language: العربية"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg><span class="lang-name">العربية</span></summary><ul><li><a href="../" lang="en" hreflang="en">English</a></li><li><a href="../fa/" lang="fa" hreflang="fa">فارسی</a></li><li><a href="../es/" lang="es" hreflang="es">Español</a></li><li><a href="../fr/" lang="fr" hreflang="fr">Français</a></li><li><a href="../de/" lang="de" hreflang="de">Deutsch</a></li><li><a href="../pt/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></li><li><a href="../ar/" lang="ar" hreflang="ar" aria-current="true">العربية</a></li><li><a href="../zh/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li></ul></details><!-- /languages -->
+      <a href="#install" class="btn btn-primary btn-nav">
+        تنزيل <svg class="ico-sm arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3.5 8h9M8.75 4.25 12.5 8l-3.75 3.75"/>
+        </svg>
+      </a>
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="فتح القائمة أو إغلاقها" aria-expanded="false" aria-controls="mobileNav">
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="mobile-nav" id="mobileNav" hidden>
+    <a href="#architecture">البنية</a>
+    <a href="#workspace">مساحة العمل</a>
+    <a href="#themes">السمات</a>
+    <a href="#install">التثبيت</a>
+    <a href="https://github.com/danny19862025/spoke" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+
+  <main id="main">
+    <header class="hero" id="hero">
+      <div class="hero-wrap">
+        <div class="hero-copy">
+          <p class="hero-meta reveal">
+            <span class="meta-dot" aria-hidden="true"></span>
+            <span>v0.3.1 · Rust · Windows 10/11 وWayland</span>
+          </p>
+
+          <h1 class="hero-title reveal" style="--d:.06s">
+            نوافذك المفتوحة،<br> <span class="title-soft">تحت المؤشر.</span>
+          </h1>
+
+          <p class="lede reveal" style="--d:.12s">
+            اضغط الاختصار باستمرار فتُفتح عجلة تحت المؤشر. انتقل إلى شريحة وأفلِت لتكون في تلك النافذة، مع غلاف الألبوم وأدوات التشغيل في المركز.
+          </p>
+
+          <div class="cta-row reveal" style="--d:.18s">
+            <a href="https://github.com/danny19862025/spoke/releases/latest/download/SpokeSetup.exe" class="btn btn-primary btn-lg">
+              تنزيل لويندوز <svg class="ico-sm arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 2.5v8.25M4.75 7.5 8 10.75 11.25 7.5M2.75 13.25h10.5"/>
+              </svg>
+            </a>
+            <a href="#install" class="btn btn-ghost btn-lg">
+              لينكس وNixOS
+            </a>
+            <a href="https://github.com/danny19862025/spoke" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-lg">
+              المصدر على GitHub
+            </a>
+            <a href="https://buymeacoffee.com/danny1986" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-lg">
+              <svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6.5h7.5v4.25a2.5 2.5 0 0 1-2.5 2.5H5.5a2.5 2.5 0 0 1-2.5-2.5zM10.5 7.5h.75a1.75 1.75 0 0 1 0 3.5h-.75M5.25 2.25v1.75M8.25 2.25v1.75"/>
+              </svg> ادعُني إلى قهوة
+            </a>
+          </div>
+
+          <div class="chips reveal" style="--d:.24s" id="heroChips" role="tablist" aria-label="تركيز العرض التفاعلي">
+            <button type="button" class="chip active" role="tab" aria-selected="true" data-mode="wheel">
+              <span class="chip-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.8"/><path d="M12 4v5.2M18.9 16l-4.5-2.6M5.1 16l4.5-2.6"/></svg>
+              </span>
+              <span class="chip-text">
+                <strong>عجلة النوافذ</strong>
+                <small>اضغط، انزلق، أفلِت</small>
+              </span>
+              <span class="chip-bar" aria-hidden="true"></span>
+            </button>
+
+            <button type="button" class="chip" role="tab" aria-selected="false" data-mode="media">
+              <span class="chip-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><polygon points="10.2,8.8 15.8,12 10.2,15.2"/></svg>
+              </span>
+              <span class="chip-text">
+                <strong>مركز الوسائط</strong>
+                <small>حلقة الصوت وشريط التقديم</small>
+              </span>
+              <span class="chip-bar" aria-hidden="true"></span>
+            </button>
+
+            <button type="button" class="chip" role="tab" aria-selected="false" data-mode="dock">
+              <span class="chip-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M14.5 4v16"/></svg>
+              </span>
+              <span class="chip-text">
+                <strong>الرصيف الجانبي</strong>
+                <small>اركن النوافذ والملاحظات</small>
+              </span>
+              <span class="chip-bar" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-scene reveal" style="--d:.14s" id="heroScene">
+          <div class="scene3d" translate="no">
+            <div class="world" id="heroWorld">
+              <div class="floor" aria-hidden="true"></div>
+
+              <div class="plate plate-top-left" aria-hidden="true">
+                <i class="tick tl">+</i><i class="tick br">+</i>
+                <span class="plate-k">Trigger</span>
+                <div class="kbd-row"><kbd>Ctrl</kbd><span>+</span><kbd>Alt</kbd></div>
+                <span class="plate-sub">or mouse back button</span>
+              </div>
+
+              <div class="plate plate-bottom-left" aria-hidden="true">
+                <i class="tick tl">+</i><i class="tick tr">+</i><i class="tick bl">+</i><i class="tick br">+</i>
+                <span class="plate-k">Active surface</span>
+                <span class="plate-v" id="heroReadout">Edge · 3 windows</span>
+                <span class="plate-sub" id="heroReadoutSub">Release to focus Edge 2</span>
+              </div>
+
+              <div class="plate plate-right" id="heroDockCard" aria-label="Side dock preview">
+                <i class="tick tl">+</i><i class="tick tr">+</i><i class="tick bl">+</i><i class="tick br">+</i>
+                <div class="dock-head">
+                  <span>Dock</span>
+                  <span class="dock-btn">+ Park</span>
+                </div>
+                <div class="dock-list">
+                  <div class="dock-item"><strong>Explorer</strong><span>Holiday photos</span></div>
+                  <div class="dock-item"><strong>Notepad</strong><span>Shopping list.txt</span></div>
+                  <div class="dock-item"><strong>Screenshot</strong><span>10-24-05.png</span></div>
+                  <div class="dock-item"><strong>Quick note</strong><span>Call the bank before 4</span></div>
+                </div>
+              </div>
+
+              <div class="pedestal" aria-hidden="true">
+                <div class="ped-face ped-top"></div>
+                <div class="ped-face ped-front"></div>
+                <div class="ped-face ped-side"></div>
+              </div>
+
+              <div class="wheel-mount" id="heroWheelMount">
+                <div class="subnode-fan" id="heroSubnodes" aria-label="Window instances">
+                  <button type="button" class="subnode" data-win="Edge 1">Edge 1</button>
+                  <button type="button" class="subnode active" data-win="Edge 2">Edge 2</button>
+                  <button type="button" class="subnode" data-win="Edge 3">Edge 3</button>
+                </div>
+
+                <div class="wheel-shell" id="heroWheel" aria-label="Interactive Spoke radial wheel preview">
+                  <svg class="wheel-svg" viewBox="0 0 320 320" role="img" aria-label="Six-slice Spoke wheel">
+                    <circle cx="160" cy="160" r="154" class="w-ring-bg"/>
+                    <g id="heroSlices"></g>
+                    <circle cx="160" cy="160" r="154" class="w-rim"/>
+                    <circle cx="160" cy="160" r="72" class="w-hub-ring"/>
+                    <circle cx="160" cy="160" r="72" class="w-volume-arc" id="heroVolArc" stroke-dasharray="452.4" stroke-dashoffset="130"/>
+                  </svg>
+
+                  <div class="wheel-hub" id="heroHub">
+                    <span class="hub-vol" id="heroVolLabel">72%</span>
+                    <strong class="hub-track" id="heroTrack">Night Drive</strong>
+                    <span class="hub-artist">Demo Artist</span>
+                    <div class="hub-controls">
+                      <button type="button" class="hub-btn" id="heroPrev" aria-label="Previous track">
+                        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3.5 3.5h1.5v9H3.5zM12.5 3.8v8.4L6.2 8z"/></svg>
+                      </button>
+                      <button type="button" class="hub-btn hub-play" id="heroPlay" aria-label="Play or pause" aria-pressed="true">
+                        <svg class="ico-pause" viewBox="0 0 16 16" fill="currentColor"><rect x="4" y="3" width="2.8" height="10" rx=".8"/><rect x="9.2" y="3" width="2.8" height="10" rx=".8"/></svg>
+                        <svg class="ico-play" viewBox="0 0 16 16" fill="currentColor"><path d="M4.8 3.2 12.6 8l-7.8 4.8z"/></svg>
+                      </button>
+                      <button type="button" class="hub-btn" id="heroNext" aria-label="Next track">
+                        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M11 3.5h1.5v9H11zM3.5 3.8v8.4L9.8 8z"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="scene-hint">مرّر فوق الشرائح أو اضغط تشغيل أو مرّر العجلة لضبط الصوت.</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="spec-strip" aria-label="ملخص تقني">
+      <div class="wrap spec-grid">
+        <div class="spec-cell">
+          <span class="spec-label">النواة</span>
+          <strong>Rust + tiny-skia</strong>
+        </div>
+        <div class="spec-cell">
+          <span class="spec-label">Windows</span>
+          <strong>ويندوز 10 و11 ‏x64</strong>
+        </div>
+        <div class="spec-cell">
+          <span class="spec-label">Linux</span>
+          <strong>Wayland · Hyprland · Sway</strong>
+        </div>
+        <div class="spec-cell">
+          <span class="spec-label">الرخصة</span>
+          <strong>MIT · مجاني ومفتوح المصدر</strong>
+        </div>
+      </div>
+    </div>
+
+    <section class="section section-video" id="video">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="eyebrow">تجربة</p>
+          <h2 class="h2" data-reveal-words>Spoke في 15 ثانية.</h2>
+        </div>
+        <video class="demo-video" controls playsinline preload="none" width="1920" height="1080" poster="../assets/spoke-demo.jpg" aria-label="عرض: اضغط Ctrl وAlt باستمرار، وانتقل إلى نافذة وأفلِت. ثم أدوات الموسيقى والأدوات السريعة والرصيف الجانبي وثماني سمات.">
+          <source src="../assets/spoke-demo.mp4" type="video/mp4">
+          <a href="../assets/spoke-demo.mp4">تنزيل الفيديو</a>
+        </video>
+      </div>
+    </section>
+
+    <section class="stack-band" id="architecture" aria-label="طبقات Spoke الخمس">
+      <div class="sf" id="stackRoot" data-theme="dark">
+        <div class="sf-panel">
+          <div class="sf-slot" id="stackSlot"></div>
+          <div class="sf-list" id="stackList">
+            <span class="sf-rail" aria-hidden="true"></span>
+            <span class="sf-fill" id="stackFill" aria-hidden="true"></span>
+            <span class="sf-cap" aria-hidden="true"></span>
+            <ol id="stackSteps"></ol>
+          </div>
+        </div>
+
+        <div class="sf-stage-wrap">
+          <div class="sf-stage" id="stackStage">
+            <svg class="sf-grain" aria-hidden="true">
+              <filter id="sfGrain" x="0" y="0" width="100%" height="100%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>
+                <feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.65 0"/>
+              </filter>
+              <rect width="100%" height="100%" filter="url(#sfGrain)"/>
+            </svg>
+            <div class="sf-glow" aria-hidden="true"></div>
+
+            <button type="button" class="sf-mode mono-narrow" id="stackMode" aria-label="تحويل مشهد البنية إلى الوضع الفاتح" aria-pressed="false">
+              <svg width="20" height="20" viewBox="0 0 22 22" aria-hidden="true">
+                <path class="pa" d="M11 3 L19 7 L11 11 L3 7 Z"/>
+                <path class="pb" d="M11 11 L19 15 L11 19 L3 15 Z"/>
+              </svg>
+              <span class="sf-mode-word" id="stackModeWord">داكن</span>
+            </button>
+
+            <canvas id="stackCanvas" role="img" aria-label="رسم تفاعلي ثلاثي الأبعاد لطبقات Spoke الخمس: المُشغِّل وعجلة النوافذ ومركز الوسائط والأدوات السريعة والرصيف الجانبي"></canvas>
+          </div>
+        </div>
+
+        <div class="sf-bars">
+          <div class="sf-bars-row"><ol id="stackBars"></ol></div>
+          <div class="sf-now" id="stackNow" aria-hidden="true">
+            <span class="n mono-narrow"></span>
+            <span class="t"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="workspace">
+      <div class="wrap">
+        <div class="ws-head reveal">
+          <div class="section-head ws-title-block">
+            <p class="eyebrow">مشاهد مساحة العمل</p>
+            <h2 class="h2" data-reveal-words>مصمَّم للتطبيقات المفتوحة أصلًا.</h2>
+            <p class="lede">يرسم Spoke مباشرة على سطح أصلي متعدد الطبقات، مع <code>spoke-core</code> مشترك بين ويندوز وWayland. بلا محرك متصفح وبلا بحث في شريط المهام.</p>
+          </div>
+
+          <div class="ws-controls" aria-label="أدوات التحكم بالشرائح">
+            <span class="ws-counter mono-narrow" id="wsCounter" aria-live="polite">01 / 04</span>
+            <div class="ws-arrows">
+              <button type="button" class="ws-arrow" id="wsPrev" aria-label="المشهد السابق">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 3.5 5.5 8 10 12.5"/>
+                </svg>
+              </button>
+              <button type="button" class="ws-arrow" id="wsNext" aria-label="المشهد التالي">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 3.5 10.5 8 6 12.5"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ws-tabs reveal" style="--d:.08s" id="wsTabs" role="tablist" aria-label="شرائح الميزات">
+          <span class="ws-tab-indicator" id="wsIndicator" aria-hidden="true"></span>
+          <button type="button" class="ws-tab active" role="tab" aria-selected="true" aria-controls="wsSlide0" data-slide="0">
+            <span class="mono-narrow">01</span>
+            <span>العجلة + الرصيف</span>
+          </button>
+          <button type="button" class="ws-tab" role="tab" aria-selected="false" aria-controls="wsSlide1" data-slide="1">
+            <span class="mono-narrow">02</span>
+            <span>الأدوات السريعة</span>
+          </button>
+          <button type="button" class="ws-tab" role="tab" aria-selected="false" aria-controls="wsSlide2" data-slide="2">
+            <span class="mono-narrow">03</span>
+            <span>أصلي على Wayland</span>
+          </button>
+          <button type="button" class="ws-tab" role="tab" aria-selected="false" aria-controls="wsSlide3" data-slide="3">
+            <span class="mono-narrow">04</span>
+            <span>التحكم</span>
+          </button>
+        </div>
+
+        <div class="ws-viewport reveal reveal-wipe" style="--d:.14s" id="wsViewport" aria-roledescription="carousel" aria-label="ميزات مساحة عمل Spoke">
+          <div class="ws-track" id="wsTrack">
+            <article class="card ws-slide active" id="wsSlide0" role="tabpanel" aria-label="01 العجلة والرصيف">
+              <div class="card-copy ws-slide-copy">
+                <span class="card-index mono-narrow">01 · العجلة + الرصيف</span>
+                <h3>كل تطبيق مفتوح شريحة.</h3>
+                <p>التطبيقات ذات النوافذ المتعددة تتفرع إلى عُقد خارجية لتختار المستند المطلوب أو تفتح نافذة جديدة بحركة واحدة. انقر الحافة اليمنى الهادئة لركن النوافذ والملاحظات ولقطات الشاشة.</p>
+                <ul class="detail-list">
+                  <li>اضغط <code>Ctrl + Alt</code> أو زر الرجوع في الفأرة على ويندوز</li>
+                  <li>على Hyprland يختار المثبّت اختصارًا متاحًا لك</li>
+                  <li>مرّر العجلة أو اسحب الحلقة للصوت، وانقر الشريط للتقديم</li>
+                </ul>
+              </div>
+              <figure class="shot-frame ws-slide-media">
+                <img src="../assets/wheel.png" alt="عجلة Spoke يتفرع فيها Edge إلى ثلاث نوافذ، وNight Drive يعمل في المركز، والرصيف الجانبي مفتوح على اليمين" width="1280" height="800" loading="eager" decoding="async">
+              </figure>
+            </article>
+
+            <article class="card ws-slide" id="wsSlide1" role="tabpanel" aria-label="02 الأدوات السريعة">
+              <div class="card-copy ws-slide-copy">
+                <span class="card-index mono-narrow">02 · الأدوات السريعة</span>
+                <h3>ست لوحات عائمة وCaffeine.</h3>
+                <p>مؤقّت وآلة حاسبة ومنتقي ألوان وسجل حافظة وملاحظة سريعة ولقطات شاشة وCaffeine لإبقاء الشاشة مضاءة. كل لوحة تُسحب بسهولة ولا تعترض طريقك.</p>
+                <ul class="detail-list">
+                  <li>مؤقّت وآلة حاسبة ومنتقي ألوان HEX/RGB مدمجة</li>
+                  <li>سجل حافظة قابل للبحث مع نسخ بنقرة</li>
+                  <li>ثبّت الملاحظات أو اللقطات مباشرة في الرصيف الجانبي</li>
+                </ul>
+              </div>
+              <figure class="shot-frame ws-slide-media">
+                <img src="../assets/tools.png" alt="لوحات Spoke السريعة: المؤقّت والآلة الحاسبة ومنتقي الألوان وسجل الحافظة والملاحظة السريعة ولقطة الشاشة" width="1200" height="900" loading="eager" decoding="async">
+              </figure>
+            </article>
+
+            <article class="card ws-slide" id="wsSlide2" role="tabpanel" aria-label="03 أصلي على Wayland">
+              <div class="card-copy ws-slide-copy">
+                <span class="card-index mono-narrow">03 · أصلي على Wayland</span>
+                <h3>دعم كامل لـ Hyprland وSway.</h3>
+                <p>حزمة <code>spoke-linux</code> المخصصة تتعامل مباشرة مع <code>wlr-layer-shell</code>، مع ملفات x86_64 musl ثابتة وflake لـ Nix. وتتكامل أدوات الوسائط والإشعارات وCaffeine عبر systemd.</p>
+                <ul class="detail-list">
+                  <li>لا مكتبات خارجية عند التشغيل على لينكس x86_64</li>
+                  <li>قائمة نوافذ وتبديل تركيز أصليان على Hyprland وSway</li>
+                  <li>جرّبه فورًا بـ <code>nix run github:danny19862025/spoke</code></li>
+                </ul>
+              </div>
+              <figure class="shot-frame ws-slide-media">
+                <img src="../assets/hyprland.png" alt="عجلة Spoke مفتوحة على Hyprland بجانب طرفية وآلة حاسبة" width="1280" height="800" loading="eager" decoding="async">
+              </figure>
+            </article>
+
+            <article class="card ws-slide" id="wsSlide3" role="tabpanel" aria-label="04 التحكم">
+              <div class="card-copy ws-slide-copy" id="shortcuts">
+                <span class="card-index mono-narrow">04 · التحكم</span>
+                <h3>سرعة لوحة المفاتيح والعجلة مفتوحة.</h3>
+                <p>أبقِ يدك على الفأرة أو قُد العجلة كلها من لوحة المفاتيح. كل مفتاح يقابل شريحة أو إجراء تشغيل.</p>
+                <div class="key-table" role="table" aria-label="مفاتيح التحكم بالعجلة">
+                  <div class="key-row" role="row"><span role="cell"><kbd>1</kbd>–<kbd>9</kbd></span><span role="cell">اختيار تلك الشريحة</span></div>
+                  <div class="key-row" role="row"><span role="cell"><kbd>Space</kbd></span><span role="cell">تشغيل أو إيقاف مؤقت</span></div>
+                  <div class="key-row" role="row"><span role="cell"><kbd>←</kbd> <kbd>→</kbd></span><span role="cell">المقطع السابق أو التالي</span></div>
+                  <div class="key-row" role="row"><span role="cell"><kbd>↑</kbd> <kbd>↓</kbd></span><span role="cell">ضبط صوت النظام</span></div>
+                  <div class="key-row" role="row"><span role="cell"><kbd>Esc</kbd></span><span role="cell">إغلاق العجلة</span></div>
+                </div>
+              </div>
+
+              <div class="code-stack ws-slide-media">
+                <div class="code-tabs" role="tablist" aria-label="إعداد الاختصارات على Wayland">
+                  <button type="button" class="code-tab active" role="tab" aria-selected="true" data-cfg="hypr">Hyprland</button>
+                  <button type="button" class="code-tab" role="tab" aria-selected="false" data-cfg="lua">hyprland.lua</button>
+                  <button type="button" class="code-tab" role="tab" aria-selected="false" data-cfg="sway">sway/config</button>
+                </div>
+                <div class="code-panel">
+                  <button type="button" class="copy-btn" data-copy-target="shortcutCode">نسخ</button>
+                  <pre class="code-block" id="shortcutCode"><code># The installer adds a shortcut. To change it:
+spoke shortcut "ALT + grave"
+
+# Or use the mouse back button (click a slice to pick)
+spoke shortcut "mouse:275"</code></pre>
+                </div>
+                <p class="code-note">على Hyprland يمكنك أيضًا ضغط المفاتيح الجديدة في <strong>Settings → Controls</strong>. وسيخبرك Spoke إن كانت مستخدمة.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="themes">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="eyebrow">مختبر المظهر</p>
+          <h2 class="h2" data-reveal-words>ثماني سمات. ونص واضح بأي شفافية.</h2>
+          <p class="lede">كل لوحة ألوان في <code>crates/spoke-core/src/theme.rs</code> مُختبَرة لتباين WCAG AA. الشفافية تُخفّف الخلفيات فقط، وتبقى الأيقونات والتسميات والتمييز واضحة.</p>
+        </div>
+
+        <div class="lab">
+          <div class="surface lab-stage reveal reveal-wipe">
+            <div class="lab-backdrop" id="labBackdrop">
+              <div class="lab-desktop-grid" aria-hidden="true"></div>
+              <div class="lab-wheel" id="labWheel" aria-label="معاينة حية لسمة عجلة Spoke">
+                <svg viewBox="0 0 280 280" class="lab-wheel-svg" id="labWheelSvg" role="img" aria-label="معاينة العجلة بالسمة"></svg>
+                <div class="lab-hub" id="labHub">
+                  <strong id="labThemeTitle">Obsidian Glass</strong>
+                  <span id="labTrackMeta">Night Drive · 01:42</span>
+                  <div class="lab-progress"><i id="labProgressFill"></i></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lab-tokens reveal reveal-stagger" aria-label="قيم السمة النشطة">
+              <div class="tok"><span class="tok-k">الحلقة</span><code id="tokRing">#222E42</code></div>
+              <div class="tok"><span class="tok-k">لون التمييز</span><code id="tokAccent">#8AB4F8</code></div>
+              <div class="tok"><span class="tok-k">الخلفية</span><code id="tokCanvas">#181A1F</code></div>
+              <div class="tok"><span class="tok-k">الإضاءة</span><code id="tokPolarity">Dark</code></div>
+            </div>
+          </div>
+
+          <div class="surface lab-controls reveal" style="--d:.1s">
+            <div class="lab-controls-head">
+              <span class="mono-narrow">السمات المدمجة (8)</span>
+              <span class="mono-narrow" id="labAlphaSummary">شفافية 0٪</span>
+            </div>
+
+            <div class="theme-grid reveal reveal-stagger" id="themeGrid" role="radiogroup" aria-label="اختيار سمة Spoke"></div>
+
+            <div class="slider-block">
+              <label for="transparencyRange">
+                <span>شفافية الخلفية</span>
+                <output id="transparencyOut" class="mono-narrow">0%</output>
+              </label>
+              <input type="range" id="transparencyRange" min="0" max="70" step="5" value="0">
+              <p class="slider-note">يطابق <code>Theme::with_transparency(percent)</code>: تنخفض شفافية الخلفية بينما يبقى النص والتمييز عند 100٪.</p>
+            </div>
+
+            <figure class="shot-mini reveal reveal-wipe" style="--d:.12s">
+              <img src="../assets/themes.png" alt="سمات عجلة Spoke الثماني جنبًا إلى جنب" width="1280" height="640" loading="lazy" decoding="async">
+              <figcaption>ملتقطة مباشرة من محرك الرسم الأصلي في Spoke بلوحات الألوان الثماني.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="terminus" id="install">
+      <div class="wrap">
+        <div class="term reveal" id="terminusCard">
+          <div class="term-glow" aria-hidden="true"></div>
+
+          <div class="term-top">
+            <div class="term-copy reveal">
+              <p class="eyebrow">التثبيت</p>
+              <h2 class="h2" data-reveal-words>التثبيت في أقل من دقيقة.</h2>
+              <p class="lede">على ويندوز تثبيت للمستخدم دون طلب صلاحيات مسؤول. وعلى Wayland ملف ثابت بلا اعتماديات أو flake لـ Nix.</p>
+
+              <div class="install-tabs" role="tablist" aria-label="تعليمات التثبيت لكل منصة">
+                <button type="button" class="install-tab active" role="tab" aria-selected="true" data-os="windows">Windows 10/11</button>
+                <button type="button" class="install-tab" role="tab" aria-selected="false" data-os="linux">Linux x86_64</button>
+                <button type="button" class="install-tab" role="tab" aria-selected="false" data-os="nixos">NixOS</button>
+                <button type="button" class="install-tab" role="tab" aria-selected="false" data-os="source">البناء من المصدر</button>
+              </div>
+            </div>
+
+            <div class="term-downloads reveal reveal-stagger" style="--d:.08s">
+              <a href="https://github.com/danny19862025/spoke/releases/latest/download/SpokeSetup.exe" class="dl-row">
+                <div>
+                  <strong>SpokeSetup.exe</strong>
+                  <span>الإصدار 0.3.1 · Windows 10 / 11 · مثبّت مستخدم 64 بت</span>
+                </div>
+                <span class="dl-action">تنزيل</span>
+              </a>
+              <a href="https://github.com/danny19862025/spoke/releases/latest/download/spoke-linux-x86_64.tar.gz" class="dl-row">
+                <div>
+                  <strong>spoke-linux-x86_64.tar.gz</strong>
+                  <span>الإصدار 0.3.1 · ملف musl ثابت · <em class="dl-highlight">Hyprland وSway فقط</em></span>
+                </div>
+                <span class="dl-action">تنزيل</span>
+              </a>
+              <a href="https://github.com/danny19862025/spoke/releases/latest" target="_blank" rel="noopener noreferrer" class="dl-row dl-row-quiet">
+                <div>
+                  <strong>كل الإصدارات وقيم التحقق</strong>
+                  <span>github.com/danny19862025/spoke</span>
+                </div>
+                <span class="dl-action">GitHub ←</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="install-body reveal" style="--d:.12s" id="installBody">
+            <div class="install-pane" data-pane="windows">
+              <ol class="step-list">
+                <li>نزّل <code>SpokeSetup.exe</code> وافتحه. ولأن المثبّت غير موقّع قد يسألك Windows SmartScreen: اختر <strong>مزيد من المعلومات</strong> ثم <strong>التشغيل على أية حال</strong>.</li>
+                <li>أبقِ <strong>Start Spoke</strong> محددًا في نهاية التثبيت. لا حاجة إلى صلاحيات مسؤول.</li>
+                <li>اضغط <code>Ctrl + Alt</code> باستمرار (أو زر الرجوع في الفأرة) لفتح العجلة. فعّل التشغيل التلقائي من <strong>Settings → General → Launch on startup</strong>.</li>
+              </ol>
+              <p class="pane-meta">تُحفظ الإعدادات في <code>%APPDATA%\spoke</code>. ويحافظ التحديث عليها.</p>
+            </div>
+
+            <div class="install-pane" data-pane="linux" hidden>
+              <div class="install-notice" role="note">
+                <svg class="notice-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="10" cy="10" r="8"/>
+                  <path d="M10 9.2v4.3M10 6.5h.01"/>
+                </svg>
+                <p><strong>ثبّته على Hyprland وSway فقط.</strong> يتطلب لينكس مُركِّب Wayland مع <code>wlr-layer-shell</code>؛ وGNOME وX11 غير مدعومين.</p>
+              </div>
+              <div class="code-panel">
+                <button type="button" class="copy-btn" data-copy-target="linuxInstallCode">نسخ</button>
+                <pre class="code-block" id="linuxInstallCode"><code>curl -LO https://github.com/danny19862025/spoke/releases/latest/download/spoke-linux-x86_64.tar.gz
+tar xf spoke-linux-x86_64.tar.gz
+./spoke-linux-x86_64/install.sh
+
+# Optional helper tools (Arch example)
+sudo pacman -S --needed wl-clipboard grim slurp wireplumber curl</code></pre>
+              </div>
+              <p class="pane-meta">الإعدادات في <code>~/.config/spoke</code>. على Hyprland يضيف المثبّت اختصارًا ويشغّل Spoke عند الدخول. وعلى Sway <a href="https://github.com/danny19862025/spoke#sway">أضف الاختصار بنفسك</a>.</p>
+            </div>
+
+            <div class="install-pane" data-pane="nixos" hidden>
+              <div class="install-notice" role="note">
+                <svg class="notice-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="10" cy="10" r="8"/>
+                  <path d="M10 9.2v4.3M10 6.5h.01"/>
+                </svg>
+                <p><strong>ثبّته على Hyprland وSway فقط.</strong> يتطلب Wayland مع <code>wlr-layer-shell</code>؛ وGNOME وX11 غير مدعومين.</p>
+              </div>
+              <div class="code-panel">
+                <button type="button" class="copy-btn" data-copy-target="nixInstallCode">نسخ</button>
+                <pre class="code-block" id="nixInstallCode"><code># Try without installing
+nix run github:danny19862025/spoke
+
+# Or add to flake.nix inputs
+spoke = {
+  url = "github:danny19862025/spoke";
+  inputs.nixpkgs.follows = "nixpkgs";
+};
+# environment.systemPackages = [ spoke.packages.x86_64-linux.default ];</code></pre>
+              </div>
+              <p class="pane-meta">تتضمن حزمة Nix تلقائيًا <code>wl-clipboard</code> و<code>grim</code> و<code>slurp</code> و<code>wireplumber</code> و<code>curl</code>. بعد إعادة البناء شغّل <code>spoke setup</code> لإضافة الاختصار وتشغيل Spoke عند الدخول على Hyprland.</p>
+            </div>
+
+            <div class="install-pane" data-pane="source" hidden>
+              <div class="code-panel">
+                <button type="button" class="copy-btn" data-copy-target="sourceInstallCode">نسخ</button>
+                <pre class="code-block" id="sourceInstallCode"><code>git clone https://github.com/danny19862025/spoke.git
+cd spoke
+
+# On Windows
+cargo build --release -p spoke-win
+
+# On Linux
+cargo build --release -p spoke-linux</code></pre>
+              </div>
+              <p class="pane-meta">حزم المشروع: <code>crates/spoke-core</code> (الرسم والسمات والأدوات والعجلة)، <code>crates/spoke-win</code> (ويندوز)، <code>crates/spoke-linux</code> ‏(Wayland).</p>
+            </div>
+          </div>
+
+          <div class="term-faq reveal" id="faq">
+            <h3 class="faq-heading">أسئلة وحل المشكلات</h3>
+            <div class="faq-list reveal reveal-stagger">
+              <div class="q">
+                <button type="button" aria-expanded="false">
+                  <span>لماذا يقول ويندوز إنه قام بحماية جهازي؟</span>
+                  <span class="plus" aria-hidden="true"></span>
+                </button>
+                <div class="a"><div><p>المثبّت مفتوح المصدر غير موقّع بعد. اختر <strong>مزيد من المعلومات</strong> ثم <strong>التشغيل على أية حال</strong>، أو راجع المصدر وابنِه بـ <code>cargo build --release</code>.</p></div></div>
+              </div>
+              <div class="q">
+                <button type="button" aria-expanded="false">
+                  <span>العجلة لا تُفتح على ويندوز أو لينكس.</span>
+                  <span class="plus" aria-hidden="true"></span>
+                </button>
+                <div class="a"><div><p>على ويندوز تأكد أن أيقونة Spoke في علبة النظام (ومنها الأيقونات المخفية) وراجع <strong>Settings → Controls</strong> إن كان تطبيق آخر يستخدم <code>Ctrl + Alt</code>. على لينكس شغّل <code>spoke wheel</code> في الطرفية لرؤية التشخيص الدقيق. وعلى Hyprland يعرض <code>spoke shortcut</code> المفاتيح المستخدمة.</p></div></div>
+              </div>
+              <div class="q">
+                <button type="button" aria-expanded="false">
+                  <span>كيف أغيّر الاختصار؟</span>
+                  <span class="plus" aria-hidden="true"></span>
+                </button>
+                <div class="a"><div><p>على ويندوز وHyprland افتح <strong>Settings → Controls</strong>. وعلى Hyprland يمكنك أيضًا تشغيل <code>spoke shortcut "ALT + grave"</code>. وعلى Sway غيّر السطر في إعداداتك.</p></div></div>
+              </div>
+              <div class="q">
+                <button type="button" aria-expanded="false">
+                  <span>هل يعمل Spoke على GNOME أو X11؟</span>
+                  <span class="plus" aria-hidden="true"></span>
+                </button>
+                <div class="a"><div><p>لا. على لينكس يعتمد Spoke على بروتوكول <code>wlr-layer-shell</code> في Wayland الذي تدعمه مُركِّبات مثل Hyprland وSway. لا ينفّذه GNOME، وX11 غير مدعوم.</p></div></div>
+              </div>
+              <div class="q">
+                <button type="button" aria-expanded="false">
+                  <span>أين تُحفظ إعداداتي وسماتي؟</span>
+                  <span class="plus" aria-hidden="true"></span>
+                </button>
+                <div class="a"><div><p>محليًا في <code>%APPDATA%\spoke</code> على ويندوز و<code>~/.config/spoke</code> على لينكس. وتثبيت إصدار أحدث يُبقي إعداداتك.</p></div></div>
+              </div>
+              <div class="q">
+                <button type="button" aria-expanded="false">
+                  <span>كيف أزيل Spoke؟</span>
+                  <span class="plus" aria-hidden="true"></span>
+                </button>
+                <div class="a"><div><p>على ويندوز من <strong>Settings → Apps → Installed apps</strong>. وعلى لينكس شغّل <code>./spoke-linux-x86_64/install.sh --uninstall</code> من المجلد الذي فككت فيه الضغط. وعلى Hyprland يزيل ذلك أيضًا الاختصار والتشغيل عند الدخول.</p></div></div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="term-footer">
+            <div class="footer-brand">
+              <svg class="brand-mark" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="44" stroke-linecap="round" aria-hidden="true">
+                <path d="M128 105V42M172 182l55 32M84 182l-55 32"/>
+              </svg>
+              <span>Spoke · رخصة MIT</span>
+            </div>
+
+            <div class="footer-links">
+              <a href="https://github.com/danny19862025/spoke" target="_blank" rel="noopener noreferrer">المستودع</a>
+              <a href="https://github.com/danny19862025/spoke/releases" target="_blank" rel="noopener noreferrer">الإصدارات</a>
+              <a href="https://github.com/danny19862025/spoke/issues" target="_blank" rel="noopener noreferrer">المشكلات</a>
+              <a href="https://buymeacoffee.com/danny1986" target="_blank" rel="noopener noreferrer">ادعُني إلى قهوة</a>
+              <a href="privacy.html">الخصوصية</a>
+            </div>
+
+            <a href="#top" class="to-top" aria-label="العودة إلى الأعلى">
+              <span class="to-top-dot" aria-hidden="true">↑</span>
+              <span>الأعلى</span>
+            </a>
+          </footer>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="application/json" id="js-text">{
+ "Light": "فاتح",
+ "Dark": "داكن",
+ "{n}% transparency": "شفافية {n}٪",
+ "Copied": "تم النسخ",
+ "Play architecture tour": "تشغيل جولة البنية",
+ "Pause architecture tour": "إيقاف جولة البنية مؤقتًا",
+ "Switch architecture stage to light mode": "تحويل مشهد البنية إلى الوضع الفاتح",
+ "Switch architecture stage to dark mode": "تحويل مشهد البنية إلى الوضع الداكن",
+ "What happens when you *hold*.": "ماذا يحدث عندما *تضغط باستمرار*.",
+ "Five native Rust layers take you from shortcut to window switch in one motion. Follow the sequence, drag to inspect, or pin any layer.": "خمس طبقات Rust أصلية تنقلك من الاختصار إلى النافذة بحركة واحدة. تابع التسلسل، أو اسحب للفحص، أو ثبّت أي طبقة.",
+ "Trigger": "المُشغِّل",
+ "Opens right *under* your pointer.": "تُفتح *تحت* مؤشرك مباشرة.",
+ "Hold Ctrl + Alt or the side mouse button on Windows, or your own shortcut on Hyprland and Sway. No hunting for a corner.": "اضغط Ctrl + Alt أو الزر الجانبي للفأرة على ويندوز، أو اختصارك الخاص على Hyprland وSway. دون بحث عن زاوية.",
+ "spoke-win hooks · spoke-linux IPC": "spoke-win hooks · spoke-linux IPC",
+ "Window Wheel": "عجلة النوافذ",
+ "Every open app is a *slice*.": "كل تطبيق مفتوح *شريحة*.",
+ "Multi-window apps fan out into outer subnodes so you glide straight to the exact document or launch a fresh window on release.": "التطبيقات متعددة النوافذ تتفرع للخارج لتنزلق مباشرة إلى المستند المطلوب أو تفتح نافذة جديدة عند الإفلات.",
+ "tiny-skia software renderer": "رسم برمجي بـ tiny-skia",
+ "Media Hub": "مركز الوسائط",
+ "Music controls sit in the *center*.": "التحكم بالموسيقى في *المركز*.",
+ "Album art, play/pause, skip, progress scrubbing, and scroll-wheel volume work with Spotify, browsers, and system media players.": "غلاف الألبوم والتشغيل والإيقاف والتخطي والتقديم والصوت بعجلة الفأرة، مع Spotify والمتصفحات ومشغّلات النظام.",
+ "Zero extra popup windows": "بلا نوافذ منبثقة إضافية",
+ "Quick Tools": "الأدوات السريعة",
+ "Six utilities, one *flick* away.": "ست أدوات على بُعد *حركة*.",
+ "Draggable floating panels for timer, calculator, screen color picker, clipboard history, quick notes, screenshots, and Caffeine.": "لوحات عائمة قابلة للسحب للمؤقّت والحاسبة ومنتقي الألوان وسجل الحافظة والملاحظات واللقطات وCaffeine.",
+ "Always movable, never modal": "قابلة للتحريك دائمًا، ولا تحجب شيئًا",
+ "Side Dock": "الرصيف الجانبي",
+ "Park windows on the *edge*.": "اركن النوافذ على *الحافة*.",
+ "Click the quiet lip on the right side of the monitor to park active windows, pin notes, and keep screenshots ready to pull back.": "انقر الحافة الهادئة يمين الشاشة لركن النوافذ وتثبيت الملاحظات وإبقاء اللقطات في متناولك.",
+ "Windows layered UI · wlr-layer-shell": "واجهة ويندوز متعددة الطبقات · wlr-layer-shell"
+}</script>
+  <script src="../i18n.js" defer></script>
+  <script src="../stack.js" defer></script>
+  <script src="../app.js" defer></script>
+</body>
+</html>
