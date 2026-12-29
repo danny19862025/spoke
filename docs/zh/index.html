@@ -568,7 +568,18 @@ spoke shortcut "mouse:275"</code></pre>
                   <circle cx="10" cy="10" r="8"/>
                   <path d="M10 9.2v4.3M10 6.5h.01"/>
                 </svg>
-                <p><strong>仅在 Hyprland 和 Sway 上安装。</strong>Linux 需要支持 <code>wlr-layer-shell</code> 的 Wayland 合成器，不支持 GNOME 和 X11。</p>
+                <p><strong>适用于任何运行 Hyprland 或 Sway 的 x86_64 Linux 发行版。</strong> Linux 需要支持 <code>wlr-layer-shell</code> 的 Wayland 合成器 — 不支持 GNOME 和 X11。</p>
+              </div>
+              <div class="code-tabs distro-tabs" role="tablist" aria-label="Linux distribution" translate="no">
+                <button type="button" class="code-tab distro-tab active" role="tab" aria-selected="true" data-distro="arch">Arch</button>
+                <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="gentoo">Gentoo</button>
+                <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="fedora">Fedora</button>
+                <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="debian">Debian / Ubuntu</button>
+                <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="opensuse">openSUSE</button>
+                <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="void">Void</button>
+                <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="alpine">Alpine</button>
+                <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="solus">Solus</button>
+                <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="other">Other</button>
               </div>
               <div class="code-panel">
                 <button type="button" class="copy-btn" data-copy-target="linuxInstallCode">复制</button>
@@ -576,9 +587,8 @@ spoke shortcut "mouse:275"</code></pre>
 tar xf spoke-linux-x86_64.tar.gz
 ./spoke-linux-x86_64/install.sh
 
-# Optional helper tools (Arch example)
-sudo pacman -S --needed wl-clipboard grim slurp wireplumber curl
-# Gentoo: sudo emerge --ask --noreplace gui-apps/wl-clipboard gui-apps/grim gui-apps/slurp media-video/wireplumber net-misc/curl</code></pre>
+# Optional helper tools (Arch / CachyOS / EndeavourOS / Manjaro)
+sudo pacman -S --needed wl-clipboard grim slurp wireplumber curl</code></pre>
               </div>
               <p class="pane-meta">设置位于 <code>~/.config/spoke</code>。在 Hyprland 上，安装程序会添加快捷键并在登录时启动 Spoke。在 Sway 上请<a href="https://github.com/danny19862025/spoke#sway">自行添加快捷键</a>。</p>
             </div>

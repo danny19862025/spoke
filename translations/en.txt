@@ -217,3 +217,4 @@
 217 | Recommended · Windows 10 / 11 · Automatic updates
 218 | Store →
 219 | Prefer automatic updates with no SmartScreen prompt? Install from the <1>Microsoft Store</1>.
+220 | <1>Works on any x86_64 Linux distro with Hyprland or Sway.</1> Linux requires a Wayland compositor with <2>wlr-layer-shell</2> — GNOME and X11 are not supported.

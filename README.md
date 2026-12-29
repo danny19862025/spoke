@@ -40,6 +40,12 @@ Hold a shortcut and a wheel opens under your pointer. Move to a slice, let go, a
 
 You need 64-bit Windows 10 or 11.
 
+### Microsoft Store (recommended)
+
+Install directly from the **[Microsoft Store](https://apps.microsoft.com/detail/9p2ppmf8h44p?ocid=webpdpshare)** for one-click setup, automatic updates, and no SmartScreen prompt.
+
+### Windows installer (.exe)
+
 1. Download [SpokeSetup.exe](https://github.com/danny19862025/spoke/releases/latest/download/SpokeSetup.exe).
 2. Open it. Windows may say "Windows protected your PC", because the installer is not signed. Choose **More info**, then **Run anyway**.
 3. Follow the steps and leave **Start Spoke** ticked.
@@ -53,60 +59,79 @@ Spoke installs for your user only and does not need an administrator. To start i
 
 ## Install on Linux
 
-Spoke needs a Wayland desktop with `wlr-layer-shell`, such as Hyprland or Sway. GNOME does not have it, and X11 is not supported.
+Spoke works on **any 64-bit (x86_64) Linux distribution** running a Wayland compositor with `wlr-layer-shell` — **Hyprland** or **Sway**. GNOME does not implement `wlr-layer-shell`, and X11 is not supported.
 
 ![Spoke open on Hyprland, choosing a window while a song is paused](docs/images/hyprland.png)
 
-### Any distribution
+### Step 1 — Install Spoke (any x86_64 distribution)
 
-You need a 64-bit Intel or AMD computer. The program has no library requirements.
+The release binary is statically linked with musl and has zero runtime library dependencies, so the same tarball works on every distro:
 
-1. Download and unpack it:
-   ```sh
-   curl -LO https://github.com/danny19862025/spoke/releases/latest/download/spoke-linux-x86_64.tar.gz
-   tar xf spoke-linux-x86_64.tar.gz
-   ```
-2. Install it for your user:
-   ```sh
-   ./spoke-linux-x86_64/install.sh
-   ```
-   On Hyprland, this also:
-   - adds a shortcut that opens the wheel: `Super` + `Tab`, or another one if that is taken. The installer shows which one.
-   - starts Spoke now, and every time you log in.
+```sh
+curl -LO https://github.com/danny19862025/spoke/releases/latest/download/spoke-linux-x86_64.tar.gz
+tar xf spoke-linux-x86_64.tar.gz
+./spoke-linux-x86_64/install.sh
+```
 
-   On Sway, [add the shortcut yourself](#set-a-shortcut).
-3. Install the programs that some features use:
+- **Hyprland:** the installer automatically adds a shortcut (`Super` + `Tab`, or another free combo if taken) and starts Spoke now and at every login.
+- **Sway:** [add the shortcut to your Sway config](#sway).
 
-   | Program | Used for |
-   | --- | --- |
-   | `wl-clipboard` | Clipboard history and copying |
-   | `grim` and `slurp` | Screenshots and the color picker |
-   | `wireplumber` | Volume |
-   | `curl` | Album art from streaming players, and checking for updates |
+### Step 2 — Install optional helper tools (by distribution)
 
-   Arch:
-   ```sh
-   sudo pacman -S --needed wl-clipboard grim slurp wireplumber curl
-   ```
-   Fedora:
-   ```sh
-   sudo dnf install wl-clipboard grim slurp wireplumber curl
-   ```
-   Debian and Ubuntu:
-   ```sh
-   sudo apt install wl-clipboard grim slurp wireplumber curl
-   ```
-   Gentoo:
-   ```sh
-   sudo emerge --ask --noreplace gui-apps/wl-clipboard gui-apps/grim gui-apps/slurp media-video/wireplumber net-misc/curl
-   ```
-   Media controls, notifications and Caffeine use systemd.
+Some Quick Tools and media features call standard Wayland/PipeWire utilities:
+
+| Program | Used for |
+| --- | --- |
+| `wl-clipboard` | Clipboard history and copying |
+| `grim` and `slurp` | Screenshots and the color picker |
+| `wireplumber` | Volume control |
+| `curl` | Album art from streaming players, and update checks |
+
+Pick your distribution:
+
+- **Arch Linux** (and CachyOS, EndeavourOS, Manjaro, Garuda, Artix):
+  ```sh
+  sudo pacman -S --needed wl-clipboard grim slurp wireplumber curl
+  ```
+- **Gentoo**:
+  ```sh
+  sudo emerge --ask --noreplace gui-apps/wl-clipboard gui-apps/grim gui-apps/slurp media-video/wireplumber net-misc/curl
+  ```
+- **Fedora** (and Nobara, Ultramarine):
+  ```sh
+  sudo dnf install wl-clipboard grim slurp wireplumber curl
+  ```
+  *(On atomic Fedora / Silverblue / Sway Atomic, use `rpm-ostree install wl-clipboard grim slurp wireplumber curl`.)*
+- **Debian & Ubuntu** (and Pop!_OS, Linux Mint):
+  ```sh
+  sudo apt install wl-clipboard grim slurp wireplumber curl
+  ```
+- **openSUSE** (Tumbleweed, Slowroll, Leap):
+  ```sh
+  sudo zypper install wl-clipboard grim slurp wireplumber curl
+  ```
+- **Void Linux**:
+  ```sh
+  sudo xbps-install -S wl-clipboard grim slurp wireplumber curl
+  ```
+- **Alpine Linux**:
+  ```sh
+  sudo apk add wl-clipboard grim slurp wireplumber curl
+  ```
+- **Solus**:
+  ```sh
+  sudo eopkg install wl-clipboard grim slurp wireplumber curl
+  ```
+- **NixOS**: see the [NixOS flake guide](#nixos) below (all five helper tools are bundled automatically).
+- **Other Wayland distributions** (Slackware, Chimera, etc.): install `wl-clipboard`, `grim`, `slurp`, `wireplumber`, and `curl` from your package manager, then run the tarball installer in Step 1.
+
+Media controls, notifications, and Caffeine use systemd where available.
 
 To use other keys, see [Set a shortcut](#set-a-shortcut).
 
-**Update:** repeat steps 1 and 2. Your shortcut and settings stay the same.
+**Update:** repeat Step 1. Your shortcut and settings stay the same.
 
-**Uninstall:** run `./spoke-linux-x86_64/install.sh --uninstall`. This also takes the shortcut and the start at login out of your Hyprland config.
+**Uninstall:** run `./spoke-linux-x86_64/install.sh --uninstall`. This also removes the shortcut and the start-at-login entry from your Hyprland config.
 
 ### NixOS
 

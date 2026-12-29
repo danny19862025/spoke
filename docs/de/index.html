@@ -571,7 +571,18 @@ spoke shortcut "mouse:275"</code></pre>
                   <circle cx="10" cy="10" r="8"/>
                   <path d="M10 9.2v4.3M10 6.5h.01"/>
                 </svg>
-                <p><strong>Nur unter Hyprland und Sway installieren.</strong> Linux braucht einen Wayland-Compositor mit <code>wlr-layer-shell</code>; GNOME und X11 werden nicht unterstützt.</p>
+                <p><strong>Funktioniert auf jeder x86_64-Linux-Distribution mit Hyprland oder Sway.</strong> Linux benötigt einen Wayland-Compositor mit <code>wlr-layer-shell</code> — GNOME und X11 werden nicht unterstützt.</p>
+              </div>
+              <div class="code-tabs distro-tabs" role="tablist" aria-label="Linux distribution" translate="no">
+                <button type="button" class="code-tab distro-tab active" role="tab" aria-selected="true" data-distro="arch">Arch</button>
+                <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="gentoo">Gentoo</button>
+                <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="fedora">Fedora</button>
+                <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="debian">Debian / Ubuntu</button>
+                <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="opensuse">openSUSE</button>
+                <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="void">Void</button>
+                <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="alpine">Alpine</button>
+                <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="solus">Solus</button>
+                <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="other">Other</button>
               </div>
               <div class="code-panel">
                 <button type="button" class="copy-btn" data-copy-target="linuxInstallCode">Kopieren</button>
@@ -579,9 +590,8 @@ spoke shortcut "mouse:275"</code></pre>
 tar xf spoke-linux-x86_64.tar.gz
 ./spoke-linux-x86_64/install.sh
 
-# Optional helper tools (Arch example)
-sudo pacman -S --needed wl-clipboard grim slurp wireplumber curl
-# Gentoo: sudo emerge --ask --noreplace gui-apps/wl-clipboard gui-apps/grim gui-apps/slurp media-video/wireplumber net-misc/curl</code></pre>
+# Optional helper tools (Arch / CachyOS / EndeavourOS / Manjaro)
+sudo pacman -S --needed wl-clipboard grim slurp wireplumber curl</code></pre>
               </div>
               <p class="pane-meta">Einstellungen liegen in <code>~/.config/spoke</code>. Unter Hyprland legt der Installer ein Kürzel an und startet Spoke bei der Anmeldung. Unter Sway <a href="https://github.com/danny19862025/spoke#sway">legst du das Kürzel selbst an</a>.</p>
             </div>

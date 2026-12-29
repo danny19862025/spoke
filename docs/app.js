@@ -366,9 +366,10 @@
     sway: `exec spoke\nbindsym Mod4+Tab exec spoke wheel`
   };
   const shortcutCodeEl = document.getElementById('shortcutCode');
-  document.querySelectorAll('.code-tab').forEach((tab) => {
+  const shortcutTabs = document.querySelectorAll('.code-tab[data-cfg]');
+  shortcutTabs.forEach((tab) => {
     tab.addEventListener('click', () => {
-      document.querySelectorAll('.code-tab').forEach((t) => {
+      shortcutTabs.forEach((t) => {
         const on = t === tab;
         t.classList.toggle('active', on);
         t.setAttribute('aria-selected', String(on));
@@ -376,6 +377,35 @@
       const key = tab.dataset.cfg;
       if (shortcutCodeEl && key && SHORTCUT_CONFIGS[key]) {
         shortcutCodeEl.firstElementChild.textContent = SHORTCUT_CONFIGS[key];
+      }
+    });
+  });
+
+  /* ---------- Linux Distro Install Tabs ---------- */
+  const LINUX_BASE_INSTALL = `curl -LO https://github.com/danny19862025/spoke/releases/latest/download/spoke-linux-x86_64.tar.gz\ntar xf spoke-linux-x86_64.tar.gz\n./spoke-linux-x86_64/install.sh`;
+  const DISTRO_HELPERS = {
+    arch: `# Optional helper tools (Arch / CachyOS / EndeavourOS / Manjaro)\nsudo pacman -S --needed wl-clipboard grim slurp wireplumber curl`,
+    gentoo: `# Optional helper tools (Gentoo)\nsudo emerge --ask --noreplace gui-apps/wl-clipboard gui-apps/grim gui-apps/slurp media-video/wireplumber net-misc/curl`,
+    fedora: `# Optional helper tools (Fedora / Nobara / Ultramarine)\nsudo dnf install wl-clipboard grim slurp wireplumber curl\n# Atomic Fedora / Silverblue / Sway Atomic:\n# rpm-ostree install wl-clipboard grim slurp wireplumber curl`,
+    debian: `# Optional helper tools (Debian / Ubuntu / Pop!_OS / Mint)\nsudo apt install wl-clipboard grim slurp wireplumber curl`,
+    opensuse: `# Optional helper tools (openSUSE Tumbleweed / Slowroll / Leap)\nsudo zypper install wl-clipboard grim slurp wireplumber curl`,
+    void: `# Optional helper tools (Void Linux)\nsudo xbps-install -S wl-clipboard grim slurp wireplumber curl`,
+    alpine: `# Optional helper tools (Alpine Linux)\nsudo apk add wl-clipboard grim slurp wireplumber curl`,
+    solus: `# Optional helper tools (Solus)\nsudo eopkg install wl-clipboard grim slurp wireplumber curl`,
+    other: `# Optional helper tools (any other Wayland distro)\n# Install: wl-clipboard, grim, slurp, wireplumber, curl\n# For NixOS, use the NixOS tab above (helpers are bundled).`
+  };
+  const linuxInstallCodeEl = document.getElementById('linuxInstallCode');
+  const distroTabs = document.querySelectorAll('.distro-tab[data-distro]');
+  distroTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      distroTabs.forEach((t) => {
+        const on = t === tab;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', String(on));
+      });
+      const key = tab.dataset.distro;
+      if (linuxInstallCodeEl && key && DISTRO_HELPERS[key]) {
+        linuxInstallCodeEl.firstElementChild.textContent = `${LINUX_BASE_INSTALL}\n\n${DISTRO_HELPERS[key]}`;
       }
     });
   });

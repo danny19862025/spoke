@@ -1380,6 +1380,7 @@ kbd {
 
 .code-stack { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .code-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.distro-tabs { margin-bottom: 12px; }
 .code-tab {
   font-family: var(--font-mono);
   font-size: 12px;
