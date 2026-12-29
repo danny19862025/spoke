@@ -200,3 +200,8 @@
 218 | Tienda →
 219 | ¿Prefieres actualizaciones automáticas sin avisos de SmartScreen? Instálalo desde <1>Microsoft Store</1>.
 220 | <1>Funciona en cualquier distribución Linux x86_64 con Hyprland o Sway.</1> Linux requiere un compositor Wayland con <2>wlr-layer-shell</2> — GNOME y X11 no son compatibles.
+221 | <1/> Instalador de Windows (.exe) <2/>
+222 | <1/> Linux
+223 | <1/> Windows 10/11
+224 | <1/> Linux x86_64
+225 | <1/> Compilar desde el código

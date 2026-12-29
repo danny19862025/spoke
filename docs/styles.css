@@ -188,7 +188,9 @@ input:focus-visible {
 }
 
 .ico-sm { width: 15px; height: 15px; flex: none; }
-.ico-ms { width: 16px; height: 16px; flex: none; }
+.ico-ms,
+.ico-os { width: 16px; height: 16px; flex: none; }
+.ico-distro { width: 15px; height: 15px; flex: none; }
 .btn .arrow { transition: transform 200ms var(--ease); }
 .btn:hover .arrow { transform: translateX(2px); }
 
@@ -1382,6 +1384,9 @@ kbd {
 .code-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
 .distro-tabs { margin-bottom: 12px; }
 .code-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   font-family: var(--font-mono);
   font-size: 12px;
   padding: 7px 12px;
@@ -1672,6 +1677,9 @@ input[type="range"]::-moz-range-thumb {
   margin-top: 28px;
 }
 .install-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   padding: 9px 15px;
   border-radius: 999px;
   font-size: 13.5px;
@@ -1726,7 +1734,8 @@ input[type="range"]::-moz-range-thumb {
   align-items: center;
   gap: 12px;
 }
-.dl-ms-logo {
+.dl-ms-logo,
+.dl-os-logo {
   width: 22px;
   height: 22px;
   flex: none;
