@@ -506,7 +506,6 @@ spoke shortcut "mouse:275"</code></pre>
               <div class="install-tabs" role="tablist" aria-label="各平台安装说明">
                 <button type="button" class="install-tab active" role="tab" aria-selected="true" data-os="windows">Windows 10/11</button>
                 <button type="button" class="install-tab" role="tab" aria-selected="false" data-os="linux">Linux x86_64</button>
-                <button type="button" class="install-tab" role="tab" aria-selected="false" data-os="nixos">NixOS</button>
                 <button type="button" class="install-tab" role="tab" aria-selected="false" data-os="source">从源代码构建</button>
               </div>
             </div>
@@ -576,6 +575,7 @@ spoke shortcut "mouse:275"</code></pre>
                 <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="fedora">Fedora</button>
                 <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="debian">Debian / Ubuntu</button>
                 <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="opensuse">openSUSE</button>
+                <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="nixos">NixOS</button>
                 <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="void">Void</button>
                 <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="alpine">Alpine</button>
                 <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="solus">Solus</button>
@@ -590,30 +590,8 @@ tar xf spoke-linux-x86_64.tar.gz
 # Optional helper tools (Arch / CachyOS / EndeavourOS / Manjaro)
 sudo pacman -S --needed wl-clipboard grim slurp wireplumber curl</code></pre>
               </div>
-              <p class="pane-meta">设置位于 <code>~/.config/spoke</code>。在 Hyprland 上，安装程序会添加快捷键并在登录时启动 Spoke。在 Sway 上请<a href="https://github.com/danny19862025/spoke#sway">自行添加快捷键</a>。</p>
-            </div>
-
-            <div class="install-pane" data-pane="nixos" hidden>
-              <div class="install-notice" role="note">
-                <svg class="notice-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="10" cy="10" r="8"/>
-                  <path d="M10 9.2v4.3M10 6.5h.01"/>
-                </svg>
-                <p><strong>仅在 Hyprland 和 Sway 上安装。</strong>需要支持 <code>wlr-layer-shell</code> 的 Wayland，不支持 GNOME 和 X11。</p>
-              </div>
-              <div class="code-panel">
-                <button type="button" class="copy-btn" data-copy-target="nixInstallCode">复制</button>
-                <pre class="code-block" id="nixInstallCode"><code># Try without installing
-nix run github:danny19862025/spoke
-
-# Or add to flake.nix inputs
-spoke = {
-  url = "github:danny19862025/spoke";
-  inputs.nixpkgs.follows = "nixpkgs";
-};
-# environment.systemPackages = [ spoke.packages.x86_64-linux.default ];</code></pre>
-              </div>
-              <p class="pane-meta">Nix 包已自带 <code>wl-clipboard</code>、<code>grim</code>、<code>slurp</code>、<code>wireplumber</code> 和 <code>curl</code>。重建后运行 <code>spoke setup</code>，即可在 Hyprland 上添加快捷键并在登录时启动 Spoke。</p>
+              <p class="pane-meta" id="linuxPaneMeta">设置位于 <code>~/.config/spoke</code>。在 Hyprland 上，安装程序会添加快捷键并在登录时启动 Spoke。在 Sway 上请<a href="https://github.com/danny19862025/spoke#sway">自行添加快捷键</a>。</p>
+              <p class="pane-meta" id="nixPaneMeta" hidden>Nix 包已自带 <code>wl-clipboard</code>、<code>grim</code>、<code>slurp</code>、<code>wireplumber</code> 和 <code>curl</code>。重建后运行 <code>spoke setup</code>，即可在 Hyprland 上添加快捷键并在登录时启动 Spoke。</p>
             </div>
 
             <div class="install-pane" data-pane="source" hidden>

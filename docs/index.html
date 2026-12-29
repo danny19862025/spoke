@@ -514,7 +514,6 @@ spoke shortcut "mouse:275"</code></pre>
               <div class="install-tabs" role="tablist" aria-label="Platform install instructions">
                 <button type="button" class="install-tab active" role="tab" aria-selected="true" data-os="windows">Windows 10/11</button>
                 <button type="button" class="install-tab" role="tab" aria-selected="false" data-os="linux">Linux x86_64</button>
-                <button type="button" class="install-tab" role="tab" aria-selected="false" data-os="nixos">NixOS</button>
                 <button type="button" class="install-tab" role="tab" aria-selected="false" data-os="source">Build from source</button>
               </div>
             </div>
@@ -584,6 +583,7 @@ spoke shortcut "mouse:275"</code></pre>
                 <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="fedora">Fedora</button>
                 <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="debian">Debian / Ubuntu</button>
                 <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="opensuse">openSUSE</button>
+                <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="nixos">NixOS</button>
                 <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="void">Void</button>
                 <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="alpine">Alpine</button>
                 <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="solus">Solus</button>
@@ -598,30 +598,8 @@ tar xf spoke-linux-x86_64.tar.gz
 # Optional helper tools (Arch / CachyOS / EndeavourOS / Manjaro)
 sudo pacman -S --needed wl-clipboard grim slurp wireplumber curl</code></pre>
               </div>
-              <p class="pane-meta">Settings live in <code>~/.config/spoke</code>. On Hyprland, the installer adds a shortcut and starts Spoke at login. On Sway, <a href="https://github.com/danny19862025/spoke#sway">add the shortcut yourself</a>.</p>
-            </div>
-
-            <div class="install-pane" data-pane="nixos" hidden>
-              <div class="install-notice" role="note">
-                <svg class="notice-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="10" cy="10" r="8"/>
-                  <path d="M10 9.2v4.3M10 6.5h.01"/>
-                </svg>
-                <p><strong>Install on Hyprland and Sway only.</strong> Requires Wayland with <code>wlr-layer-shell</code> — GNOME and X11 are not supported.</p>
-              </div>
-              <div class="code-panel">
-                <button type="button" class="copy-btn" data-copy-target="nixInstallCode">Copy</button>
-                <pre class="code-block" id="nixInstallCode"><code># Try without installing
-nix run github:danny19862025/spoke
-
-# Or add to flake.nix inputs
-spoke = {
-  url = "github:danny19862025/spoke";
-  inputs.nixpkgs.follows = "nixpkgs";
-};
-# environment.systemPackages = [ spoke.packages.x86_64-linux.default ];</code></pre>
-              </div>
-              <p class="pane-meta">The Nix package bundles <code>wl-clipboard</code>, <code>grim</code>, <code>slurp</code>, <code>wireplumber</code>, and <code>curl</code> automatically. After the rebuild, run <code>spoke setup</code> to add the shortcut and start Spoke at login on Hyprland.</p>
+              <p class="pane-meta" id="linuxPaneMeta">Settings live in <code>~/.config/spoke</code>. On Hyprland, the installer adds a shortcut and starts Spoke at login. On Sway, <a href="https://github.com/danny19862025/spoke#sway">add the shortcut yourself</a>.</p>
+              <p class="pane-meta" id="nixPaneMeta" hidden>The Nix package bundles <code>wl-clipboard</code>, <code>grim</code>, <code>slurp</code>, <code>wireplumber</code>, and <code>curl</code> automatically. After the rebuild, run <code>spoke setup</code> to add the shortcut and start Spoke at login on Hyprland.</p>
             </div>
 
             <div class="install-pane" data-pane="source" hidden>

@@ -509,7 +509,6 @@ spoke shortcut "mouse:275"</code></pre>
               <div class="install-tabs" role="tablist" aria-label="Instruções por plataforma">
                 <button type="button" class="install-tab active" role="tab" aria-selected="true" data-os="windows">Windows 10/11</button>
                 <button type="button" class="install-tab" role="tab" aria-selected="false" data-os="linux">Linux x86_64</button>
-                <button type="button" class="install-tab" role="tab" aria-selected="false" data-os="nixos">NixOS</button>
                 <button type="button" class="install-tab" role="tab" aria-selected="false" data-os="source">Compilar do código</button>
               </div>
             </div>
@@ -579,6 +578,7 @@ spoke shortcut "mouse:275"</code></pre>
                 <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="fedora">Fedora</button>
                 <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="debian">Debian / Ubuntu</button>
                 <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="opensuse">openSUSE</button>
+                <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="nixos">NixOS</button>
                 <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="void">Void</button>
                 <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="alpine">Alpine</button>
                 <button type="button" class="code-tab distro-tab" role="tab" aria-selected="false" data-distro="solus">Solus</button>
@@ -593,30 +593,8 @@ tar xf spoke-linux-x86_64.tar.gz
 # Optional helper tools (Arch / CachyOS / EndeavourOS / Manjaro)
 sudo pacman -S --needed wl-clipboard grim slurp wireplumber curl</code></pre>
               </div>
-              <p class="pane-meta">As configurações ficam em <code>~/.config/spoke</code>. No Hyprland, o instalador adiciona um atalho e inicia o Spoke ao entrar. No Sway, <a href="https://github.com/danny19862025/spoke#sway">adicione o atalho você mesmo</a>.</p>
-            </div>
-
-            <div class="install-pane" data-pane="nixos" hidden>
-              <div class="install-notice" role="note">
-                <svg class="notice-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="10" cy="10" r="8"/>
-                  <path d="M10 9.2v4.3M10 6.5h.01"/>
-                </svg>
-                <p><strong>Instale só no Hyprland e no Sway.</strong> Requer Wayland com <code>wlr-layer-shell</code>; GNOME e X11 não são compatíveis.</p>
-              </div>
-              <div class="code-panel">
-                <button type="button" class="copy-btn" data-copy-target="nixInstallCode">Copiar</button>
-                <pre class="code-block" id="nixInstallCode"><code># Try without installing
-nix run github:danny19862025/spoke
-
-# Or add to flake.nix inputs
-spoke = {
-  url = "github:danny19862025/spoke";
-  inputs.nixpkgs.follows = "nixpkgs";
-};
-# environment.systemPackages = [ spoke.packages.x86_64-linux.default ];</code></pre>
-              </div>
-              <p class="pane-meta">O pacote Nix já traz <code>wl-clipboard</code>, <code>grim</code>, <code>slurp</code>, <code>wireplumber</code> e <code>curl</code>. Depois de reconstruir, rode <code>spoke setup</code> para adicionar o atalho e iniciar o Spoke ao entrar no Hyprland.</p>
+              <p class="pane-meta" id="linuxPaneMeta">As configurações ficam em <code>~/.config/spoke</code>. No Hyprland, o instalador adiciona um atalho e inicia o Spoke ao entrar. No Sway, <a href="https://github.com/danny19862025/spoke#sway">adicione o atalho você mesmo</a>.</p>
+              <p class="pane-meta" id="nixPaneMeta" hidden>O pacote Nix já traz <code>wl-clipboard</code>, <code>grim</code>, <code>slurp</code>, <code>wireplumber</code> e <code>curl</code>. Depois de reconstruir, rode <code>spoke setup</code> para adicionar o atalho e iniciar o Spoke ao entrar no Hyprland.</p>
             </div>
 
             <div class="install-pane" data-pane="source" hidden>

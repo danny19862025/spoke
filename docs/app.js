@@ -383,18 +383,21 @@
 
   /* ---------- Linux Distro Install Tabs ---------- */
   const LINUX_BASE_INSTALL = `curl -LO https://github.com/danny19862025/spoke/releases/latest/download/spoke-linux-x86_64.tar.gz\ntar xf spoke-linux-x86_64.tar.gz\n./spoke-linux-x86_64/install.sh`;
-  const DISTRO_HELPERS = {
-    arch: `# Optional helper tools (Arch / CachyOS / EndeavourOS / Manjaro)\nsudo pacman -S --needed wl-clipboard grim slurp wireplumber curl`,
-    gentoo: `# Optional helper tools (Gentoo)\nsudo emerge --ask --noreplace gui-apps/wl-clipboard gui-apps/grim gui-apps/slurp media-video/wireplumber net-misc/curl`,
-    fedora: `# Optional helper tools (Fedora / Nobara / Ultramarine)\nsudo dnf install wl-clipboard grim slurp wireplumber curl\n# Atomic Fedora / Silverblue / Sway Atomic:\n# rpm-ostree install wl-clipboard grim slurp wireplumber curl`,
-    debian: `# Optional helper tools (Debian / Ubuntu / Pop!_OS / Mint)\nsudo apt install wl-clipboard grim slurp wireplumber curl`,
-    opensuse: `# Optional helper tools (openSUSE Tumbleweed / Slowroll / Leap)\nsudo zypper install wl-clipboard grim slurp wireplumber curl`,
-    void: `# Optional helper tools (Void Linux)\nsudo xbps-install -S wl-clipboard grim slurp wireplumber curl`,
-    alpine: `# Optional helper tools (Alpine Linux)\nsudo apk add wl-clipboard grim slurp wireplumber curl`,
-    solus: `# Optional helper tools (Solus)\nsudo eopkg install wl-clipboard grim slurp wireplumber curl`,
-    other: `# Optional helper tools (any other Wayland distro)\n# Install: wl-clipboard, grim, slurp, wireplumber, curl\n# For NixOS, use the NixOS tab above (helpers are bundled).`
+  const DISTRO_COMMANDS = {
+    arch: `${LINUX_BASE_INSTALL}\n\n# Optional helper tools (Arch / CachyOS / EndeavourOS / Manjaro)\nsudo pacman -S --needed wl-clipboard grim slurp wireplumber curl`,
+    gentoo: `${LINUX_BASE_INSTALL}\n\n# Optional helper tools (Gentoo)\nsudo emerge --ask --noreplace gui-apps/wl-clipboard gui-apps/grim gui-apps/slurp media-video/wireplumber net-misc/curl`,
+    fedora: `${LINUX_BASE_INSTALL}\n\n# Optional helper tools (Fedora / Nobara / Ultramarine)\nsudo dnf install wl-clipboard grim slurp wireplumber curl\n# Atomic Fedora / Silverblue / Sway Atomic:\n# rpm-ostree install wl-clipboard grim slurp wireplumber curl`,
+    debian: `${LINUX_BASE_INSTALL}\n\n# Optional helper tools (Debian / Ubuntu / Pop!_OS / Mint)\nsudo apt install wl-clipboard grim slurp wireplumber curl`,
+    opensuse: `${LINUX_BASE_INSTALL}\n\n# Optional helper tools (openSUSE Tumbleweed / Slowroll / Leap)\nsudo zypper install wl-clipboard grim slurp wireplumber curl`,
+    nixos: `# Try without installing\nnix run github:danny19862025/spoke\n\n# Or add to flake.nix inputs\nspoke = {\n  url = "github:danny19862025/spoke";\n  inputs.nixpkgs.follows = "nixpkgs";\n};\n# environment.systemPackages = [ spoke.packages.x86_64-linux.default ];`,
+    void: `${LINUX_BASE_INSTALL}\n\n# Optional helper tools (Void Linux)\nsudo xbps-install -S wl-clipboard grim slurp wireplumber curl`,
+    alpine: `${LINUX_BASE_INSTALL}\n\n# Optional helper tools (Alpine Linux)\nsudo apk add wl-clipboard grim slurp wireplumber curl`,
+    solus: `${LINUX_BASE_INSTALL}\n\n# Optional helper tools (Solus)\nsudo eopkg install wl-clipboard grim slurp wireplumber curl`,
+    other: `${LINUX_BASE_INSTALL}\n\n# Optional helper tools (any other Wayland distro)\n# Install: wl-clipboard, grim, slurp, wireplumber, curl`
   };
   const linuxInstallCodeEl = document.getElementById('linuxInstallCode');
+  const linuxPaneMeta = document.getElementById('linuxPaneMeta');
+  const nixPaneMeta = document.getElementById('nixPaneMeta');
   const distroTabs = document.querySelectorAll('.distro-tab[data-distro]');
   distroTabs.forEach((tab) => {
     tab.addEventListener('click', () => {
@@ -404,9 +407,12 @@
         t.setAttribute('aria-selected', String(on));
       });
       const key = tab.dataset.distro;
-      if (linuxInstallCodeEl && key && DISTRO_HELPERS[key]) {
-        linuxInstallCodeEl.firstElementChild.textContent = `${LINUX_BASE_INSTALL}\n\n${DISTRO_HELPERS[key]}`;
+      if (linuxInstallCodeEl && key && DISTRO_COMMANDS[key]) {
+        linuxInstallCodeEl.firstElementChild.textContent = DISTRO_COMMANDS[key];
       }
+      const isNix = key === 'nixos';
+      if (linuxPaneMeta) linuxPaneMeta.hidden = isNix;
+      if (nixPaneMeta) nixPaneMeta.hidden = !isNix;
     });
   });
 
