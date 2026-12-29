@@ -47,9 +47,16 @@
           io.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
-    revealNodes.forEach((el) => io.observe(el));
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document.documentElement.classList.add('nav-ready');
+        revealNodes.forEach((el) => io.observe(el));
+      });
+    });
   } else {
+    document.documentElement.classList.add('nav-ready');
     revealNodes.forEach((el) => el.classList.add('in'));
   }
 

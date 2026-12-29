@@ -21,6 +21,7 @@
   <!-- /hreflang -->
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../lang.css">
+  <script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('js-reveal');</script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">跳到正文</a>
@@ -71,15 +72,15 @@
             <span>v0.3.1 · Rust · Windows 10/11 和 Wayland</span>
           </p>
 
-          <h1 class="hero-title reveal" style="--d:.06s">
+          <h1 class="hero-title reveal" style="--d:.12s">
             你打开的窗口，<br> <span class="title-soft">就在指针下。</span>
           </h1>
 
-          <p class="lede reveal" style="--d:.12s">
+          <p class="lede reveal" style="--d:.22s">
             按住快捷键，转盘就在光标下打开。移到一个扇区，松手，就进入那个窗口；专辑封面和播放控制都在中心。
           </p>
 
-          <div class="cta-row reveal" style="--d:.18s">
+          <div class="cta-row reveal reveal-stagger" style="--d:.30s">
             <a href="https://apps.microsoft.com/detail/9p2ppmf8h44p?ocid=webpdpshare" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">
               <svg class="ico-ms" viewBox="0 0 21 21" aria-hidden="true">
                 <rect x="1" y="1" width="9" height="9" fill="#F25022"/>
@@ -106,7 +107,7 @@
             </a>
           </div>
 
-          <div class="chips reveal" style="--d:.24s" id="heroChips" role="tablist" aria-label="互动演示焦点">
+          <div class="chips reveal" style="--d:.44s" id="heroChips" role="tablist" aria-label="互动演示焦点">
             <button type="button" class="chip active" role="tab" aria-selected="true" data-mode="wheel">
               <span class="chip-ico" aria-hidden="true">
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.8"/><path d="M12 4v5.2M18.9 16l-4.5-2.6M5.1 16l4.5-2.6"/></svg>
@@ -669,7 +670,7 @@ cargo build --release -p spoke-linux</code></pre>
             </div>
           </div>
 
-          <footer class="term-footer">
+          <footer class="term-footer reveal">
             <div class="footer-brand">
               <svg class="brand-mark" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="44" stroke-linecap="round" aria-hidden="true">
                 <path d="M128 105V42M172 182l55 32M84 182l-55 32"/>

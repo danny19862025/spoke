@@ -24,6 +24,7 @@
   <!-- /hreflang -->
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../lang.css">
+  <script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('js-reveal');</script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Saltar al contenido</a>
@@ -74,15 +75,15 @@
             <span>v0.3.1 · Rust · Windows 10/11 y Wayland</span>
           </p>
 
-          <h1 class="hero-title reveal" style="--d:.06s">
+          <h1 class="hero-title reveal" style="--d:.12s">
             Tus ventanas abiertas,<br> <span class="title-soft">bajo el puntero.</span>
           </h1>
 
-          <p class="lede reveal" style="--d:.12s">
+          <p class="lede reveal" style="--d:.22s">
             Mantén un atajo y se abre una rueda bajo el cursor. Ve a una porción, suelta y ya estás en esa ventana, con la carátula y los controles de música en el centro.
           </p>
 
-          <div class="cta-row reveal" style="--d:.18s">
+          <div class="cta-row reveal reveal-stagger" style="--d:.30s">
             <a href="https://apps.microsoft.com/detail/9p2ppmf8h44p?ocid=webpdpshare" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">
               <svg class="ico-ms" viewBox="0 0 21 21" aria-hidden="true">
                 <rect x="1" y="1" width="9" height="9" fill="#F25022"/>
@@ -109,7 +110,7 @@
             </a>
           </div>
 
-          <div class="chips reveal" style="--d:.24s" id="heroChips" role="tablist" aria-label="Enfoque de la demo interactiva">
+          <div class="chips reveal" style="--d:.44s" id="heroChips" role="tablist" aria-label="Enfoque de la demo interactiva">
             <button type="button" class="chip active" role="tab" aria-selected="true" data-mode="wheel">
               <span class="chip-ico" aria-hidden="true">
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.8"/><path d="M12 4v5.2M18.9 16l-4.5-2.6M5.1 16l4.5-2.6"/></svg>
@@ -672,7 +673,7 @@ cargo build --release -p spoke-linux</code></pre>
             </div>
           </div>
 
-          <footer class="term-footer">
+          <footer class="term-footer reveal">
             <div class="footer-brand">
               <svg class="brand-mark" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="44" stroke-linecap="round" aria-hidden="true">
                 <path d="M128 105V42M172 182l55 32M84 182l-55 32"/>
