@@ -193,3 +193,9 @@
 211 | 把窗口停在 *边缘*。
 212 | 点击显示器右侧的小凸起，停放窗口、固定便签，并让截图随取随用。
 213 | Windows 分层界面 · wlr-layer-shell
+214 | <1/> Microsoft Store
+215 | Windows 安装程序 (.exe) <1/>
+216 | Microsoft Store
+217 | 推荐 · Windows 10 / 11 · 自动更新
+218 | 商店 →
+219 | 想要自动更新且无 SmartScreen 提示？请从 <1>Microsoft Store</1> 安装。

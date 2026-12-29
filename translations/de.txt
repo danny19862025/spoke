@@ -193,3 +193,9 @@
 211 | Parke Fenster am *Rand*.
 212 | Klick auf die dezente Lasche rechts am Monitor, um Fenster zu parken, Notizen anzuheften und Screenshots griffbereit zu halten.
 213 | Geschichtete Windows-Oberfläche · wlr-layer-shell
+214 | <1/> Microsoft Store
+215 | Windows-Installer (.exe) <1/>
+216 | Microsoft Store
+217 | Empfohlen · Windows 10 / 11 · Automatische Updates
+218 | Store →
+219 | Lieber automatische Updates ohne SmartScreen-Hinweis? Aus dem <1>Microsoft Store</1> installieren.

@@ -193,3 +193,9 @@
 211 | Estacione janelas na *borda*.
 212 | Clique na aba discreta à direita do monitor para estacionar janelas, fixar notas e deixar capturas à mão.
 213 | Interface em camadas do Windows · wlr-layer-shell
+214 | <1/> Microsoft Store
+215 | Instalador Windows (.exe) <1/>
+216 | Microsoft Store
+217 | Recomendado · Windows 10 / 11 · Atualizações automáticas
+218 | Loja →
+219 | Prefere atualizações automáticas sem aviso do SmartScreen? Instale pela <1>Microsoft Store</1>.

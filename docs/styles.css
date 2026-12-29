@@ -188,6 +188,7 @@ input:focus-visible {
 }
 
 .ico-sm { width: 15px; height: 15px; flex: none; }
+.ico-ms { width: 16px; height: 16px; flex: none; }
 .btn .arrow { transition: transform 200ms var(--ease); }
 .btn:hover .arrow { transform: translateX(2px); }
 
@@ -1711,6 +1712,24 @@ input[type="range"]::-moz-range-thumb {
   color: var(--accent);
   white-space: nowrap;
 }
+.dl-row-store {
+  border-color: rgba(138, 180, 248, 0.35);
+  background: rgba(138, 180, 248, 0.06);
+}
+.dl-row-store:hover {
+  border-color: rgba(138, 180, 248, 0.65);
+  background: rgba(138, 180, 248, 0.11);
+}
+.dl-row-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.dl-ms-logo {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
 .dl-row-quiet .dl-action { color: var(--ink-secondary); }
 .dl-highlight {
   font-style: normal;
@@ -1760,6 +1779,8 @@ input[type="range"]::-moz-range-thumb {
 }
 .step-list strong { color: var(--ink-primary); font-weight: 500; }
 .pane-meta { margin-top: 14px; font-size: 13px; color: var(--ink-muted); }
+.pane-meta-lead { margin-top: 0; margin-bottom: 14px; color: var(--ink-secondary); }
+.pane-meta a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 
 /* FAQ Accordion */
 .term-faq { padding: 48px 56px 36px; }
