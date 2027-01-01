@@ -89,40 +89,40 @@ Some Quick Tools and media features call standard Wayland/PipeWire utilities:
 
 Pick your distribution:
 
-- **Arch Linux** (and CachyOS, EndeavourOS, Manjaro, Garuda, Artix):
+- <img src="https://cdn.simpleicons.org/archlinux/1793D1" width="16" height="16" alt="" valign="middle" /> **Arch Linux** (and CachyOS, EndeavourOS, Manjaro, Garuda, Artix):
   ```sh
   sudo pacman -S --needed wl-clipboard grim slurp wireplumber curl
   ```
-- **Gentoo**:
+- <img src="https://cdn.simpleicons.org/gentoo/9F92E8" width="16" height="16" alt="" valign="middle" /> **Gentoo**:
   ```sh
   sudo emerge --ask --noreplace gui-apps/wl-clipboard gui-apps/grim gui-apps/slurp media-video/wireplumber net-misc/curl
   ```
-- **Fedora** (and Nobara, Ultramarine):
+- <img src="https://cdn.simpleicons.org/fedora/51A2DA" width="16" height="16" alt="" valign="middle" /> **Fedora** (and Nobara, Ultramarine):
   ```sh
   sudo dnf install wl-clipboard grim slurp wireplumber curl
   ```
   *(On atomic Fedora / Silverblue / Sway Atomic, use `rpm-ostree install wl-clipboard grim slurp wireplumber curl`.)*
-- **Debian & Ubuntu** (and Pop!_OS, Linux Mint):
+- <img src="https://cdn.simpleicons.org/debian/D70A53" width="16" height="16" alt="" valign="middle" /> **Debian & Ubuntu** (and Pop!_OS, Linux Mint):
   ```sh
   sudo apt install wl-clipboard grim slurp wireplumber curl
   ```
-- **openSUSE** (Tumbleweed, Slowroll, Leap):
+- <img src="https://cdn.simpleicons.org/opensuse/73BA25" width="16" height="16" alt="" valign="middle" /> **openSUSE** (Tumbleweed, Slowroll, Leap):
   ```sh
   sudo zypper install wl-clipboard grim slurp wireplumber curl
   ```
-- **Void Linux**:
+- <img src="https://cdn.simpleicons.org/voidlinux/5CB88A" width="16" height="16" alt="" valign="middle" /> **Void Linux**:
   ```sh
   sudo xbps-install -S wl-clipboard grim slurp wireplumber curl
   ```
-- **Alpine Linux**:
+- <img src="https://cdn.simpleicons.org/alpinelinux/3B9EFF" width="16" height="16" alt="" valign="middle" /> **Alpine Linux**:
   ```sh
   sudo apk add wl-clipboard grim slurp wireplumber curl
   ```
-- **Solus**:
+- <img src="https://cdn.simpleicons.org/solus/5294E2" width="16" height="16" alt="" valign="middle" /> **Solus**:
   ```sh
   sudo eopkg install wl-clipboard grim slurp wireplumber curl
   ```
-- **NixOS**: see the [NixOS flake guide](#nixos) below (all five helper tools are bundled automatically).
+- <img src="https://cdn.simpleicons.org/nixos/7EBAE4" width="16" height="16" alt="" valign="middle" /> **NixOS**: see the [NixOS flake guide](#nixos) below (all five helper tools are bundled automatically).
 - **Other Wayland distributions** (Slackware, Chimera, etc.): install `wl-clipboard`, `grim`, `slurp`, `wireplumber`, and `curl` from your package manager, then run the tarball installer in Step 1.
 
 Media controls, notifications, and Caffeine use systemd where available.
